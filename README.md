@@ -2,6 +2,8 @@
 
 **What your Solana wallet is really worth.**
 
+**Live:** https://exit-value-seven.vercel.app
+
 Wallets value every token at its last trade price. For long-tail tokens with thin pools, that number is fiction: selling pushes the price down as you go. Exit Value takes any Solana wallet and estimates what each position would actually return if sold now, after price impact and fees. It also flags the positions you can't get out of.
 
 > Example: one wallet shows **$238K** in a normal wallet app. Its exit value is **$100K**, a 58% liquidity haircut.
