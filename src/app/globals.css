@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0c0c0b;
+  --panel: #151513;
+  --line: #2a2a26;
+  --ink: #ecebe6;
+  --muted: #8d8b82;
+  --liquid: #7fc79a;
+  --thin: #e8b04a;
+  --trapped: #ef6b5b;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-liquid: var(--liquid);
+  --color-thin: var(--thin);
+  --color-trapped: var(--trapped);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.num {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
