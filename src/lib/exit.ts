@@ -176,3 +176,13 @@ export function summarize(wallet: string, positions: Position[], holdingsTotal: 
     realizedPnl,
   };
 }
+
+export type WalletGrade = "A" | "B" | "C" | "D" | "F";
+/** A–F by how much of the displayed value survives the exit. */
+export function walletGrade(haircut: number): WalletGrade {
+  if (haircut < 0.05) return "A";
+  if (haircut < 0.15) return "B";
+  if (haircut < 0.3) return "C";
+  if (haircut < 0.5) return "D";
+  return "F";
+}

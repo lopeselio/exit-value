@@ -58,12 +58,12 @@ export function ConnectWallet() {
       <button
         type="button"
         onClick={() => (wallets.length === 1 ? connect(wallets[0]) : setOpen((o) => !o))}
-        className="h-11 rounded-md bg-gradient-to-r from-sol-purple to-sol-green px-4 text-sm font-semibold text-bg hover:opacity-90"
+        className="h-12 whitespace-nowrap rounded-lg border-2 border-ink bg-exit px-4 text-[15px] font-extrabold text-white hover:bg-exit-deep"
       >
         {busy ? `Connecting ${busy}…` : wallets.length === 1 ? `Connect ${wallets[0].name}` : "Connect wallet"}
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-line bg-panel-2 p-2 shadow-xl">
+        <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border-2 border-ink bg-panel p-2 shadow-xl">
           {wallets.length === 0 ? (
             <p className="p-2 text-xs leading-relaxed text-muted">
               No Solana wallet found in this browser. Install{" "}
@@ -78,7 +78,7 @@ export function ConnectWallet() {
                 key={w.name}
                 type="button"
                 onClick={() => connect(w)}
-                className="flex w-full items-center gap-3 rounded-md p-2 text-left text-sm hover:bg-panel"
+                className="flex w-full items-center gap-3 rounded-md p-2 text-left text-sm hover:bg-panel-2"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={w.icon} alt="" width={20} height={20} className="rounded" />

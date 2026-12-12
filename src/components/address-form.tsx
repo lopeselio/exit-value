@@ -5,7 +5,7 @@ import { useState } from "react";
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
-export function AddressForm({ initial = "", compact = false }: { initial?: string; compact?: boolean }) {
+export function AddressForm({ initial = "" }: { initial?: string; compact?: boolean }) {
   const router = useRouter();
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -16,7 +16,7 @@ export function AddressForm({ initial = "", compact = false }: { initial?: strin
         e.preventDefault();
         const a = value.trim();
         if (!BASE58.test(a)) {
-          setError("That doesn't look like a Solana address.");
+          setError("Paste a Solana wallet or token address (32–44 characters).");
           return;
         }
         setError(null);
@@ -35,16 +35,13 @@ export function AddressForm({ initial = "", compact = false }: { initial?: strin
           placeholder="Paste a Solana wallet address"
           spellCheck={false}
           autoComplete="off"
-          className={`num min-w-0 flex-1 rounded-md border border-line bg-panel px-3 text-sm outline-none placeholder:text-muted focus:border-muted ${compact ? "h-9" : "h-11"}`}
+          className="num h-12 min-w-0 flex-1 rounded-lg border-2 border-ink/80 bg-panel px-3 text-[15px] outline-none placeholder:text-muted focus:border-exit"
         />
-        <button
-          type="submit"
-          className={`rounded-md bg-ink px-4 text-sm font-medium text-bg hover:opacity-90 ${compact ? "h-9" : "h-11"}`}
-        >
-          Check
+        <button type="submit" className="h-12 rounded-lg bg-ink px-5 text-[15px] font-extrabold text-panel hover:bg-exit-deep">
+          Check exits
         </button>
       </div>
-      {error && <p className="mt-2 text-xs text-trapped">{error}</p>}
+      {error && <p className="mt-2 text-sm text-trapped">{error}</p>}
     </form>
   );
 }

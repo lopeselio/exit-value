@@ -1,23 +1,26 @@
 @import "tailwindcss";
 
 /*
- * Exit Value brand
- * Solana's purple → green gradient for the brand, a lime nod to the Long Tail hackathon,
- * on a deep violet-black. Tiers: liquid = Solana green, thin = amber, trapped = coral.
+ * Exit Value: emergency-exit wayfinding.
+ * Concrete walls, sign ink, exit green, caution amber, alarm red.
+ * Solana's purple→green gradient only appears on the sign's edge stripe and in Skip.
  */
 :root {
-  --bg: #0b0a12;
-  --panel: #14121d;
-  --panel-2: #1b1828;
-  --line: #2a2640;
-  --ink: #f2effa;
-  --muted: #9a94b2;
+  --bg: #e8eae4; /* concrete */
+  --panel: #f5f6f2; /* painted wall */
+  --panel-2: #dde1d8;
+  --line: #c3c9bd;
+  --ink: #0f2a1f; /* sign ink */
+  --muted: #56665d;
+  --exit: #00a35c; /* exit-sign green */
+  --exit-deep: #007a45;
+  --caution: #f2b705; /* caution tape */
+  --alarm: #d62f2f; /* fire-alarm red */
   --sol-purple: #9945ff;
   --sol-green: #14f195;
-  --lime: #b5e853;
-  --liquid: #14f195;
-  --thin: #f7c948;
-  --trapped: #ff5d73;
+  --liquid: #007a45;
+  --thin: #a86f00;
+  --trapped: #c42727;
 }
 
 @theme inline {
@@ -27,48 +30,66 @@
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-exit: var(--exit);
+  --color-exit-deep: var(--exit-deep);
+  --color-caution: var(--caution);
+  --color-alarm: var(--alarm);
   --color-sol-purple: var(--sol-purple);
   --color-sol-green: var(--sol-green);
-  --color-lime: var(--lime);
+  --color-lime: var(--exit-deep);
   --color-liquid: var(--liquid);
   --color-thin: var(--thin);
   --color-trapped: var(--trapped);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-display);
+  --font-sans: var(--font-overpass);
+  --font-display: var(--font-overpass);
 }
 
 body {
-  background:
-    radial-gradient(60rem 30rem at 85% -10%, rgb(153 69 255 / 0.16), transparent 60%),
-    radial-gradient(50rem 26rem at -10% 10%, rgb(20 241 149 / 0.08), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background-color: var(--bg);
   color: var(--ink);
 }
 
 .num {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 .font-display {
-  font-family: var(--font-display), var(--font-geist-sans), sans-serif;
+  font-family: var(--font-overpass), sans-serif;
 }
 
-.text-sol {
+/* Solana stripe: the only place the brand gradient appears outside Skip. */
+.sol-stripe {
   background: linear-gradient(90deg, var(--sol-purple), #5c8df6 55%, var(--sol-green));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
-.border-sol {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--panel), var(--panel)) padding-box,
-    linear-gradient(120deg, rgb(153 69 255 / 0.7), rgb(20 241 149 / 0.5)) border-box;
+/* Caution tape, for warnings that matter. */
+.caution-tape {
+  background: repeating-linear-gradient(-45deg, var(--caution) 0 14px, var(--ink) 14px 28px);
 }
+
+/* Kept for older markup: a panel with a sign-green edge. */
+.border-sol {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: inset 4px 0 0 var(--exit);
+}
+
+/* The lit exit sign */
+.exit-sign {
+  background: var(--exit);
+  box-shadow:
+    0 0 0 6px #0f2a1f,
+    0 0 40px 6px rgb(0 163 92 / 0.45),
+    0 30px 60px -20px rgb(15 42 31 / 0.5);
+}
+@keyframes hum {
+  0%, 100% { filter: brightness(1); }
+  47% { filter: brightness(1); }
+  48% { filter: brightness(0.82); }
+  50% { filter: brightness(1.04); }
+}
+.exit-sign-hum { animation: hum 6s steps(1, end) infinite; }
 
 @keyframes wiggle {
   0%, 100% { transform: rotate(0deg); }
@@ -76,4 +97,18 @@ body {
   75% { transform: rotate(3deg); }
 }
 .wiggle { animation: wiggle 2.4s ease-in-out infinite; transform-origin: 60% 70%; }
-@media (prefers-reduced-motion: reduce) { .wiggle { animation: none; } }
+
+@keyframes dash-out {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(14px); opacity: 0; }
+}
+.tail-ticks { animation: dash-out 0.9s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wiggle, .exit-sign-hum, .tail-ticks { animation: none; }
+}
+
+:focus-visible {
+  outline: 3px solid var(--exit);
+  outline-offset: 2px;
+}

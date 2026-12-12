@@ -16,7 +16,7 @@ export function Share({ wallet, text }: { wallet: string; text: string }) {
             "noopener,noreferrer",
           )
         }
-        className="inline-flex h-9 items-center rounded-md bg-ink px-3 text-xs font-semibold text-bg hover:opacity-90"
+        className="inline-flex h-9 items-center rounded-md bg-ink px-3 text-sm font-semibold text-bg hover:opacity-90"
       >
         Share on X
       </button>
@@ -27,7 +27,7 @@ export function Share({ wallet, text }: { wallet: string; text: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}
-        className="h-9 rounded-md border border-line px-3 text-xs font-semibold hover:bg-panel-2"
+        className="h-9 rounded-md border border-line px-3 text-sm font-semibold hover:bg-panel-2"
       >
         {copied ? "Copied" : "Copy link"}
       </button>

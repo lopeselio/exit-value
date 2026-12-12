@@ -113,7 +113,7 @@ export function DrainWatch({ wallet, current }: { wallet: string; current: Snap[
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold">Since your last check</h3>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-sm text-muted">
             {since ? `Last checked ${since.label} on this device.` : "First visit on this device. Come back later to see how your exit liquidity moved."}
           </p>
         </div>
@@ -121,7 +121,7 @@ export function DrainWatch({ wallet, current }: { wallet: string; current: Snap[
           type="button"
           onClick={toggle}
           aria-pressed={live}
-          className={`h-9 rounded-md px-3 text-xs font-semibold ${live ? "bg-sol-green text-bg" : "border border-line text-ink hover:bg-panel-2"}`}
+          className={`h-9 rounded-md px-3 text-sm font-semibold ${live ? "border-2 border-ink bg-exit text-white" : "border-2 border-ink bg-panel text-ink hover:bg-panel-2"}`}
         >
           {live ? "● Watching live" : "Watch live + notify me"}
         </button>
@@ -131,7 +131,7 @@ export function DrainWatch({ wallet, current }: { wallet: string; current: Snap[
 
       {live && (
         <div className="mt-4 border-t border-line pt-4">
-          <p className="text-xs text-muted">
+          <p className="text-sm text-muted">
             Checking every minute while this tab is open{lastPoll ? ` · updated ${new Date(lastPoll).toLocaleTimeString()}` : "…"}. You&apos;ll get
             a notification if a pool loses 10%+ of its liquidity or a position slips a tier.
           </p>
@@ -143,13 +143,13 @@ export function DrainWatch({ wallet, current }: { wallet: string; current: Snap[
 }
 
 function ChangeList({ changes, empty }: { changes: Change[]; empty: string }) {
-  if (changes.length === 0) return <p className="mt-3 text-xs text-muted">{empty}</p>;
+  if (changes.length === 0) return <p className="mt-3 text-sm text-muted">{empty}</p>;
   return (
     <ul className="mt-3 space-y-1.5">
       {changes.slice(0, 8).map((c) => (
         <li key={c.address} className="flex items-center justify-between gap-3 text-sm">
           <span className="font-medium">{c.symbol}</span>
-          <span className="num text-xs text-muted">
+          <span className="num text-sm text-muted">
             liquidity{" "}
             <span className={c.reservePct < 0 ? "text-trapped" : "text-liquid"}>{pctFmt(c.reservePct)}</span>
             {c.fromTier !== c.toTier && (

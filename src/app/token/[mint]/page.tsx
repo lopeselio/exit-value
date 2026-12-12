@@ -1,0 +1,246 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Skip } from "@/components/skip";
+import { CoinGeckoError } from "@/lib/coingecko";
+import { pct, short, usd } from "@/lib/format";
+import { isSolanaAddress } from "@/lib/report";
+import { loadTokenReport, type Grade, type Severity } from "@/lib/token";
+
+export default function TokenPage({ params }: PageProps<"/token/[mint]">) {
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-10">
+      <Suspense
+        fallback={
+          <div className="flex items-center gap-5">
+            <Skip mood="nervous" size={150} className="wiggle" />
+            <p className="text-muted">Skip is testing the exits with real sell quotes…</p>
+          </div>
+        }
+      >
+        <TokenReportView params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+const GRADE_STYLE: Record<Grade, string> = {
+  A: "bg-exit text-white",
+  B: "bg-exit-deep text-white",
+  C: "bg-caution text-ink",
+  D: "bg-[#E07B00] text-white",
+  F: "bg-alarm text-white",
+};
+const GRADE_WORDS: Record<Grade, string> = {
+  A: "Wide-open exit",
+  B: "Clear exit",
+  C: "Narrow exit",
+  D: "Hard to get out",
+  F: "Trap",
+};
+const SEV: Record<Severity, { mark: string; cls: string }> = {
+  bad: { mark: "✕", cls: "bg-alarm text-white" },
+  warn: { mark: "!", cls: "bg-caution text-ink" },
+  ok: { mark: "✓", cls: "bg-exit text-white" },
+};
+
+async function TokenReportView({ params }: { params: Promise<{ mint: string }> }) {
+  const { mint } = await params;
+  if (!isSolanaAddress(mint)) notFound();
+
+  let t;
+  try {
+    t = await loadTokenReport(mint);
+  } catch (e) {
+    return (
+      <div className="flex items-center gap-5">
+        <Skip mood="nervous" size={150} />
+        <p className="text-trapped">
+          {e instanceof CoinGeckoError && e.status === 404 ? "CoinGecko has no Solana token at this address. Check the mint and try again." : "Couldn't load this token right now. Try again in a minute."}
+        </p>
+      </div>
+    );
+  }
+
+  const mood = t.grade === "A" || t.grade === "B" ? "chill" : t.grade === "F" ? "escaping" : "nervous";
+
+  return (
+    <div>
+      {/* Header */}
+      <section className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+        <div>
+          <div className="flex items-center gap-3">
+            {t.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={t.image} alt="" width={44} height={44} className="rounded-full border-2 border-ink bg-panel" />
+            )}
+            <div>
+              <h1 className="font-display text-4xl font-black tracking-tight">{t.symbol}</h1>
+              <p className="text-sm text-muted">
+                {t.name},{" "}
+                <a href={`https://www.geckoterminal.com/solana/tokens/${t.address}`} target="_blank" rel="noreferrer" className="num underline underline-offset-2 hover:text-ink">
+                  {short(t.address)}
+                </a>
+              </p>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-5">
+            <div className={`flex size-24 items-center justify-center rounded-2xl border-2 border-ink font-display text-6xl font-black ${GRADE_STYLE[t.grade]}`} aria-label={`Exit grade ${t.grade}`}>
+              {t.grade}
+            </div>
+            <div>
+              <p className="font-display text-2xl font-black">{GRADE_WORDS[t.grade]}</p>
+              <p className="text-muted">Exit score {t.score}/100</p>
+            </div>
+          </div>
+          <dl className="mt-6 grid max-w-xl grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
+            <Fact k="Price" v={t.priceUsd < 0.01 ? `$${t.priceUsd.toPrecision(3)}` : usd(t.priceUsd)} />
+            <Fact k="Market cap" v={usd(t.mcapUsd)} />
+            <Fact k="Pool liquidity" v={usd(t.reserveUsd)} />
+            <Fact k="Liquidity covers" v={pct(t.liquidityRatio)} />
+          </dl>
+        </div>
+        <Skip mood={mood} size={230} className={mood === "escaping" ? "wiggle" : ""} />
+      </section>
+
+      {/* Ladder */}
+      <section className="mt-12">
+        <h2 className="font-display text-2xl font-black tracking-tight">Can I sell?</h2>
+        <p className="mt-1 max-w-2xl text-muted">
+          Live Jupiter quotes for selling bigger and bigger amounts into USDC.
+          {t.breakUsd ? ` The price breaks (more than 10% lost) at a ${usd(t.breakUsd)} sale.` : " No tested size lost more than 10%."}
+        </p>
+        <div className="mt-5 space-y-2">
+          {t.ladder.map((s) => {
+            const loss = s.loss ?? 0;
+            const tone = loss > 0.5 ? "bg-alarm" : loss > 0.1 ? "bg-caution" : "bg-exit";
+            return (
+              <div key={s.sizeUsd} className="grid grid-cols-[6.5rem_1fr_9.5rem] items-center gap-4 sm:grid-cols-[7.5rem_1fr_13rem]">
+                <span className="num font-extrabold">Sell ${s.sizeUsd.toLocaleString("en-US")}</span>
+                <div className="h-6 overflow-hidden rounded-md border-2 border-ink bg-panel" role="img" aria-label={`Keeps ${pct(1 - loss, 0)}`}>
+                  <div className={`h-full ${tone}`} style={{ width: `${Math.max(1, (1 - loss) * 100)}%` }} />
+                </div>
+                <span className="num text-right">
+                  {loss >= 1 ? (
+                    <span className="font-bold text-trapped">No route</span>
+                  ) : (
+                    <>
+                      get <span className="font-bold">{usd(s.outUsd ?? 0)}</span>{" "}
+                      <span className={`font-bold ${loss > 0.5 ? "text-trapped" : loss > 0.1 ? "text-thin" : "text-liquid"}`}>−{pct(loss)}</span>
+                    </>
+                  )}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-sm text-muted">Model check: the largest sale under 2% price impact is about {usd(t.clean2pct)}.</p>
+      </section>
+
+      {/* Checks */}
+      <section className="mt-12 grid gap-10 lg:grid-cols-2">
+        <div>
+          <h2 className="font-display text-2xl font-black tracking-tight">Exit safety checks</h2>
+          <ul className="mt-4 space-y-2">
+            {t.checks.map((c) => (
+              <li key={c.label} className="flex gap-3 rounded-lg border border-line bg-panel p-3">
+                <span className={`flex size-7 shrink-0 items-center justify-center rounded-md text-sm font-black ${SEV[c.severity].cls}`} aria-hidden="true">
+                  {SEV[c.severity].mark}
+                </span>
+                <div>
+                  <p className="font-bold">{c.label}</p>
+                  <p className="text-sm text-muted">{c.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="font-display text-2xl font-black tracking-tight">Waiting at the exit</h2>
+          <p className="mt-1 text-muted">
+            {t.overhang.count > 0
+              ? `${t.overhang.count} of the top traders still hold ${usd(t.overhang.balanceUsd)} and sit on ${usd(t.overhang.unrealizedUsd)} of paper profit. That's ${t.overhang.vsLiquidity.toFixed(1)}× the pool's liquidity.`
+              : "None of the top traders are sitting on paper profits right now."}
+          </p>
+          <table className="mt-4 w-full text-sm">
+            <thead>
+              <tr className="border-b-2 border-ink text-left text-muted">
+                <th className="py-2 font-semibold">Holder</th>
+                <th className="py-2 text-right font-semibold">Share</th>
+                <th className="py-2 text-right font-semibold">Value</th>
+                <th className="py-2 text-right font-semibold">vs. liquidity</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.holders.map((h) => {
+                const v = Number(h.value ?? 0);
+                return (
+                  <tr key={h.address} className="border-b border-line">
+                    <td className="py-2">
+                      <Link href={`/wallet/${h.address}`} className="num font-semibold hover:text-exit-deep">
+                        #{h.rank} {h.label ?? short(h.address)}
+                      </Link>
+                    </td>
+                    <td className="num py-2 text-right">{Number(h.percentage).toFixed(2)}%</td>
+                    <td className="num py-2 text-right">{usd(v)}</td>
+                    <td className={`num py-2 text-right ${t.reserveUsd > 0 && v > t.reserveUsd ? "font-bold text-trapped" : "text-muted"}`}>
+                      {t.reserveUsd > 0 ? `${(v / t.reserveUsd).toFixed(1)}×` : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="mt-2 text-sm text-muted">Click a holder to see their whole wallet&apos;s exit value.</p>
+        </div>
+      </section>
+
+      {/* Pools */}
+      {t.pools.length > 0 && (
+        <section className="mt-12">
+          <h2 className="font-display text-2xl font-black tracking-tight">Where the exits are</h2>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr className="border-b-2 border-ink text-left text-muted">
+                  <th className="py-2 font-semibold">Pool</th>
+                  <th className="py-2 font-semibold">DEX</th>
+                  <th className="py-2 text-right font-semibold">Liquidity</th>
+                  <th className="py-2 text-right font-semibold">Locked</th>
+                  <th className="py-2 text-right font-semibold">Last hour</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.pools.map((p) => (
+                  <tr key={p.address} className="border-b border-line">
+                    <td className="py-2 font-semibold">
+                      <a href={`https://www.geckoterminal.com/solana/pools/${p.address}`} target="_blank" rel="noreferrer" className="hover:text-exit-deep">
+                        {p.name}
+                      </a>
+                    </td>
+                    <td className="py-2 text-muted">{p.dex}</td>
+                    <td className="num py-2 text-right">{usd(p.reserveUsd)}</td>
+                    <td className="num py-2 text-right">{p.lockedPct == null ? "unknown" : `${p.lockedPct.toFixed(0)}%`}</td>
+                    <td className="num py-2 text-right text-muted">
+                      {p.h1.buyers} buyers, {p.h1.sellers} sellers
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function Fact({ k, v }: { k: string; v: string }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{k}</dt>
+      <dd className="num text-lg font-extrabold">{v}</dd>
+    </div>
+  );
+}

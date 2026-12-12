@@ -176,3 +176,110 @@ export async function getLiquidityEvents(pool: string): Promise<LiquidityEvent[]
     throw e;
   }
 }
+
+export interface TokenInfo {
+  name: string;
+  symbol: string;
+  image_url: string | null;
+  gt_score: number | null;
+  mint_authority: string | null;
+  freeze_authority: string | null;
+  is_honeypot: boolean | "unknown" | null;
+  developer_holding_percentage: string | null;
+  holders: { count: number; distribution_percentage: Record<string, string> } | null;
+}
+
+export async function getTokenInfo(token: string): Promise<TokenInfo> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{ data: { attributes: TokenInfo } }>(`/onchain/networks/solana/tokens/${token}/info`);
+  return r.data.attributes;
+}
+
+export interface TokenMarket {
+  name: string;
+  symbol: string;
+  decimals: number;
+  price_usd: string | null;
+  fdv_usd: string | null;
+  market_cap_usd: string | null;
+  total_reserve_in_usd: string | null;
+  volume_usd: { h24: string | null };
+}
+
+export async function getTokenMarket(token: string): Promise<TokenMarket> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{ data: { attributes: TokenMarket } }>(`/onchain/networks/solana/tokens/${token}`);
+  return r.data.attributes;
+}
+
+export interface Trader {
+  address: string;
+  label: string | null;
+  realized_pnl_usd: string | null;
+  unrealized_pnl_usd: string | null;
+  token_balance: string | null;
+  total_buy_usd: string | null;
+  total_sell_usd: string | null;
+}
+
+/** Biggest current holders among traders, with their PnL (tokens created after Sep 2023). */
+export async function getTopTraders(token: string): Promise<Trader[]> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{ data: { attributes: { traders: Trader[] } } }>(
+    `/onchain/networks/solana/tokens/${token}/top_traders`,
+    { traders: 20, sort: "token_balance_desc" },
+  );
+  return r.data.attributes.traders ?? [];
+}
+
+export interface TrendingPool {
+  pool: string;
+  name: string;
+  token: string;
+  symbol: string;
+  image: string | null;
+  reserveUsd: number;
+  fdvUsd: number;
+  change24h: number | null;
+  createdAt: string | null;
+}
+
+export async function getTrendingSolanaPools(): Promise<TrendingPool[]> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{
+    data: { attributes: { address: string; name: string; reserve_in_usd: string | null; fdv_usd: string | null; market_cap_usd: string | null; price_change_percentage: Record<string, string | null>; pool_created_at: string | null }; relationships: { base_token: { data: { id: string } } } }[];
+    included?: { id: string; attributes: { address: string; symbol: string; image_url: string | null } }[];
+  }>(`/onchain/networks/solana/trending_pools`, { duration: "6h", include: "base_token" });
+  const tokens = new Map((r.included ?? []).map((t) => [t.id, t.attributes]));
+  return r.data.map(({ attributes: a, relationships }) => {
+    const t = tokens.get(relationships.base_token.data.id);
+    return {
+      pool: a.address,
+      name: a.name,
+      token: t?.address ?? relationships.base_token.data.id.replace(/^solana_/, ""),
+      symbol: t?.symbol ?? a.name.split(" / ")[0],
+      image: t?.image_url ?? null,
+      reserveUsd: Number(a.reserve_in_usd ?? 0),
+      fdvUsd: Number(a.market_cap_usd ?? a.fdv_usd ?? 0),
+      change24h: a.price_change_percentage?.h24 == null ? null : Number(a.price_change_percentage.h24),
+      createdAt: a.pool_created_at,
+    };
+  });
+}
+
+/** The wallet's least valuable holdings: dust and dead tokens. */
+export async function getDustBalances(wallet: string) {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<BalancesResponse>(`/onchain/wallets/${wallet}/balances`, {
+    networks: "solana",
+    sort: "value_usd_asc",
+    token_type: "non_native",
+    per_page: 100,
+  });
+  return r.data.attributes.balances;
+}

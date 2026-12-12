@@ -1,94 +1,129 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { AddressForm } from "@/components/address-form";
 import { ConnectWallet } from "@/components/connect-wallet";
+import { ExitSign } from "@/components/exit-sign";
 import { Skip } from "@/components/skip";
+import { TrapRadar } from "@/components/trap-radar";
 import { short } from "@/lib/format";
 
 const SAMPLES = [
-  { address: "DA5HFp28o2FfgbQXAzyjutAHUwQmEzQFm6HVc39irhaL", note: "$238K on paper" },
-  { address: "J2iegTG1JetVeYjpCmdeh2tTCMANB1ZDRiGCf24SmgHH", note: "$790K on paper" },
+  { address: "J2iegTG1JetVeYjpCmdeh2tTCMANB1ZDRiGCf24SmgHH", note: "about $800K on paper" },
+  { address: "DA5HFp28o2FfgbQXAzyjutAHUwQmEzQFm6HVc39irhaL", note: "one big long-tail bag" },
   { address: "FniZYxox48b6FPfJC9XZVAdVT3fQ6dUiXzQ5ZBjUCyz6", note: "memecoin trader" },
 ];
 
-const FEATURES = [
+const QUESTIONS = [
   {
-    title: "Exit value",
-    body: "Every position re-priced at what a sale would actually return across its pools, after price impact and fees.",
     mood: "chill" as const,
+    q: "What would I actually get?",
+    a: "Your biggest positions are priced with live Jupiter sell quotes for the whole balance. The rest are modeled from CoinGecko pool reserves.",
   },
   {
-    title: "Exit queue",
-    body: "The bigger holders of your token share your exit. See what's left for you if they sell first.",
     mood: "nervous" as const,
+    q: "Who gets out before me?",
+    a: "The bigger holders of your token use the same exit. The exit queue shows what's left for you if they sell first.",
   },
   {
-    title: "Drain watch",
-    body: "Liquidity pulled, sellers piling in, your share of the pool. Plus a live watch that pings you when a pool thins.",
     mood: "escaping" as const,
+    q: "Is the exit closing?",
+    a: "Drain watch flags pulled liquidity, sellers piling in and unlocked pools, and pings you while you watch.",
   },
 ];
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-5xl px-5">
-      <section className="grid items-center gap-10 py-14 md:grid-cols-[1.4fr_1fr] md:py-20">
+    <>
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-14 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-lime">Real net worth for Solana wallets</p>
-          <h1 className="font-display mt-4 text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
-            Your wallet says one number.
-            <br />
-            <span className="text-sol">The pools say another.</span>
+          <h1 className="font-display text-[44px] font-black leading-[0.98] tracking-[-0.02em] sm:text-[64px]">
+            What&apos;s your wallet worth on the way out?
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted">
-            Wallets price every long-tail token at its last trade. Selling into a thin pool pushes the price down as you
-            go. Exit Value shows what you&apos;d actually walk away with, who&apos;s ahead of you in line, and which pools
-            are draining.
+          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted">
+            Wallets price every token at its last trade. Sell a long-tail bag into a thin pool and the price slides
+            under you. Exit Value shows what you&apos;d really walk away with.
           </p>
+          <div className="mt-8 max-w-[34rem]">
+            <AddressForm />
+            <div className="mt-3 flex items-center gap-3 text-sm text-muted">
+              <span>or check your own wallet</span>
+              <ConnectWallet />
+            </div>
+          </div>
+          <p className="mt-4 text-sm text-muted">
+            Or try a real wallet:{" "}
+            {SAMPLES.map((s, i) => (
+              <span key={s.address}>
+                <Link href={`/wallet/${s.address}`} className="num font-semibold text-ink underline decoration-exit decoration-2 underline-offset-4 hover:text-exit-deep">
+                  {short(s.address)}
+                </Link>{" "}
+                ({s.note}){i < SAMPLES.length - 1 ? ", " : "."}
+              </span>
+            ))}
+          </p>
+          <p className="mt-2 text-sm text-muted">Read-only. Connecting shares your public address and never asks you to sign.</p>
         </div>
-        <div className="flex justify-center md:justify-end">
-          <Skip mood="chill" size={300} />
+        <div className="flex flex-col items-center gap-6 lg:items-end">
+          <ExitSign />
+          <div className="flex items-end gap-3 lg:mr-8">
+            <p className="mb-6 max-w-[14rem] rounded-xl border-2 border-ink bg-panel px-3 py-2 text-sm font-semibold">
+              Skinks drop their tail to escape. Know your exit before you need it.
+            </p>
+            <Skip mood="escaping" size={190} />
+          </div>
         </div>
       </section>
 
-      <section className="border-sol rounded-xl p-5 sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="flex-1">
-            <AddressForm />
+      <section id="radar" className="border-y-2 border-ink bg-panel">
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-3xl font-black tracking-tight">Trap radar</h2>
+              <p className="mt-2 max-w-2xl text-muted">
+                Trending Solana tokens, ranked by how little of their market cap their pools can actually pay out.
+                Updated every minute.
+              </p>
+            </div>
+            <Skip mood="nervous" size={120} />
           </div>
-          <ConnectWallet />
+          <div className="mt-6">
+            <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-ink/90" />}>
+              <TrapRadar />
+            </Suspense>
+          </div>
+          <p className="mt-3 text-sm text-muted">Click a token for its exit ladder, safety checks and the holders waiting to sell.</p>
         </div>
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
-          <span>Try a real wallet:</span>
-          {SAMPLES.map((s) => (
-            <Link key={s.address} href={`/wallet/${s.address}`} className="hover:text-ink">
-              <span className="num underline underline-offset-2">{short(s.address)}</span> <span>· {s.note}</span>
-            </Link>
+      </section>
+
+      <section id="how" className="mx-auto max-w-6xl px-5 py-16">
+        <h2 className="font-display text-3xl font-black tracking-tight">Three questions your wallet app won&apos;t answer</h2>
+        <div className="mt-8 grid gap-10 md:grid-cols-3">
+          {QUESTIONS.map((x) => (
+            <div key={x.q}>
+              <Skip mood={x.mood} size={130} />
+              <h3 className="font-display mt-3 text-xl font-extrabold">{x.q}</h3>
+              <p className="mt-2 leading-relaxed text-muted">{x.a}</p>
+            </div>
           ))}
         </div>
-        <p className="mt-3 text-xs text-muted">Read-only. Connecting only shares your public address; nothing is signed.</p>
       </section>
 
-      <section className="grid gap-4 py-16 md:grid-cols-3">
-        {FEATURES.map((f) => (
-          <div key={f.title} className="rounded-xl border border-line bg-panel p-5">
-            <Skip mood={f.mood} size={110} />
-            <h2 className="font-display mt-3 text-lg font-extrabold">{f.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{f.body}</p>
+      <section className="mx-auto mb-20 max-w-6xl px-5">
+        <div className="overflow-hidden rounded-xl border-2 border-ink bg-panel">
+          <div className="caution-tape h-3" />
+          <div className="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center">
+            <Skip mood="chill" size={170} />
+            <div>
+              <h2 className="font-display text-2xl font-black">Meet Skip</h2>
+              <p className="mt-2 max-w-2xl leading-relaxed text-muted">
+                Skinks survive predators by dropping their tail and running. Skip lives in the long tail of Solana and
+                always knows where the exit is. Skip&apos;s mood follows your wallet: relaxed when the exits are wide open,
+                sweating when they narrow, and gone, tail left behind, when you&apos;re trapped.
+              </p>
+            </div>
           </div>
-        ))}
-      </section>
-
-      <section className="mb-20 grid gap-6 rounded-xl border border-line bg-panel p-6 md:grid-cols-[auto_1fr] md:items-center">
-        <Skip mood="escaping" size={150} />
-        <div>
-          <h2 className="font-display text-xl font-extrabold">Meet Skip.</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-            Skinks survive predators by dropping their tail and running. Skip knows every long tail needs an exit plan.
-            Skip&apos;s mood follows your wallet: relaxed when your exits are wide open, sweating when they narrow, and
-            gone (tail left behind) when you&apos;re trapped.
-          </p>
         </div>
       </section>
-    </div>
+    </>
   );
 }

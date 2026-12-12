@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AddressForm } from "@/components/address-form";
@@ -6,14 +7,15 @@ import { DrainWatch } from "@/components/drain-watch";
 import { Share } from "@/components/share";
 import { moodFor, Skip } from "@/components/skip";
 import { CoinGeckoError } from "@/lib/coingecko";
-import type { Position, Report, Tier } from "@/lib/exit";
+import { walletGrade, type Position, type Report, type Tier, type WalletGrade } from "@/lib/exit";
+import { loadDeadBags } from "@/lib/deadbags";
 import { amount, pct, short, usd } from "@/lib/format";
 import { loadInsights } from "@/lib/insights";
 import { isSolanaAddress, loadReport } from "@/lib/report";
 
 export default function WalletPage({ params }: PageProps<"/wallet/[address]">) {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8">
+    <div className="mx-auto max-w-6xl px-5 py-8">
       <Suspense fallback={<Skeleton />}>
         <WalletReport params={params} />
       </Suspense>
@@ -24,6 +26,14 @@ export default function WalletPage({ params }: PageProps<"/wallet/[address]">) {
 const TONE: Record<Tier, string> = { liquid: "text-liquid", thin: "text-thin", trapped: "text-trapped", unpriced: "text-muted" };
 const BG: Record<Tier, string> = { liquid: "bg-liquid", thin: "bg-thin", trapped: "bg-trapped", unpriced: "bg-muted" };
 const tierOf = (h: number): Tier => (h >= 0.5 ? "trapped" : h >= 0.05 ? "thin" : "liquid");
+
+const GRADE_STYLE: Record<WalletGrade, string> = {
+  A: "bg-exit text-white",
+  B: "bg-exit-deep text-white",
+  C: "bg-caution text-ink",
+  D: "bg-[#E07B00] text-white",
+  F: "bg-alarm text-white",
+};
 
 const SKIP_SAYS = {
   chill: "Your exits are wide open. Skip is relaxed.",
@@ -53,6 +63,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
 
   const { markTotal, exitTotal, haircut, trappedUsd, positions } = report;
   const mood = moodFor(haircut);
+  const grade = walletGrade(haircut);
   const trapped = positions.filter((p) => p.tier === "trapped");
   const quoted = positions.filter((p) => p.source !== "model");
   const shareText = `My Solana wallet says ${usd(markTotal)}. If I actually sold: ${usd(exitTotal)} (−${pct(haircut)}). What's yours really worth? Checked with Exit Value, data by @coingecko_api #LongTail @superteam`;
@@ -68,16 +79,21 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
             href={`https://solscan.io/account/${address}`}
             target="_blank"
             rel="noreferrer"
-            className="num text-xs text-muted hover:text-ink"
+            className="num text-sm text-muted hover:text-ink"
           >
             {short(address)} on Solscan ↗
           </a>
-          <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {usd(markTotal)} on paper. <span className={TONE[tierOf(haircut)]}>{usd(exitTotal)}</span> if you sold.
-          </h1>
+          <div className="mt-3 flex items-center gap-4">
+            <div className={`flex size-16 shrink-0 items-center justify-center rounded-xl border-2 border-ink font-display text-4xl font-black ${GRADE_STYLE[grade]}`} aria-label={`Exit grade ${grade}`} title="Exit grade: how much of the displayed value survives a sale">
+              {grade}
+            </div>
+            <h1 className="font-display text-3xl font-black tracking-tight sm:text-[40px] sm:leading-[1.05]">
+              {usd(markTotal)} on paper. {usd(exitTotal)} if you sold.
+            </h1>
+          </div>
           <p className="mt-2 text-sm text-muted">{SKIP_SAYS[mood]}</p>
           {quoted.length > 0 && (
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-1 text-sm text-muted">
               Top {quoted.length} position{quoted.length > 1 ? "s" : ""} priced with live Jupiter sell quotes; the rest modeled from CoinGecko pool reserves.
             </p>
           )}
@@ -102,7 +118,12 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
             "No trapped positions."
           )}
         </p>
-        <Share wallet={address} text={shareText} />
+        <div className="flex flex-wrap gap-2">
+          <Share wallet={address} text={shareText} />
+          <a href={`/api/wallet/${address}/csv`} className="inline-flex h-9 items-center rounded-md border border-line bg-panel px-3 text-sm font-semibold hover:bg-panel-2" download>
+            Download CSV
+          </a>
+        </div>
       </div>
 
       {/* Reality check against Jupiter */}
@@ -115,7 +136,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="border-b border-line text-left text-xs text-muted">
+                <tr className="border-b border-line text-left text-sm text-muted">
                   <th className="py-2 pr-3 font-normal">Token</th>
                   <th className="py-2 pr-3 text-right font-normal">Displayed</th>
                   <th className="py-2 pr-3 text-right font-normal">Model exit</th>
@@ -126,13 +147,15 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
               <tbody>
                 {quoted.map((p) => (
                   <tr key={p.address} className="border-b border-line/60">
-                    <td className="py-2.5 pr-3 font-medium">{p.symbol}</td>
+                    <td className="py-2.5 pr-3 font-bold">
+                      <Link href={`/token/${p.address}`} className="hover:text-exit-deep">{p.symbol}</Link>
+                    </td>
                     <td className="num py-2.5 pr-3 text-right">{usd(p.markUsd)}</td>
                     <td className="num py-2.5 pr-3 text-right text-muted">{usd(p.modelExitUsd)}</td>
                     <td className={`num py-2.5 pr-3 text-right font-medium ${TONE[p.tier]}`}>
                       {p.source === "quote" ? `${usd(p.exitUsd)} (−${pct(p.haircut)})` : "No route"}
                     </td>
-                    <td className="py-2.5 text-right text-xs text-muted">{p.route.slice(0, 3).join(" → ") || "—"}</td>
+                    <td className="py-2.5 text-right text-sm text-muted">{p.route.slice(0, 3).join(" → ") || "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -152,7 +175,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-line text-left text-xs text-muted">
+              <tr className="border-b border-line text-left text-sm text-muted">
                 <th className="py-2 pr-3 font-normal">Token</th>
                 <th className="py-2 pr-3 text-right font-normal">Displayed</th>
                 <th className="py-2 pr-3 text-right font-normal">Pool liquidity</th>
@@ -169,7 +192,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-muted">
+        <p className="mt-3 text-sm text-muted">
           Showing the top {report.holdingsShown} of {report.holdingsTotal} holdings by value.
         </p>
       </section>
@@ -178,7 +201,10 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
 }
 
 async function InsightSections({ address, report }: { address: string; report: Report }) {
-  const { queue, drain } = await loadInsights(address, report.positions);
+  const [{ queue, drain }, dead] = await Promise.all([
+    loadInsights(address, report.positions),
+    loadDeadBags(address).catch(() => null),
+  ]);
 
   return (
     <>
@@ -196,8 +222,10 @@ async function InsightSections({ address, report }: { address: string; report: R
               return (
                 <div key={q.address} className="border-sol rounded-lg p-5">
                   <div className="flex items-baseline justify-between">
-                    <h3 className="font-display text-lg font-extrabold">{q.symbol}</h3>
-                    <span className="num text-xs text-muted">{q.yourRank ? `you're holder #${q.yourRank}` : "not a top-20 holder"}</span>
+                    <h3 className="font-display text-lg font-black">
+                      <Link href={`/token/${q.address}`} className="hover:text-exit-deep">{q.symbol}</Link>
+                    </h3>
+                    <span className="num text-sm text-muted">{q.yourRank ? `you're holder #${q.yourRank}` : "not a top-20 holder"}</span>
                   </div>
                   <dl className="mt-4 space-y-2 text-sm">
                     <Line k="Displayed" v={usd(q.markUsd)} />
@@ -207,7 +235,7 @@ async function InsightSections({ address, report }: { address: string; report: R
                       <Line k={`If all ${q.aheadCount} bigger holders sell first`} v={usd(q.exitAfterAhead)} tone={tierOf(1 - q.exitAfterAhead / q.markUsd)} />
                     )}
                   </dl>
-                  <p className="mt-4 text-xs leading-relaxed text-muted">
+                  <p className="mt-4 text-sm leading-relaxed text-muted">
                     {q.aheadCount > 0 ? `${q.aheadCount} holders with ${usd(q.aheadUsd)} sit ahead of you. ` : ""}
                     Worst case you keep <span className={TONE[tierOf(loss)]}>{pct(1 - loss, 0)}</span> of the displayed value.
                   </p>
@@ -231,19 +259,19 @@ async function InsightSections({ address, report }: { address: string; report: R
                 <div>
                   <p className="font-medium">
                     {d.symbol}{" "}
-                    <span className="text-xs text-muted">{d.topPool ? `· main pool on ${d.topPool.dex}` : ""}</span>
+                    <span className="text-sm text-muted">{d.topPool ? `· main pool on ${d.topPool.dex}` : ""}</span>
                   </p>
                   {d.reasons.length > 0 ? (
-                    <ul className="mt-1 space-y-0.5 text-xs text-muted">
+                    <ul className="mt-1 space-y-0.5 text-sm text-muted">
                       {d.reasons.map((r) => (
                         <li key={r}>• {r}</li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-1 text-xs text-muted">No warning signs right now.</p>
+                    <p className="mt-1 text-sm text-muted">No warning signs right now.</p>
                   )}
                   {d.removed24hUsd != null && (
-                    <p className="num mt-1 text-xs text-muted">
+                    <p className="num mt-1 text-sm text-muted">
                       {d.removed24hUsd === 0 && !d.added24hUsd ? (
                         "No liquidity added or removed in the last 24h"
                       ) : (
@@ -256,7 +284,7 @@ async function InsightSections({ address, report }: { address: string; report: R
                   )}
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-sm font-semibold ${
                     d.status === "draining" ? "bg-trapped/15 text-trapped" : d.status === "watch" ? "bg-thin/15 text-thin" : "bg-liquid/15 text-liquid"
                   }`}
                 >
@@ -274,6 +302,37 @@ async function InsightSections({ address, report }: { address: string; report: R
           />
         </div>
       </section>
+
+      {/* Dead bags */}
+      {dead && dead.count > 0 && (
+        <section className="mt-14">
+          <SectionTitle
+            title="Dead bags"
+            sub="Tokens worth less than $1 each. They clutter your wallet, and each one keeps a token account open that locks up a little SOL rent."
+          />
+          <div className="overflow-hidden rounded-lg border-2 border-ink bg-panel">
+            <div className="caution-tape h-2" />
+            <div className="grid gap-6 p-5 md:grid-cols-[auto_1fr] md:items-center">
+              <div>
+                <p className="num font-display text-4xl font-black">{dead.count}</p>
+                <p className="text-sm text-muted">dead token{dead.count > 1 ? "s" : ""}</p>
+              </div>
+              <div>
+                <p>
+                  Closing their token accounts would return about{" "}
+                  <span className="num font-bold">{dead.rentSol.toFixed(4)} SOL</span>
+                  {dead.rentUsd > 0 ? <> ({usd(dead.rentUsd)})</> : null} in rent. Burn or sell the leftovers first; a token account
+                  can only be closed when it&apos;s empty.
+                </p>
+                <p className="mt-2 text-sm text-muted">
+                  {dead.tokens.map((t) => t.symbol).join(", ")}
+                  {dead.count > dead.tokens.length ? ` and ${dead.count - dead.tokens.length} more` : ""}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }
@@ -310,9 +369,9 @@ function Line({ k, v, tone }: { k: string; v: string; tone?: Tier }) {
 function Stat({ label, value, hint, highlight, tone }: { label: string; value: string; hint: string; highlight?: boolean; tone?: Tier }) {
   return (
     <div className={`rounded-lg p-5 ${highlight ? "border-sol" : "border border-line bg-panel"}`}>
-      <p className="text-xs text-muted">{label}</p>
+      <p className="text-sm text-muted">{label}</p>
       <p className={`num mt-2 text-3xl font-semibold tracking-tight ${tone ? TONE[tone] : ""}`}>{value}</p>
-      <p className="mt-1 text-xs text-muted">{hint}</p>
+      <p className="mt-1 text-sm text-muted">{hint}</p>
     </div>
   );
 }
@@ -330,7 +389,7 @@ function HaircutBar({ positions, total }: { positions: Position[]; total: number
       <div className="flex h-2 overflow-hidden rounded-full bg-line" role="img" aria-label="Share of displayed value by liquidity tier">
         {parts.map(([t, , v]) => (v > 0 ? <div key={t} className={BG[t]} style={{ width: `${(v / total) * 100}%` }} /> : null))}
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
         {parts.map(([t, label, v]) => (
           <span key={t} className="flex items-center gap-1.5">
             <span className={`inline-block size-2 rounded-full ${BG[t]}`} />
@@ -350,21 +409,21 @@ function Row({ p }: { p: Position }) {
       <td className="py-3 pr-3">
         <div className="flex items-center gap-2">
           <span className={`inline-block size-2 shrink-0 rounded-full ${BG[p.tier]}`} title={p.tier} />
-          <a href={`https://www.geckoterminal.com/solana/tokens/${p.address}`} target="_blank" rel="noreferrer" className="font-medium hover:underline">
+          <Link href={`/token/${p.address}`} className="font-bold hover:text-exit-deep">
             {p.symbol}
-          </a>
+          </Link>
         </div>
-        <p className="num mt-0.5 pl-4 text-xs text-muted">{amount(p.balance)}</p>
+        <p className="num mt-0.5 pl-4 text-sm text-muted">{amount(p.balance)}</p>
       </td>
       <td className="num py-3 pr-3 text-right">{usd(p.markUsd)}</td>
       <td className="num py-3 pr-3 text-right text-muted">{p.reserveUsd > 0 ? usd(p.reserveUsd) : "—"}</td>
       <td className="num py-3 pr-3 text-right font-medium">
         {p.source === "no-route" ? <span className="text-trapped">no route</span> : usd(p.exitUsd)}
-        {p.source === "quote" && <span className="ml-1 align-super text-[10px] text-lime" title="Live Jupiter quote">Q</span>}
+        {p.source === "quote" && <span className="ml-1 align-super text-xs text-lime" title="Live Jupiter quote">Q</span>}
       </td>
       <td className={`num py-3 pr-3 text-right ${TONE[p.tier]}`}>{p.markUsd > 0 ? `−${pct(p.haircut)}` : "—"}</td>
       <td className="num py-3 pr-3 text-right text-muted">{p.reserveUsd > 0 ? usd(p.maxCleanSellUsd) : "—"}</td>
-      <td className="num py-3 text-right text-xs">
+      <td className="num py-3 text-right text-sm">
         {p.unrealizedAtMark == null ? (
           <span className="text-muted">—</span>
         ) : (

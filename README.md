@@ -1,6 +1,6 @@
 # Exit Value
 
-**What your Solana wallet is really worth. Know your exit before you need it.**
+**What your Solana wallet is worth on the way out. Know your exit before you need it.**
 
 **Live:** https://exit-value-seven.vercel.app
 
@@ -9,12 +9,18 @@ Wallets value every token at its last trade price. For long-tail tokens with thi
 - **Exit value**: what each position would actually return if sold now, priced with **live Jupiter sell quotes** for the biggest positions and a pool-reserve model for the rest.
 - **Exit queue**: what's left for you if the bigger holders of your tokens sell first.
 - **Drain watch**: liquidity being pulled, sellers piling in, and your share of the pool, plus a live watch that notifies you when a pool you depend on thins out.
+- **Token exit check**: for any Solana token, a live "Can I sell?" quote ladder, exit safety checks, an A–F exit grade, and the holders sitting on paper profits ahead of you.
+- **Trap radar**: trending Solana tokens ranked by how little of their market cap their pools can pay out.
 
 > Example: a real wallet shows **$801K** on paper. Sold today: **$520K** (−35%). If the two bigger holders of its largest token exit first, that position keeps 18% of its displayed value.
 
 Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Trading & Financial Markets track.
 
-## Meet Skip
+## Brand
+
+Exit Value is designed like emergency-exit wayfinding: concrete walls, sign-ink type (Overpass, a Highway Gothic descendant), exit-sign green, caution amber, and alarm red. The logo is an exit sign whose running figure is a skink bolting through the door with its dropped tail left behind. Solana's purple-to-green gradient runs along the sign's edge.
+
+### Meet Skip
 
 Exit Value's mascot is **Skip the skink**. Skinks survive predators by dropping their tail and running, which is exactly what you want to know before you're in a long-tail token. Skip's mood follows the wallet: relaxed when exits are wide open, sweating when they narrow, and gone (tail left behind) when you're trapped.
 
@@ -31,6 +37,13 @@ Exit Value's mascot is **Skip the skink**. Skinks survive predators by dropping 
 | Live watch + notifications | Polls every minute while the tab is open and sends a browser notification when a pool loses 10%+ of its liquidity or a position slips a tier |
 | Clean sell size | Largest sale that moves the price less than 2% |
 | PnL at exit | Unrealized PnL at displayed value vs. at exit value |
+| Exit grade | A–F for the wallet (share of value that survives a sale) and for each token (exit score from the checks below) |
+| Token exit ladder | Live Jupiter quotes for selling $100 → $1M of a token; shows where the price breaks |
+| Exit safety checks | Honeypot, freeze authority, mint authority, liquidity vs. market cap, top-10 concentration, developer holdings, locked liquidity, profit-taker overhang |
+| Profit-taker overhang | Top traders still holding with unrealized profit, compared with pool liquidity |
+| Trap radar | Trending Solana pools ranked by liquidity ÷ market cap and the loss on a $10K sale |
+| Dead bags | Tokens worth under $1 and the SOL rent locked in their token accounts |
+| CSV export | The full exit report as a spreadsheet (`/api/wallet/{address}/csv`) |
 | Wallet connect | Phantom, Solflare, Backpack or any Wallet Standard wallet. Read-only: only the public address is used, nothing is signed. |
 | Share card | A per-wallet image card for X (`/wallet/{address}/opengraph-image`) |
 
@@ -59,6 +72,10 @@ All calls run on the server (the key never reaches the browser) and are cached f
 | `GET /onchain/networks/solana/tokens/{token}/top_holders` | Exit queue: who holds more than you |
 | `GET /onchain/networks/solana/tokens/{token}/pools` | Main pool, DEX, 1h buyers/sellers, price change, locked liquidity |
 | `GET /onchain/networks/solana/pools/{pool}/liquidity_events` | Liquidity added/removed in the last 24h (where tracked, e.g. PumpSwap, Meteora DAMM v2) |
+| `GET /onchain/networks/solana/tokens/{token}` | Token price, decimals, market cap, total liquidity |
+| `GET /onchain/networks/solana/tokens/{token}/info` | Mint and freeze authority, honeypot flag, holder distribution, developer holdings, image |
+| `GET /onchain/networks/solana/tokens/{token}/top_traders` | Profit-taker overhang: top holders' unrealized PnL |
+| `GET /onchain/networks/solana/trending_pools` | Trap radar |
 
 Client: [`src/lib/coingecko.ts`](src/lib/coingecko.ts). The wallet, holder and liquidity-event endpoints need an Analyst plan or higher.
 

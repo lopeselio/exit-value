@@ -106,7 +106,8 @@ export async function loadInsights(wallet: string, positions: Position[]): Promi
         score += 1;
       }
       if (p.reserveUsd > 0 && p.markUsd / p.reserveUsd > 0.25) {
-        reasons.push(`You alone are ${Math.round((p.markUsd / p.reserveUsd) * 100)}% of its liquidity`);
+        const share = p.markUsd / p.reserveUsd;
+        reasons.push(share >= 1 ? `Your position is ${share.toFixed(1)}× its total pool liquidity` : `Your position equals ${Math.round(share * 100)}% of its pool liquidity`);
         score += 1;
       }
       if (top && top.lockedPct != null && top.lockedPct < 50) {

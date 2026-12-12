@@ -44,3 +44,19 @@ export async function quoteSellToUsdc(mint: string, rawAmount: string): Promise<
     return { ok: false, reason: "error" };
   }
 }
+
+export interface LadderStep {
+  sizeUsd: number; // sale size at the displayed price
+  quote: SellQuote;
+}
+
+/** Quotes for selling increasing USD amounts of a token: where does the price break? */
+export async function quoteLadder(mint: string, priceUsd: number, decimals: number, sizesUsd: number[]): Promise<LadderStep[]> {
+  const steps: LadderStep[] = [];
+  for (const sizeUsd of sizesUsd) {
+    const raw = BigInt(Math.floor((sizeUsd / priceUsd) * 10 ** Math.min(decimals, 12))) * 10n ** BigInt(Math.max(0, decimals - 12));
+    if (raw <= 0n) continue;
+    steps.push({ sizeUsd, quote: await quoteSellToUsdc(mint, raw.toString()) });
+  }
+  return steps;
+}
