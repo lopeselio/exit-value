@@ -1,7 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
-import { getLiquidityEvents, getTokenPools, getTopHolders, type PoolSummary } from "./coingecko";
-import { exitAfter, STABLES, type Position } from "./exit";
+import { getLiquidityEvents, getPoolFlow, getTokenPools, getTopHolders, type PoolSummary } from "./coingecko";
+import { exitAfter, exitPlan, STABLES, type Position } from "./exit";
 
 export interface QueueInsight {
   address: string;
@@ -14,6 +14,7 @@ export interface QueueInsight {
   exitAfterTop3: number;
   exitAfterAhead: number;
   shareOfLiquidity: number; // your mark value / pool reserves
+  plan: { chunkUsd: number; chunks: number; perDayUsd: number; days: number };
 }
 
 export interface DrainInsight {
@@ -60,7 +61,9 @@ export async function loadInsights(wallet: string, positions: Position[]): Promi
 
   const [queue, drain] = await Promise.all([
     mapLimit(queueTargets, 3, async (p) => {
-      const holders = await getTopHolders(p.address, 20).catch(() => []);
+      const [holders, pools] = await Promise.all([getTopHolders(p.address, 20).catch(() => []), getTokenPools(p.address).catch(() => [])]);
+      const flows = await Promise.all(pools.slice(0, 3).map((x) => getPoolFlow(x.address).catch(() => ({ buyUsd24h: 0, sellUsd24h: 0 }))));
+      const plan = exitPlan(p.markUsd, p.depthUsd, flows.reduce((s, f) => s + f.buyUsd24h, 0));
       const me = holders.find((h) => h.address === wallet);
       const others = holders.filter((h) => h.address !== wallet && !h.label);
       const ahead = (me ? others.filter((h) => h.rank < me.rank) : others.filter((h) => Number(h.value ?? 0) > p.markUsd)).slice(0, 10);
@@ -78,6 +81,7 @@ export async function loadInsights(wallet: string, positions: Position[]): Promi
         exitAfterTop3: exitAfter(p.markUsd, p.depthUsd, top3),
         exitAfterAhead: exitAfter(p.markUsd, p.depthUsd, aheadUsd),
         shareOfLiquidity: p.depthUsd > 0 ? p.markUsd / p.depthUsd : 1,
+        plan,
       } satisfies QueueInsight;
     }),
     mapLimit(drainTargets, 3, async (p) => {

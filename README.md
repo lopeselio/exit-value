@@ -11,6 +11,8 @@ Wallets value every token at its last trade price. For long-tail tokens with thi
 - **Drain watch**: liquidity being pulled, sellers piling in, and your share of the pool, plus a live watch that notifies you when a pool you depend on thins out.
 - **Token exit check**: for any Solana token, a live "Can I sell?" quote ladder, exit safety checks, an A–F exit grade, and the holders sitting on paper profits ahead of you.
 - **Trap radar**: trending Solana tokens ranked by how little of their market cap their pools can pay out.
+- **Exit plan**: how to sell a position without crashing the price: chunk size, daily pace, days to exit.
+- **Back doors and fake exits**: delegate approvals, Token-2022 traps (permanent delegate, transfer fees, transfer hooks, pausable), address-poisoning look-alikes, and impostor tokens.
 
 > Example: a real wallet shows **$801K** on paper. Sold today: **$520K** (−35%). If the two bigger holders of its largest token exit first, that position keeps 18% of its displayed value.
 
@@ -43,6 +45,11 @@ Exit Value's mascot is **Skip the skink**. Skinks survive predators by dropping 
 | Profit-taker overhang | Top traders still holding with unrealized profit, compared with pool liquidity |
 | Trap radar | Trending Solana pools ranked by liquidity ÷ market cap and the loss on a $10K sale |
 | Dead bags | Tokens worth under $1 and the SOL rent locked in their token accounts |
+| Exit plan | Chunks under 2% impact and a daily pace capped at 20% of the pool's 24h buy volume; interactive on token pages, per position in the exit queue |
+| Who's heading for the exit | 24h buy vs. sell volume across a token's top pools, the biggest recent sells, and which top holders are selling |
+| Back doors | Delegate approvals (who can move your tokens, and how much), plus Token-2022 mint traps: permanent delegate, transfer fee (an exit tax), transfer hook, pausable |
+| Fake exits | Address poisoning: look-alike addresses matching the first and last 4 characters of addresses you've paid, and whether you've already sent to one |
+| Impostor tokens | Tokens using a major symbol (SOL, USDC, JUP, …) with a different mint |
 | CSV export | The full exit report as a spreadsheet (`/api/wallet/{address}/csv`) |
 | Wallet connect | Phantom, Solflare, Backpack or any Wallet Standard wallet. Read-only: only the public address is used, nothing is signed. |
 | Share card | A per-wallet image card for X (`/wallet/{address}/opengraph-image`) |
@@ -76,6 +83,10 @@ All calls run on the server (the key never reaches the browser) and are cached f
 | `GET /onchain/networks/solana/tokens/{token}/info` | Mint and freeze authority, honeypot flag, holder distribution, developer holdings, image |
 | `GET /onchain/networks/solana/tokens/{token}/top_traders` | Profit-taker overhang: top holders' unrealized PnL |
 | `GET /onchain/networks/solana/trending_pools` | Trap radar |
+| `GET /onchain/networks/solana/wallets/{address}/transfers` | Fake exits: address-poisoning detection over 30 days of transfers |
+| `GET /onchain/networks/solana/pools/{pool}/trades` | Who's heading for the exit: big sells and which holders are selling |
+| `GET /onchain/networks/solana/pools/{pool}?include_volume_breakdown=true` | Buy vs. sell volume for exit flow and exit plans |
+| `GET /onchain/simple/networks/solana/token_price/{mints}` | Valuing what a delegate or a transfer fee can take |
 
 Client: [`src/lib/coingecko.ts`](src/lib/coingecko.ts). The wallet, holder and liquidity-event endpoints need an Analyst plan or higher.
 
@@ -83,6 +94,7 @@ Client: [`src/lib/coingecko.ts`](src/lib/coingecko.ts). The wallet, holder and l
 
 - Reads Solana on-chain state for any wallet: SPL and native SOL balances, PnL, holder rankings, and the Solana DEX pools (Raydium, Orca, Meteora, PumpSwap, …) those tokens trade in, via CoinGecko's on-chain Solana data.
 - Gets live Solana swap routes from Jupiter to price real exits.
+- Reads token accounts and Token-2022 mint extensions directly from Solana RPC (`getTokenAccountsByOwner`, `getMultipleAccounts`) to find delegate approvals, permanent delegates, transfer fees, transfer hooks and pausable mints.
 - Connects Solana wallets through the Wallet Standard (Phantom, Solflare, Backpack) to look up your own address.
 - Links every result to Solscan and GeckoTerminal for verification.
 

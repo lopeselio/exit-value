@@ -7,10 +7,11 @@ import { DrainWatch } from "@/components/drain-watch";
 import { Share } from "@/components/share";
 import { moodFor, Skip } from "@/components/skip";
 import { CoinGeckoError } from "@/lib/coingecko";
-import { walletGrade, type Position, type Report, type Tier, type WalletGrade } from "@/lib/exit";
+import { isImpostor, walletGrade, type Position, type Report, type Tier, type WalletGrade } from "@/lib/exit";
 import { loadDeadBags } from "@/lib/deadbags";
 import { amount, pct, short, usd } from "@/lib/format";
 import { loadInsights } from "@/lib/insights";
+import { loadSafety } from "@/lib/safety";
 import { isSolanaAddress, loadReport } from "@/lib/report";
 
 export default function WalletPage({ params }: PageProps<"/wallet/[address]">) {
@@ -169,6 +170,11 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
         <InsightSections address={address} report={report} />
       </Suspense>
 
+      {/* Back doors and fake exits */}
+      <Suspense fallback={<p className="mt-12 text-sm text-muted">Checking for back doors and fake exits…</p>}>
+        <SafetySection address={address} />
+      </Suspense>
+
       {/* All positions */}
       <section className="mt-14">
         <SectionTitle title="Every position" sub="Sorted by displayed value. Q = live Jupiter quote. Others model each token's combined pool reserves as one x·y=k pool with a 0.3% fee." />
@@ -238,6 +244,12 @@ async function InsightSections({ address, report }: { address: string; report: R
                   <p className="mt-4 text-sm leading-relaxed text-muted">
                     {q.aheadCount > 0 ? `${q.aheadCount} holders with ${usd(q.aheadUsd)} sit ahead of you. ` : ""}
                     Worst case you keep <span className={TONE[tierOf(loss)]}>{pct(1 - loss, 0)}</span> of the displayed value.
+                  </p>
+                  <p className="mt-3 border-t border-line pt-3 text-sm">
+                    <span className="font-bold">Exit plan:</span>{" "}
+                    {q.plan.days === Infinity
+                      ? "no buyers in the last 24h to sell into."
+                      : `${q.plan.chunks} chunks of ${usd(Math.min(q.plan.chunkUsd, q.markUsd))}, about ${q.plan.days < 1 ? "under a day" : `${Math.ceil(q.plan.days)} days`} at ${usd(q.plan.perDayUsd)}/day.`}
                   </p>
                 </div>
               );
@@ -337,6 +349,92 @@ async function InsightSections({ address, report }: { address: string; report: R
   );
 }
 
+async function SafetySection({ address }: { address: string }) {
+  const s = await loadSafety(address);
+  const poisoned = s.fakeExits.filter((f) => f.youPaidIt);
+  return (
+    <section className="mt-14 grid gap-8 lg:grid-cols-2">
+      <div>
+        <SectionTitle
+          title="Back doors"
+          sub="Ways someone else can move your tokens, or tax and block your exit, without your signature. Checked on-chain via Solana RPC."
+        />
+        {s.backDoors.length === 0 ? (
+          <p className="rounded-lg border border-line bg-panel p-4">
+            <span className="font-bold text-liquid">No back doors found.</span>{" "}
+            <span className="text-muted">
+              Checked {s.scannedAccounts} token accounts for delegate approvals and Token-2022 traps.
+            </span>
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {s.backDoors.map((b, i) => (
+              <li key={`${b.kind}-${b.mint}-${i}`} className="rounded-lg border-2 border-ink bg-panel p-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="font-bold">
+                    <Link href={`/token/${b.mint}`} className="hover:text-exit-deep">{b.symbol}</Link>{" "}
+                    <span className="text-sm font-semibold text-trapped">
+                      {b.kind === "delegate" ? "delegate approval" : b.kind === "permanent-delegate" ? "permanent delegate" : b.kind.replace("-", " ")}
+                    </span>
+                  </p>
+                  {b.atRiskUsd > 0.01 && (
+                    <span className="num font-bold text-trapped">
+                      {b.kind === "transfer-fee" ? `${usd(b.atRiskUsd)} exit tax on a full sale` : `${usd(b.atRiskUsd)} exposed`}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-sm text-muted">{b.detail}</p>
+                {b.who && <p className="num mt-1 text-sm text-muted">Controlled by {short(b.who)}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {s.backDoors.some((b) => b.kind === "delegate") && (
+          <p className="mt-2 text-sm text-muted">Revoke delegate approvals from your wallet app&apos;s security settings or any token-approval revoker.</p>
+        )}
+      </div>
+
+      <div>
+        <SectionTitle
+          title="Fake exits"
+          sub="Address poisoning: look-alike addresses that copy the first and last characters of someone you pay, hoping you paste theirs next time."
+        />
+        {s.fakeExits.length === 0 ? (
+          <p className="rounded-lg border border-line bg-panel p-4">
+            <span className="font-bold text-liquid">No look-alike addresses.</span>{" "}
+            <span className="text-muted">Scanned {s.scannedTransfers} token transfers from the last 30 days.</span>
+          </p>
+        ) : (
+          <>
+            {poisoned.length > 0 && (
+              <p className="mb-3 rounded-lg border-2 border-ink bg-alarm px-3 py-2 font-bold text-white">
+                You sent funds to {poisoned.length} look-alike address{poisoned.length > 1 ? "es" : ""}. Check these payments.
+              </p>
+            )}
+            <ul className="space-y-2">
+              {s.fakeExits.slice(0, 6).map((f) => (
+                <li key={f.lookalike} className="rounded-lg border-2 border-ink bg-panel p-4 text-sm">
+                  <p className="num">
+                    <span className="font-bold text-trapped">{f.lookalike.slice(0, 6)}…{f.lookalike.slice(-6)}</span>{" "}
+                    <span className="text-muted">imitates</span>{" "}
+                    <span className="font-bold">{f.mimics.slice(0, 6)}…{f.mimics.slice(-6)}</span>
+                  </p>
+                  <p className="mt-1 text-muted">
+                    First seen {f.firstSeen ? new Date(f.firstSeen).toUTCString().slice(5, 16) : "recently"}
+                    {f.youPaidIt ? ". You've already sent tokens to it." : ". Never copy addresses from your transaction history."}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="mt-2 text-sm text-muted">Token transfers only; native SOL transfers aren&apos;t covered yet.</p>
+      </div>
+      {s.errors.length > 0 && <p className="text-sm text-thin lg:col-span-2">{s.errors.join(" ")}</p>}
+    </section>
+  );
+}
+
 function TopBar({ address }: { address: string }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
@@ -412,6 +510,11 @@ function Row({ p }: { p: Position }) {
           <Link href={`/token/${p.address}`} className="font-bold hover:text-exit-deep">
             {p.symbol}
           </Link>
+          {isImpostor(p) && (
+            <span className="rounded bg-alarm px-1.5 text-xs font-bold text-white" title={`Not the real ${p.symbol}: a different token using its name`}>
+              impostor
+            </span>
+          )}
         </div>
         <p className="num mt-0.5 pl-4 text-sm text-muted">{amount(p.balance)}</p>
       </td>

@@ -283,3 +283,78 @@ export async function getDustBalances(wallet: string) {
   });
   return r.data.attributes.balances;
 }
+
+export interface Transfer {
+  direction: "in" | "out";
+  token_address: string;
+  amount: string | null;
+  block_timestamp: string;
+  from_address: string;
+  to_address: string;
+  symbol: string;
+  tx_hash: string;
+}
+
+/** Token transfers in and out of a wallet over the last 30 days (up to 600). Native SOL isn't included yet. */
+export async function getWalletTransfers(wallet: string): Promise<Transfer[]> {
+  "use cache";
+  cacheLife("minutes");
+  const to = Math.floor(Date.now() / 1000);
+  const from = to - 30 * 24 * 3600;
+  const out: Transfer[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < 2; page++) {
+    const params: Record<string, string | number> = { from, to, per_page: 300 };
+    if (cursor) params.cursor = cursor;
+    const r: { data: { attributes: Transfer }[]; meta?: { next_cursor: string | null } } = await cg(
+      `/onchain/networks/solana/wallets/${wallet}/transfers`,
+      params,
+    );
+    out.push(...r.data.map((d) => d.attributes));
+    cursor = r.meta?.next_cursor ?? null;
+    if (!cursor) break;
+  }
+  return out;
+}
+
+export interface PoolTrade {
+  kind: "buy" | "sell";
+  volume_in_usd: string;
+  tx_from_address: string;
+  block_timestamp: string;
+}
+
+/** The last 24h of trades in a pool (up to 300), optionally above a size. */
+export async function getPoolTrades(pool: string, minUsd = 0): Promise<PoolTrade[]> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{ data: { attributes: PoolTrade }[] }>(`/onchain/networks/solana/pools/${pool}/trades`, {
+    trade_volume_in_usd_greater_than: minUsd,
+  });
+  return r.data.map((d) => d.attributes);
+}
+
+/** 24h buy and sell volume for a pool. */
+export async function getPoolFlow(pool: string): Promise<{ buyUsd24h: number; sellUsd24h: number }> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{ data: { attributes: { buy_volume_usd?: Record<string, string>; sell_volume_usd?: Record<string, string> } } }>(
+    `/onchain/networks/solana/pools/${pool}`,
+    { include_volume_breakdown: "true" },
+  );
+  return {
+    buyUsd24h: Number(r.data.attributes.buy_volume_usd?.h24 ?? 0),
+    sellUsd24h: Number(r.data.attributes.sell_volume_usd?.h24 ?? 0),
+  };
+}
+
+/** USD prices for up to 100 Solana mints. */
+export async function getTokenPrices(mints: string[]): Promise<Record<string, number>> {
+  "use cache";
+  cacheLife("minutes");
+  if (mints.length === 0) return {};
+  const r = await cg<{ data: { attributes: { token_prices: Record<string, string | null> } } }>(
+    `/onchain/simple/networks/solana/token_price/${mints.slice(0, 100).join(",")}`,
+  );
+  return Object.fromEntries(Object.entries(r.data.attributes.token_prices).map(([k, v]) => [k, Number(v ?? 0)]));
+}

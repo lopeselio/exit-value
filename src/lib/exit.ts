@@ -186,3 +186,36 @@ export function walletGrade(haircut: number): WalletGrade {
   if (haircut < 0.5) return "D";
   return "F";
 }
+
+/**
+ * Exit plan: how to sell `markUsd` without leaning on the pool.
+ * Chunks stay under 2% price impact; daily size follows the execution rule of thumb of
+ * not exceeding ~20% of the pool's daily buy volume, so your sells get absorbed by real buyers.
+ */
+export const PARTICIPATION = 0.2;
+export function exitPlan(markUsd: number, depthUsd: number, buyUsd24h: number) {
+  const chunkUsd = Math.max(1, maxSellWithin(depthUsd));
+  const perDayUsd = buyUsd24h * PARTICIPATION;
+  const chunks = Math.ceil(markUsd / chunkUsd);
+  const days = perDayUsd > 0 ? markUsd / perDayUsd : Number.POSITIVE_INFINITY;
+  return { chunkUsd, chunks, perDayUsd, days };
+}
+
+/** Canonical mints for symbols scammers like to copy. A different mint with the same symbol is an impostor. */
+const CANONICAL: Record<string, string[]> = {
+  SOL: ["So11111111111111111111111111111111111111112", "native"],
+  WSOL: ["So11111111111111111111111111111111111111112"],
+  USDC: ["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"],
+  USDT: ["Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"],
+  JUP: ["JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"],
+  BONK: ["DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"],
+  WIF: ["EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"],
+  JTO: ["jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL"],
+  PYTH: ["HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3"],
+  RAY: ["4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"],
+};
+export function isImpostor(p: Pick<Position, "symbol" | "address" | "native">): boolean {
+  if (p.native) return false;
+  const real = CANONICAL[p.symbol.toUpperCase().replace(/^\$/, "")];
+  return Boolean(real && !real.includes(p.address));
+}

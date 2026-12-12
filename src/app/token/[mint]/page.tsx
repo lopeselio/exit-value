@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ExitPlanner } from "@/components/exit-planner";
 import { Skip } from "@/components/skip";
 import { CoinGeckoError } from "@/lib/coingecko";
 import { pct, short, usd } from "@/lib/format";
@@ -135,6 +136,59 @@ async function TokenReportView({ params }: { params: Promise<{ mint: string }> }
           })}
         </div>
         <p className="mt-3 text-sm text-muted">Model check: the largest sale under 2% price impact is about {usd(t.clean2pct)}.</p>
+      </section>
+
+      {/* Exit plan */}
+      <section className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <h2 className="font-display text-2xl font-black tracking-tight">Exit plan</h2>
+          <p className="mt-1 max-w-xl text-muted">
+            Size up how to leave without crashing the price. Chunk sizes come from the depth the live quotes above actually
+            reached; the daily pace comes from the buy volume across {t.symbol}&apos;s top pools.
+          </p>
+          <div className="mt-4">
+            <ExitPlanner symbol={t.symbol} depthUsd={t.depthUsd} buyUsd24h={t.flow?.buyUsd24h ?? 0} />
+          </div>
+        </div>
+
+        <div>
+          <h2 className="font-display text-2xl font-black tracking-tight">Who&apos;s heading for the exit</h2>
+          {t.flow ? (
+            <>
+              <p className="mt-1 text-muted">
+                Last 24h across the top pools: <span className="num font-bold text-liquid">{usd(t.flow.buyUsd24h)}</span> bought,{" "}
+                <span className="num font-bold text-trapped">{usd(t.flow.sellUsd24h)}</span> sold.{" "}
+                {t.flow.sellUsd24h > t.flow.buyUsd24h ? "More is leaving than arriving." : "More is arriving than leaving."}
+              </p>
+              <div className="mt-3 h-3 overflow-hidden rounded-full border-2 border-ink bg-alarm" role="img" aria-label="Buy share of 24h volume">
+                <div className="h-full bg-exit" style={{ width: `${(t.flow.buyUsd24h / Math.max(1, t.flow.buyUsd24h + t.flow.sellUsd24h)) * 100}%` }} />
+              </div>
+              {t.flow.holdersSelling.length > 0 && (
+                <p className="mt-4 rounded-lg border-2 border-ink bg-caution px-3 py-2 font-bold">
+                  Top holders selling today:{" "}
+                  {t.flow.holdersSelling.slice(0, 4).map((h) => `#${h.rank} (${usd(h.usd)})`).join(", ")}
+                </p>
+              )}
+              <h3 className="mt-5 font-bold">Biggest sells in the main pool</h3>
+              <ul className="mt-2 divide-y divide-line">
+                {t.flow.bigSells.length === 0 && <li className="py-2 text-sm text-muted">No sells over $100 in the last 24h.</li>}
+                {t.flow.bigSells.map((x, i) => (
+                  <li key={`${x.address}-${i}`} className="flex items-center justify-between py-2 text-sm">
+                    <Link href={`/wallet/${x.address}`} className="num font-semibold hover:text-exit-deep">
+                      {x.holderRank ? `Holder #${x.holderRank}` : short(x.address)}
+                    </Link>
+                    <span className="num">
+                      <span className="font-bold text-trapped">{usd(x.usd)}</span>{" "}
+                      <span className="text-muted">{new Date(x.at).toUTCString().slice(17, 22)} UTC</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="mt-1 text-muted">No trade data for this token&apos;s pools right now.</p>
+          )}
+        </div>
       </section>
 
       {/* Checks */}

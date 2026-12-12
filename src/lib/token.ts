@@ -3,8 +3,10 @@ import {
   getTokenInfo, getTokenMarket, getTokenPools, getTopHolders, getTopTraders,
   type Holder, type PoolSummary, type TokenInfo, type Trader,
 } from "./coingecko";
-import { exitValue, maxSellWithin } from "./exit";
+import { exitValue, impliedReserve, maxSellWithin } from "./exit";
+import { loadExitFlow, type ExitFlow } from "./flow";
 import { quoteLadder, type LadderStep } from "./jupiter";
+import { getMintExtensions } from "./solana";
 
 export type Severity = "ok" | "warn" | "bad";
 export interface Check {
@@ -33,6 +35,8 @@ export interface TokenReport {
   holders: Holder[];
   overhang: { count: number; balanceUsd: number; unrealizedUsd: number; vsLiquidity: number };
   info: TokenInfo | null;
+  flow: ExitFlow | null;
+  depthUsd: number; // effective depth implied by the largest clean quote, else reserves
 }
 
 export type Grade = "A" | "B" | "C" | "D" | "F";
@@ -43,12 +47,13 @@ const LADDER = [100, 1_000, 10_000, 50_000, 250_000, 1_000_000];
 const num = (v: string | null | undefined) => (v == null ? NaN : Number(v));
 
 export async function loadTokenReport(mint: string): Promise<TokenReport> {
-  const [market, info, pools, holders, traders] = await Promise.all([
+  const [market, info, pools, holders, traders, ext] = await Promise.all([
     getTokenMarket(mint),
     getTokenInfo(mint).catch(() => null),
     getTokenPools(mint).catch(() => [] as PoolSummary[]),
     getTopHolders(mint, 20).catch(() => [] as Holder[]),
     getTopTraders(mint).catch(() => [] as Trader[]),
+    getMintExtensions([mint]).then((r) => r[0] ?? null).catch(() => null),
   ]);
 
   const priceUsd = num(market.price_usd) || 0;
@@ -68,6 +73,12 @@ export async function loadTokenReport(mint: string): Promise<TokenReport> {
   });
   const breakUsd = ladder.find((s) => s.loss != null && s.loss > 0.1)?.sizeUsd ?? null;
 
+  // Depth that real routes achieve: implied from the biggest quoted step that still got filled.
+  const quoted = ladder.filter((s) => s.outUsd != null && s.outUsd > 0 && s.route[0] !== "model" && (s.loss ?? 0) > 0.001);
+  const big = quoted[quoted.length - 1];
+  const depthUsd = big ? Math.min(impliedReserve(big.sizeUsd, big.outUsd!), reserveUsd * 50 || Infinity) : reserveUsd;
+  const flow = await loadExitFlow(pools, holders).catch(() => null);
+
   // Holders sitting on paper profits are the ones most likely to sell ahead of you.
   const inProfit = traders.filter((t) => num(t.unrealized_pnl_usd) > 0 && num(t.token_balance) > 0);
   const overhangBalance = inProfit.reduce((s, t) => s + num(t.token_balance) * priceUsd, 0);
@@ -84,6 +95,10 @@ export async function loadTokenReport(mint: string): Promise<TokenReport> {
   if (info?.is_honeypot === true) add("bad", "Honeypot", "Buys work but sells are blocked. There is no exit.");
   if (info?.freeze_authority) add("bad", "Freeze authority is active", "The issuer can freeze your tokens so you can't sell them.");
   else if (info) add("ok", "No freeze authority", "Nobody can freeze your balance.");
+  if (ext?.permanentDelegate) add("bad", "Permanent delegate", "The issuer can move or burn anyone's tokens at any time. You can't revoke it.");
+  if (ext?.transferFeeBps) add(ext.transferFeeBps >= 300 ? "bad" : "warn", `${(ext.transferFeeBps / 100).toFixed(2)}% transfer fee`, "Every transfer, including your sale, pays this fee to the issuer.");
+  if (ext?.transferHook) add("warn", "Transfer hook", "Every transfer runs the issuer's own program, which can block or change a sale.");
+  if (ext?.pausable) add("warn", "Transfers can be paused", "The issuer can freeze all exits at once.");
   if (info?.mint_authority) add("warn", "Mint authority is active", "New supply can be printed, diluting every holder.");
   else if (info) add("ok", "Supply is fixed", "Mint authority is revoked.");
 
@@ -104,6 +119,9 @@ export async function loadTokenReport(mint: string): Promise<TokenReport> {
   if (main?.lockedPct != null) {
     if (main.lockedPct < 50) add("warn", "Liquidity mostly unlocked", `${main.lockedPct.toFixed(0)}% of the main pool is locked; the rest can be pulled.`);
     else add("ok", "Liquidity locked", `${main.lockedPct.toFixed(0)}% of the main pool is locked.`);
+  }
+  if (flow && flow.holdersSelling.length > 0) {
+    add("warn", "Top holders are selling", `${flow.holdersSelling.length} of the top 20 holders sold in the last 24h.`);
   }
   if (overhang.vsLiquidity > 0.75) {
     add("warn", "Profit-takers outweigh the pool", `Top traders in profit hold ${overhang.vsLiquidity.toFixed(1)}× the pool's liquidity.`);
@@ -142,5 +160,7 @@ export async function loadTokenReport(mint: string): Promise<TokenReport> {
     holders: holders.slice(0, 10),
     overhang,
     info,
+    flow,
+    depthUsd: Number.isFinite(depthUsd) ? depthUsd : reserveUsd,
   };
 }
