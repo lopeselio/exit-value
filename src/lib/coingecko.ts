@@ -85,3 +85,94 @@ export async function getSolanaPnl(wallet: string) {
   });
   return r.data.attributes;
 }
+
+export interface Holder {
+  rank: number;
+  address: string;
+  label: string | null;
+  percentage: string;
+  value: string | null;
+}
+
+/** Top holders of a token (Solana max 40). Analyst+. */
+export async function getTopHolders(token: string, n = 20): Promise<Holder[]> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{ data: { attributes: { holders: Holder[] } } }>(
+    `/onchain/networks/solana/tokens/${token}/top_holders`,
+    { holders: n },
+  );
+  return r.data.attributes.holders ?? [];
+}
+
+export interface PoolSummary {
+  address: string;
+  name: string;
+  dex: string;
+  reserveUsd: number;
+  lockedPct: number | null;
+  h1: { buys: number; sells: number; sellers: number; buyers: number };
+  h24: { buys: number; sells: number };
+  change1h: number | null;
+  createdAt: string | null;
+}
+
+interface PoolResource {
+  attributes: {
+    address: string; name: string; reserve_in_usd: string | null; locked_liquidity_percentage: string | null;
+    pool_created_at: string | null; price_change_percentage: Record<string, string | null>;
+    transactions: Record<string, { buys: number; sells: number; buyers?: number; sellers?: number }>;
+  };
+  relationships: { dex: { data: { id: string } } };
+}
+
+/** A token's top pools on Solana, most liquid first. */
+export async function getTokenPools(token: string): Promise<PoolSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{ data: PoolResource[] }>(`/onchain/networks/solana/tokens/${token}/pools`, { page: 1 });
+  return (r.data ?? []).map(({ attributes: a, relationships }) => ({
+    address: a.address,
+    name: a.name,
+    dex: relationships.dex.data.id,
+    reserveUsd: Number(a.reserve_in_usd ?? 0),
+    lockedPct: a.locked_liquidity_percentage == null ? null : Number(a.locked_liquidity_percentage),
+    h1: {
+      buys: a.transactions?.h1?.buys ?? 0, sells: a.transactions?.h1?.sells ?? 0,
+      buyers: a.transactions?.h1?.buyers ?? 0, sellers: a.transactions?.h1?.sellers ?? 0,
+    },
+    h24: { buys: a.transactions?.h24?.buys ?? 0, sells: a.transactions?.h24?.sells ?? 0 },
+    change1h: a.price_change_percentage?.h1 == null ? null : Number(a.price_change_percentage.h1),
+    createdAt: a.pool_created_at,
+  }));
+}
+
+export interface LiquidityEvent {
+  kind: "add" | "remove";
+  volumeUsd: number;
+  at: string;
+  tx: string;
+}
+
+/**
+ * Recent add/remove liquidity events for a pool. CoinGecko tracks these only for some DEXes
+ * (e.g. PumpSwap, Meteora DAMM v2); returns null when the pool's DEX is not tracked.
+ */
+export async function getLiquidityEvents(pool: string): Promise<LiquidityEvent[] | null> {
+  "use cache";
+  cacheLife("minutes");
+  try {
+    const r = await cg<{ data: { attributes: Record<string, string> }[] }>(
+      `/onchain/networks/solana/pools/${pool}/liquidity_events`,
+    );
+    return (r.data ?? []).map(({ attributes: a }) => ({
+      kind: (a.kind === "remove" ? "remove" : "add") as "add" | "remove",
+      volumeUsd: Number(a.volume_in_usd ?? 0),
+      at: a.block_timestamp,
+      tx: a.tx_hash,
+    }));
+  } catch (e) {
+    if (e instanceof CoinGeckoError && e.status === 400) return null;
+    throw e;
+  }
+}

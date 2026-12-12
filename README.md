@@ -1,51 +1,73 @@
 # Exit Value
 
-**What your Solana wallet is really worth.**
+**What your Solana wallet is really worth. Know your exit before you need it.**
 
 **Live:** https://exit-value-seven.vercel.app
 
-Wallets value every token at its last trade price. For long-tail tokens with thin pools, that number is fiction: selling pushes the price down as you go. Exit Value takes any Solana wallet and estimates what each position would actually return if sold now, after price impact and fees. It also flags the positions you can't get out of.
+Wallets value every token at its last trade price. For long-tail tokens with thin pools, that number is fiction: selling pushes the price down as you go, and the bigger holders of the same token are waiting at the same exit. Exit Value takes any Solana wallet and shows:
 
-> Example: one wallet shows **$238K** in a normal wallet app. Its exit value is **$100K**, a 58% liquidity haircut.
+- **Exit value**: what each position would actually return if sold now, priced with **live Jupiter sell quotes** for the biggest positions and a pool-reserve model for the rest.
+- **Exit queue**: what's left for you if the bigger holders of your tokens sell first.
+- **Drain watch**: liquidity being pulled, sellers piling in, and your share of the pool, plus a live watch that notifies you when a pool you depend on thins out.
 
-Built for **Long Tail: a CoinGecko API Hackathon on Solana** (Trading & Financial Markets track).
+> Example: a real wallet shows **$801K** on paper. Sold today: **$520K** (−35%). If the two bigger holders of its largest token exit first, that position keeps 18% of its displayed value.
+
+Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Trading & Financial Markets track.
+
+## Meet Skip
+
+Exit Value's mascot is **Skip the skink**. Skinks survive predators by dropping their tail and running, which is exactly what you want to know before you're in a long-tail token. Skip's mood follows the wallet: relaxed when exits are wide open, sweating when they narrow, and gone (tail left behind) when you're trapped.
 
 ## Features
 
-- **Displayed vs. exit value** for any Solana wallet, plus the size of the gap
-- **Liquidity tiers** for every position: liquid (<5% loss), thin (5–50%), trapped (>50%)
-- **Clean sell size**: the largest sale that moves the price less than 2%
-- **Unrealized PnL at mark vs. at exit**: what your gains look like if you actually sold
+| | |
+|---|---|
+| Displayed vs. exit value | Wallet-wide total and the gap between them |
+| Live sell routes | Jupiter quote for selling the whole balance of each top position into USDC, with the route. "No route" means no on-chain exit at all. |
+| Liquidity tiers | Liquid (<5% loss), thin (5–50%), trapped (>50%) |
+| Exit queue | Your rank among holders and your exit if the 3 biggest other holders, or everyone bigger than you, sells first |
+| Drain watch | Net liquidity removed in 24h (where CoinGecko tracks liquidity events), 1h seller share, 1h price drop, your share of liquidity, unlocked liquidity |
+| Since your last check | Liquidity changes since your last visit, stored only in your browser |
+| Live watch + notifications | Polls every minute while the tab is open and sends a browser notification when a pool loses 10%+ of its liquidity or a position slips a tier |
+| Clean sell size | Largest sale that moves the price less than 2% |
+| PnL at exit | Unrealized PnL at displayed value vs. at exit value |
+| Wallet connect | Phantom, Solflare, Backpack or any Wallet Standard wallet. Read-only: only the public address is used, nothing is signed. |
+| Share card | A per-wallet image card for X (`/wallet/{address}/opengraph-image`) |
 
 ## How it works
 
-For each token the wallet holds, CoinGecko returns `total_reserve_in_usd`, the liquidity across all of that token's pools. Exit Value treats that combined liquidity as one 50/50 constant-product (x·y=k) pool and simulates a sale:
+1. **Balances**: CoinGecko returns each token's balance, price, and `total_reserve_in_usd` (liquidity across all of its pools).
+2. **Model**: each token's combined liquidity is treated as one 50/50 constant-product pool:
+   ```
+   side      = reserve_usd / 2
+   exit_usd  = side · value / (side + value) · (1 − 0.003)
+   ```
+3. **Live quotes**: the 8 biggest non-stable positions get a Jupiter quote for the full balance → USDC. The quote replaces the model. We then back out the **implied depth** (the x·y=k reserve that would return that quote), so the exit queue and clean-sell size run on what routers can actually fill, not on raw reserves.
+4. **Exit queue**: holders ahead of you sell into the pool first (x·y=k), then you sell into what's left.
+5. **Drain signals**: CoinGecko pool data and liquidity events are scored into steady / watch / draining.
 
-```
-side      = reserve_usd / 2
-exit_usd  = side · value / (side + value) · (1 − 0.003 fee)
-haircut   = 1 − exit_usd / value
-clean_2%  = 0.02 · side / 0.98            # largest sale with ≤2% price impact
-```
-
-Splitting an order optimally across several constant-product pools at the same price behaves like one pool with their combined reserves, so the combined reserve is a fair first estimate. Concentrated-liquidity pools can be deeper near the current price and shallower further away, so treat this as a model, not a quote. Stablecoins are valued at par minus fees.
-
-The model lives in [`src/lib/exit.ts`](src/lib/exit.ts).
+Concentrated-liquidity pools and multi-hop routes differ from a single x·y=k pool, which is why live quotes take priority. Treat everything else as an estimate, not a quote. The logic lives in [`src/lib/exit.ts`](src/lib/exit.ts) and [`src/lib/insights.ts`](src/lib/insights.ts).
 
 ## How the CoinGecko API is used
 
-All calls run on the server (the key never reaches the browser), cached for about a minute with Next.js `use cache`.
+All calls run on the server (the key never reaches the browser) and are cached for about a minute with Next.js `use cache`.
 
 | Endpoint | Used for |
 |---|---|
-| `GET /onchain/wallets/{address}/balances?networks=solana` | Holdings, mark value, and `total_reserve_in_usd` (pool liquidity) per token |
+| `GET /onchain/wallets/{address}/balances?networks=solana` | Holdings, displayed value, and pool liquidity per token |
 | `GET /onchain/wallets/{address}/pnl?networks=solana` | Unrealized PnL per token, re-stated at exit value |
+| `GET /onchain/networks/solana/tokens/{token}/top_holders` | Exit queue: who holds more than you |
+| `GET /onchain/networks/solana/tokens/{token}/pools` | Main pool, DEX, 1h buyers/sellers, price change, locked liquidity |
+| `GET /onchain/networks/solana/pools/{pool}/liquidity_events` | Liquidity added/removed in the last 24h (where tracked, e.g. PumpSwap, Meteora DAMM v2) |
 
-Client: [`src/lib/coingecko.ts`](src/lib/coingecko.ts). The wallet endpoints need an Analyst plan or higher.
+Client: [`src/lib/coingecko.ts`](src/lib/coingecko.ts). The wallet, holder and liquidity-event endpoints need an Analyst plan or higher.
 
 ## How Solana is used
 
-Exit Value reads Solana onchain state: SPL and native SOL balances of any wallet, and the liquidity of the Solana DEX pools (Raydium, Orca, Meteora, Pump.fun, …) that those tokens trade in, all via CoinGecko's onchain Solana data. Every result links out to Solscan and GeckoTerminal for verification.
+- Reads Solana on-chain state for any wallet: SPL and native SOL balances, PnL, holder rankings, and the Solana DEX pools (Raydium, Orca, Meteora, PumpSwap, …) those tokens trade in, via CoinGecko's on-chain Solana data.
+- Gets live Solana swap routes from Jupiter to price real exits.
+- Connects Solana wallets through the Wallet Standard (Phantom, Solflare, Backpack) to look up your own address.
+- Links every result to Solscan and GeckoTerminal for verification.
 
 ## Run it locally
 
@@ -59,16 +81,16 @@ cp .env.example .env.local   # then paste your key into .env.local
 npm run dev
 ```
 
-Open http://localhost:3000 and paste a Solana wallet address, or click one of the sample wallets.
+Open http://localhost:3000 and paste a Solana wallet address, connect your wallet, or click a sample wallet.
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4.
+Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Wallet Standard, `next/og` for share cards. Deployed on Vercel.
 
 ## Disclaimer
 
-Estimates are based on pool reserves at the time of the request. They are not trade quotes and not financial advice.
+Estimates are based on pool reserves and quotes at the time of the request. They are not trade offers and not financial advice.
 
 ---
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api).
+Data by [CoinGecko API](https://www.coingecko.com/en/api) · sell routes by [Jupiter](https://jup.ag)

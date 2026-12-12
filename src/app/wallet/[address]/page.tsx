@@ -1,14 +1,19 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AddressForm } from "@/components/address-form";
+import { ConnectWallet } from "@/components/connect-wallet";
+import { DrainWatch } from "@/components/drain-watch";
+import { Share } from "@/components/share";
+import { moodFor, Skip } from "@/components/skip";
 import { CoinGeckoError } from "@/lib/coingecko";
-import type { Position, Tier } from "@/lib/exit";
+import type { Position, Report, Tier } from "@/lib/exit";
 import { amount, pct, short, usd } from "@/lib/format";
+import { loadInsights } from "@/lib/insights";
 import { isSolanaAddress, loadReport } from "@/lib/report";
 
 export default function WalletPage({ params }: PageProps<"/wallet/[address]">) {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10">
+    <div className="mx-auto max-w-5xl px-5 py-8">
       <Suspense fallback={<Skeleton />}>
         <WalletReport params={params} />
       </Suspense>
@@ -16,110 +21,297 @@ export default function WalletPage({ params }: PageProps<"/wallet/[address]">) {
   );
 }
 
+const TONE: Record<Tier, string> = { liquid: "text-liquid", thin: "text-thin", trapped: "text-trapped", unpriced: "text-muted" };
+const BG: Record<Tier, string> = { liquid: "bg-liquid", thin: "bg-thin", trapped: "bg-trapped", unpriced: "bg-muted" };
+const tierOf = (h: number): Tier => (h >= 0.5 ? "trapped" : h >= 0.05 ? "thin" : "liquid");
+
+const SKIP_SAYS = {
+  chill: "Your exits are wide open. Skip is relaxed.",
+  nervous: "Some of your exits are narrow. Skip is getting nervous.",
+  escaping: "Most of this wallet can't get out at the displayed price. Skip has already dropped the tail and run.",
+} as const;
+
 async function WalletReport({ params }: { params: Promise<{ address: string }> }) {
   const { address } = await params;
   if (!isSolanaAddress(address)) notFound();
 
-  let report;
+  let report: Report;
   try {
     report = await loadReport(address);
   } catch (e) {
     const msg = e instanceof CoinGeckoError ? e.message : "Something went wrong loading this wallet.";
     return (
       <div>
-        <AddressForm initial={address} compact />
-        <p className="mt-10 text-sm text-trapped">{msg}</p>
+        <TopBar address={address} />
+        <div className="mt-12 flex items-center gap-4">
+          <Skip mood="nervous" size={120} />
+          <p className="text-sm text-trapped">{msg}</p>
+        </div>
       </div>
     );
   }
 
   const { markTotal, exitTotal, haircut, trappedUsd, positions } = report;
-  const gap = markTotal - exitTotal;
+  const mood = moodFor(haircut);
   const trapped = positions.filter((p) => p.tier === "trapped");
+  const quoted = positions.filter((p) => p.source !== "model");
+  const shareText = `My Solana wallet says ${usd(markTotal)}. If I actually sold: ${usd(exitTotal)} (−${pct(haircut)}). What's yours really worth? Checked with Exit Value, data by @coingecko_api #LongTail @superteam`;
 
   return (
     <div>
-      <AddressForm initial={address} compact />
+      <TopBar address={address} />
 
-      <section className="mt-10">
-        <p className="num text-xs text-muted">
-          <a href={`https://solscan.io/account/${address}`} target="_blank" rel="noreferrer" className="hover:text-ink">
-            {short(address)} ↗
+      {/* Summary */}
+      <section className="mt-8 grid items-center gap-6 md:grid-cols-[1fr_auto]">
+        <div>
+          <a
+            href={`https://solscan.io/account/${address}`}
+            target="_blank"
+            rel="noreferrer"
+            className="num text-xs text-muted hover:text-ink"
+          >
+            {short(address)} on Solscan ↗
           </a>
-        </p>
-        <div className="mt-4 grid gap-6 sm:grid-cols-3">
-          <Stat label="Displayed value" value={usd(markTotal)} hint="Balance × last trade" />
-          <Stat label="Exit value" value={usd(exitTotal)} hint="If sold now, after slippage + fees" strong />
-          <Stat
-            label="Liquidity haircut"
-            value={`−${pct(haircut)}`}
-            hint={`${usd(gap)} disappears on the way out`}
-            tone={haircut >= 0.5 ? "trapped" : haircut >= 0.05 ? "thin" : "liquid"}
-          />
+          <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            {usd(markTotal)} on paper. <span className={TONE[tierOf(haircut)]}>{usd(exitTotal)}</span> if you sold.
+          </h1>
+          <p className="mt-2 text-sm text-muted">{SKIP_SAYS[mood]}</p>
+          {quoted.length > 0 && (
+            <p className="mt-1 text-xs text-muted">
+              Top {quoted.length} position{quoted.length > 1 ? "s" : ""} priced with live Jupiter sell quotes; the rest modeled from CoinGecko pool reserves.
+            </p>
+          )}
         </div>
-        <HaircutBar positions={positions} total={markTotal} />
-        {trapped.length > 0 && (
-          <p className="mt-4 text-sm text-muted">
-            <span className="text-trapped">{trapped.length} trapped position{trapped.length > 1 ? "s" : ""}</span>{" "}
-            worth {usd(trappedUsd)} on paper would lose more than half their value if sold.
-          </p>
-        )}
+        <Skip mood={mood} size={200} className={mood === "escaping" ? "wiggle" : ""} />
       </section>
 
-      <section className="mt-12 overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead>
-            <tr className="border-b border-line text-left text-xs text-muted">
-              <th className="py-2 pr-3 font-normal">Token</th>
-              <th className="py-2 pr-3 text-right font-normal">Displayed</th>
-              <th className="py-2 pr-3 text-right font-normal">Pool liquidity</th>
-              <th className="py-2 pr-3 text-right font-normal">Exit value</th>
-              <th className="py-2 pr-3 text-right font-normal">Haircut</th>
-              <th className="py-2 pr-3 text-right font-normal" title="Largest sale that moves the price less than 2%">
-                Clean sell ≤2%
-              </th>
-              <th className="py-2 text-right font-normal" title="Unrealized PnL at displayed value → at exit value">
-                Unrealized PnL
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {positions.map((p) => (
-              <Row key={p.address} p={p} />
-            ))}
-          </tbody>
-        </table>
-        <p className="mt-4 text-xs text-muted">
-          Showing the top {report.holdingsShown} of {report.holdingsTotal} holdings by value. Exit value models each
-          token&apos;s combined pool reserves as one constant-product pool with a 0.3% fee.
+      <section className="mt-6 grid gap-4 sm:grid-cols-3">
+        <Stat label="Displayed value" value={usd(markTotal)} hint="Balance × last trade" />
+        <Stat label="Exit value" value={usd(exitTotal)} hint="If sold now, after slippage + fees" highlight />
+        <Stat label="Liquidity haircut" value={`−${pct(haircut)}`} hint={`${usd(markTotal - exitTotal)} disappears on the way out`} tone={tierOf(haircut)} />
+      </section>
+      <HaircutBar positions={positions} total={markTotal} />
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">
+          {trapped.length > 0 ? (
+            <>
+              <span className="text-trapped">{trapped.length} trapped position{trapped.length > 1 ? "s" : ""}</span> worth {usd(trappedUsd)} on
+              paper would lose more than half their value if sold.
+            </>
+          ) : (
+            "No trapped positions."
+          )}
+        </p>
+        <Share wallet={address} text={shareText} />
+      </div>
+
+      {/* Reality check against Jupiter */}
+      {quoted.length > 0 && (
+        <section className="mt-14">
+          <SectionTitle
+            title="Reality check: live sell routes"
+            sub="Your biggest positions are priced with a real Jupiter quote for selling the whole balance into USDC right now. The model column shows what raw pool reserves suggest. No route means there's no way out on-chain at all."
+          />
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr className="border-b border-line text-left text-xs text-muted">
+                  <th className="py-2 pr-3 font-normal">Token</th>
+                  <th className="py-2 pr-3 text-right font-normal">Displayed</th>
+                  <th className="py-2 pr-3 text-right font-normal">Model exit</th>
+                  <th className="py-2 pr-3 text-right font-normal">Jupiter quote</th>
+                  <th className="py-2 text-right font-normal">Route</th>
+                </tr>
+              </thead>
+              <tbody>
+                {quoted.map((p) => (
+                  <tr key={p.address} className="border-b border-line/60">
+                    <td className="py-2.5 pr-3 font-medium">{p.symbol}</td>
+                    <td className="num py-2.5 pr-3 text-right">{usd(p.markUsd)}</td>
+                    <td className="num py-2.5 pr-3 text-right text-muted">{usd(p.modelExitUsd)}</td>
+                    <td className={`num py-2.5 pr-3 text-right font-medium ${TONE[p.tier]}`}>
+                      {p.source === "quote" ? `${usd(p.exitUsd)} (−${pct(p.haircut)})` : "No route"}
+                    </td>
+                    <td className="py-2.5 text-right text-xs text-muted">{p.route.slice(0, 3).join(" → ") || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* Deeper checks stream in after the summary */}
+      <Suspense fallback={<p className="mt-12 text-sm text-muted">Checking the exit queue and pool health…</p>}>
+        <InsightSections address={address} report={report} />
+      </Suspense>
+
+      {/* All positions */}
+      <section className="mt-14">
+        <SectionTitle title="Every position" sub="Sorted by displayed value. Q = live Jupiter quote. Others model each token's combined pool reserves as one x·y=k pool with a 0.3% fee." />
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-sm">
+            <thead>
+              <tr className="border-b border-line text-left text-xs text-muted">
+                <th className="py-2 pr-3 font-normal">Token</th>
+                <th className="py-2 pr-3 text-right font-normal">Displayed</th>
+                <th className="py-2 pr-3 text-right font-normal">Pool liquidity</th>
+                <th className="py-2 pr-3 text-right font-normal">Exit value</th>
+                <th className="py-2 pr-3 text-right font-normal">Haircut</th>
+                <th className="py-2 pr-3 text-right font-normal" title="Largest sale that moves the price less than 2%">Clean sell ≤2%</th>
+                <th className="py-2 text-right font-normal" title="Unrealized PnL at displayed value → at exit value">Unrealized PnL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {positions.map((p) => (
+                <Row key={p.address} p={p} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-muted">
+          Showing the top {report.holdingsShown} of {report.holdingsTotal} holdings by value.
         </p>
       </section>
     </div>
   );
 }
 
-const TONE: Record<Tier, string> = {
-  liquid: "text-liquid",
-  thin: "text-thin",
-  trapped: "text-trapped",
-  unpriced: "text-muted",
-};
-const BG: Record<Tier, string> = {
-  liquid: "bg-liquid",
-  thin: "bg-thin",
-  trapped: "bg-trapped",
-  unpriced: "bg-muted",
-};
+async function InsightSections({ address, report }: { address: string; report: Report }) {
+  const { queue, drain } = await loadInsights(address, report.positions);
 
-function Stat({
-  label, value, hint, strong, tone,
-}: { label: string; value: string; hint: string; strong?: boolean; tone?: Tier }) {
   return (
-    <div className="rounded-lg border border-line bg-panel p-5">
+    <>
+      {/* Exit queue */}
+      {queue.length > 0 && (
+        <section className="mt-14">
+          <SectionTitle
+            title="Exit queue"
+            sub="Who else is waiting at the same exit. If the bigger holders sell first, they drain the pool before you get there."
+          />
+          <div className="grid gap-4 md:grid-cols-3">
+            {queue.map((q) => {
+              const worst = q.aheadCount > 0 ? Math.min(q.exitAfterAhead, q.exitAfterTop3) : q.exitAfterTop3;
+              const loss = q.markUsd > 0 ? 1 - worst / q.markUsd : 0;
+              return (
+                <div key={q.address} className="border-sol rounded-lg p-5">
+                  <div className="flex items-baseline justify-between">
+                    <h3 className="font-display text-lg font-extrabold">{q.symbol}</h3>
+                    <span className="num text-xs text-muted">{q.yourRank ? `you're holder #${q.yourRank}` : "not a top-20 holder"}</span>
+                  </div>
+                  <dl className="mt-4 space-y-2 text-sm">
+                    <Line k="Displayed" v={usd(q.markUsd)} />
+                    <Line k="If you sell first" v={usd(q.exitUsd)} />
+                    <Line k="If the 3 biggest other holders sell first" v={usd(q.exitAfterTop3)} tone={tierOf(1 - q.exitAfterTop3 / q.markUsd)} />
+                    {q.aheadCount > 0 && (
+                      <Line k={`If all ${q.aheadCount} bigger holders sell first`} v={usd(q.exitAfterAhead)} tone={tierOf(1 - q.exitAfterAhead / q.markUsd)} />
+                    )}
+                  </dl>
+                  <p className="mt-4 text-xs leading-relaxed text-muted">
+                    {q.aheadCount > 0 ? `${q.aheadCount} holders with ${usd(q.aheadUsd)} sit ahead of you. ` : ""}
+                    Worst case you keep <span className={TONE[tierOf(loss)]}>{pct(1 - loss, 0)}</span> of the displayed value.
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Drain watch */}
+      <section className="mt-14">
+        <SectionTitle
+          title="Drain watch"
+          sub="Signs that the pools you'd sell into are getting thinner, from CoinGecko pool data and liquidity events."
+        />
+        <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+          <div className="space-y-2">
+            {drain.map((d) => (
+              <div key={d.address} className="flex items-start justify-between gap-4 rounded-lg border border-line bg-panel p-4">
+                <div>
+                  <p className="font-medium">
+                    {d.symbol}{" "}
+                    <span className="text-xs text-muted">{d.topPool ? `· main pool on ${d.topPool.dex}` : ""}</span>
+                  </p>
+                  {d.reasons.length > 0 ? (
+                    <ul className="mt-1 space-y-0.5 text-xs text-muted">
+                      {d.reasons.map((r) => (
+                        <li key={r}>• {r}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-xs text-muted">No warning signs right now.</p>
+                  )}
+                  {d.removed24hUsd != null && (
+                    <p className="num mt-1 text-xs text-muted">
+                      {d.removed24hUsd === 0 && !d.added24hUsd ? (
+                        "No liquidity added or removed in the last 24h"
+                      ) : (
+                        <>
+                          24h liquidity: <span className="text-liquid">+{usd(d.added24hUsd ?? 0)}</span> /{" "}
+                          <span className="text-trapped">−{usd(d.removed24hUsd)}</span>
+                        </>
+                      )}
+                    </p>
+                  )}
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
+                    d.status === "draining" ? "bg-trapped/15 text-trapped" : d.status === "watch" ? "bg-thin/15 text-thin" : "bg-liquid/15 text-liquid"
+                  }`}
+                >
+                  {d.status}
+                </span>
+              </div>
+            ))}
+          </div>
+          <DrainWatch
+            wallet={address}
+            current={report.positions.slice(0, 40).map((p) => ({
+              address: p.address, symbol: p.symbol, reserveUsd: p.reserveUsd, markUsd: p.markUsd, exitUsd: p.modelExitUsd,
+              tier: p.markUsd > 0 ? tierOf(1 - p.modelExitUsd / p.markUsd) : "unpriced",
+            }))}
+          />
+        </div>
+      </section>
+    </>
+  );
+}
+
+function TopBar({ address }: { address: string }) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex-1">
+        <AddressForm initial={address} />
+      </div>
+      <ConnectWallet />
+    </div>
+  );
+}
+
+function SectionTitle({ title, sub }: { title: string; sub: string }) {
+  return (
+    <div className="mb-4">
+      <h2 className="font-display text-xl font-extrabold tracking-tight">{title}</h2>
+      <p className="mt-1 max-w-3xl text-sm text-muted">{sub}</p>
+    </div>
+  );
+}
+
+function Line({ k, v, tone }: { k: string; v: string; tone?: Tier }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-muted">{k}</dt>
+      <dd className={`num ${tone ? TONE[tone] : ""}`}>{v}</dd>
+    </div>
+  );
+}
+
+function Stat({ label, value, hint, highlight, tone }: { label: string; value: string; hint: string; highlight?: boolean; tone?: Tier }) {
+  return (
+    <div className={`rounded-lg p-5 ${highlight ? "border-sol" : "border border-line bg-panel"}`}>
       <p className="text-xs text-muted">{label}</p>
-      <p className={`num mt-2 text-3xl font-semibold tracking-tight ${tone ? TONE[tone] : strong ? "text-ink" : "text-ink/80"}`}>
-        {value}
-      </p>
+      <p className={`num mt-2 text-3xl font-semibold tracking-tight ${tone ? TONE[tone] : ""}`}>{value}</p>
       <p className="mt-1 text-xs text-muted">{hint}</p>
     </div>
   );
@@ -134,7 +326,7 @@ function HaircutBar({ positions, total }: { positions: Position[]; total: number
     ["trapped", "Trapped (>50%)", by("trapped")],
   ];
   return (
-    <div className="mt-6">
+    <div className="mt-5">
       <div className="flex h-2 overflow-hidden rounded-full bg-line" role="img" aria-label="Share of displayed value by liquidity tier">
         {parts.map(([t, , v]) => (v > 0 ? <div key={t} className={BG[t]} style={{ width: `${(v / total) * 100}%` }} /> : null))}
       </div>
@@ -158,12 +350,7 @@ function Row({ p }: { p: Position }) {
       <td className="py-3 pr-3">
         <div className="flex items-center gap-2">
           <span className={`inline-block size-2 shrink-0 rounded-full ${BG[p.tier]}`} title={p.tier} />
-          <a
-            href={`https://www.geckoterminal.com/solana/tokens/${p.address}`}
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium hover:underline"
-          >
+          <a href={`https://www.geckoterminal.com/solana/tokens/${p.address}`} target="_blank" rel="noreferrer" className="font-medium hover:underline">
             {p.symbol}
           </a>
         </div>
@@ -171,7 +358,10 @@ function Row({ p }: { p: Position }) {
       </td>
       <td className="num py-3 pr-3 text-right">{usd(p.markUsd)}</td>
       <td className="num py-3 pr-3 text-right text-muted">{p.reserveUsd > 0 ? usd(p.reserveUsd) : "—"}</td>
-      <td className="num py-3 pr-3 text-right font-medium">{usd(p.exitUsd)}</td>
+      <td className="num py-3 pr-3 text-right font-medium">
+        {p.source === "no-route" ? <span className="text-trapped">no route</span> : usd(p.exitUsd)}
+        {p.source === "quote" && <span className="ml-1 align-super text-[10px] text-lime" title="Live Jupiter quote">Q</span>}
+      </td>
       <td className={`num py-3 pr-3 text-right ${TONE[p.tier]}`}>{p.markUsd > 0 ? `−${pct(p.haircut)}` : "—"}</td>
       <td className="num py-3 pr-3 text-right text-muted">{p.reserveUsd > 0 ? usd(p.maxCleanSellUsd) : "—"}</td>
       <td className="num py-3 text-right text-xs">
@@ -189,14 +379,17 @@ function Row({ p }: { p: Position }) {
 
 function Skeleton() {
   return (
-    <div className="animate-pulse">
-      <div className="h-9 rounded-md bg-panel" />
-      <div className="mt-14 grid gap-6 sm:grid-cols-3">
+    <div>
+      <div className="h-11 animate-pulse rounded-md bg-panel" />
+      <div className="mt-10 flex items-center gap-6">
+        <Skip mood="nervous" size={140} className="wiggle" />
+        <p className="text-sm text-muted">Skip is sniffing out the exits…</p>
+      </div>
+      <div className="mt-8 grid animate-pulse gap-4 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="h-28 rounded-lg bg-panel" />
         ))}
       </div>
-      <p className="mt-6 text-sm text-muted">Reading the pools…</p>
     </div>
   );
 }

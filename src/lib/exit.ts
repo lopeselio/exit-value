@@ -25,6 +25,18 @@ export function exitValue(markUsd: number, reserveUsd: number): number {
   return ((side * markUsd) / (side + markUsd)) * (1 - FEE);
 }
 
+/**
+ * Exit Queue: your exit value if holders ahead of you sell `aheadUsd` (at mark) into the
+ * same pool first. Units are USD-at-mark on the token side; the quote side is USD.
+ */
+export function exitAfter(markUsd: number, reserveUsd: number, aheadUsd: number): number {
+  if (markUsd <= 0 || reserveUsd <= 0) return 0;
+  const s = reserveUsd / 2;
+  const x = s + Math.max(0, aheadUsd); // token side after they sell
+  const y = (s * s) / x; // quote side left (x·y = k)
+  return ((y * markUsd) / (x + markUsd)) * (1 - FEE);
+}
+
 /** Largest sale (USD at mark) that stays within `maxImpact` price impact (fees excluded). */
 export function maxSellWithin(reserveUsd: number, maxImpact = 0.02): number {
   // impact = V / (R/2 + V)  ->  V = impact·(R/2) / (1 - impact)
@@ -44,9 +56,15 @@ export interface Position {
   name: string;
   native: boolean;
   balance: number;
+  rawAmount: string;
+  decimals: number;
   markUsd: number;
-  reserveUsd: number;
+  reserveUsd: number; // CoinGecko total reserve across the token's pools
+  depthUsd: number; // effective x·y=k depth: reserveUsd, or implied from a live quote
   exitUsd: number;
+  modelExitUsd: number;
+  source: "model" | "quote" | "no-route";
+  route: string[];
   haircut: number; // 0..1, share of mark value lost on exit
   maxCleanSellUsd: number;
   change24h: number | null;
@@ -95,15 +113,50 @@ export function buildPosition(
     name: b.name,
     native: b.token_type === "native",
     balance,
+    rawAmount: b.balance_raw,
+    decimals: b.decimals,
     markUsd,
     reserveUsd,
+    depthUsd: reserveUsd,
     exitUsd,
+    modelExitUsd: exitUsd,
+    source: "model",
+    route: [],
     haircut,
     maxCleanSellUsd: maxSellWithin(reserveUsd),
     change24h: Number.isFinite(num(b.h24_price_change_percentage)) ? num(b.h24_price_change_percentage) : null,
     unrealizedAtMark,
     unrealizedAtExit: unrealizedAtMark == null ? null : unrealizedAtMark - (markUsd - exitUsd),
     tier: tierFor(haircut, priced),
+  };
+}
+
+/**
+ * Depth implied by a real sale: the x·y=k reserve that would return `outUsd` for `markUsd`.
+ * Lets the queue and clean-sell math run on what routers actually find, not on raw reserves.
+ */
+export function impliedReserve(markUsd: number, outUsd: number): number {
+  const out = outUsd / (1 - FEE);
+  if (out >= markUsd * 0.9999) return Number.POSITIVE_INFINITY;
+  return (2 * out * markUsd) / (markUsd - out);
+}
+
+/** Re-price a position with a live sell quote (or mark it unsellable). */
+export function applyQuote(p: Position, q: { ok: true; outUsd: number; route: string[] } | { ok: false; reason: string }): Position {
+  if (!q.ok && q.reason !== "no-route") return p; // quote service hiccup: keep the model
+  const exitUsd = q.ok ? Math.min(q.outUsd, p.markUsd) : 0;
+  const haircut = p.markUsd > 0 ? 1 - exitUsd / p.markUsd : 0;
+  const depth = q.ok ? Math.min(impliedReserve(p.markUsd, exitUsd), Math.max(p.reserveUsd, 1) * 50) : 0;
+  return {
+    ...p,
+    exitUsd,
+    haircut,
+    depthUsd: depth,
+    maxCleanSellUsd: maxSellWithin(depth),
+    source: q.ok ? "quote" : "no-route",
+    route: q.ok ? q.route : [],
+    unrealizedAtExit: p.unrealizedAtMark == null ? null : p.unrealizedAtMark - (p.markUsd - exitUsd),
+    tier: tierFor(haircut, p.markUsd > 0),
   };
 }
 

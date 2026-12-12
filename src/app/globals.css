@@ -1,31 +1,49 @@
 @import "tailwindcss";
 
+/*
+ * Exit Value brand
+ * Solana's purple → green gradient for the brand, a lime nod to the Long Tail hackathon,
+ * on a deep violet-black. Tiers: liquid = Solana green, thin = amber, trapped = coral.
+ */
 :root {
-  --bg: #0c0c0b;
-  --panel: #151513;
-  --line: #2a2a26;
-  --ink: #ecebe6;
-  --muted: #8d8b82;
-  --liquid: #7fc79a;
-  --thin: #e8b04a;
-  --trapped: #ef6b5b;
+  --bg: #0b0a12;
+  --panel: #14121d;
+  --panel-2: #1b1828;
+  --line: #2a2640;
+  --ink: #f2effa;
+  --muted: #9a94b2;
+  --sol-purple: #9945ff;
+  --sol-green: #14f195;
+  --lime: #b5e853;
+  --liquid: #14f195;
+  --thin: #f7c948;
+  --trapped: #ff5d73;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-sol-purple: var(--sol-purple);
+  --color-sol-green: var(--sol-green);
+  --color-lime: var(--lime);
   --color-liquid: var(--liquid);
   --color-thin: var(--thin);
   --color-trapped: var(--trapped);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
 }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(153 69 255 / 0.16), transparent 60%),
+    radial-gradient(50rem 26rem at -10% 10%, rgb(20 241 149 / 0.08), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
 }
 
@@ -33,3 +51,29 @@ body {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
+
+.font-display {
+  font-family: var(--font-display), var(--font-geist-sans), sans-serif;
+}
+
+.text-sol {
+  background: linear-gradient(90deg, var(--sol-purple), #5c8df6 55%, var(--sol-green));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.border-sol {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    linear-gradient(120deg, rgb(153 69 255 / 0.7), rgb(20 241 149 / 0.5)) border-box;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+.wiggle { animation: wiggle 2.4s ease-in-out infinite; transform-origin: 60% 70%; }
+@media (prefers-reduced-motion: reduce) { .wiggle { animation: none; } }
