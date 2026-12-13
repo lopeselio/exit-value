@@ -1,0 +1,8 @@
+.venv
+.env
+.demo-devnet.json
+__pycache__/
+vo/
+out/
+live/
+clips/

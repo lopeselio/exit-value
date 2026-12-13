@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Exit Value · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;600;700;800;900&family=Overpass+Mono:wght@500;600&display=block" rel="stylesheet" />
+<style>
+  :root {
+    --canvas: #0b1a13; --ink: #f2f4ee; --ink2: #a9b8ae; --ink3: #6f8377;
+    --exit: #00a35c; --exit-hi: #1fd47e; --caution: #f2b705; --line: #1d3328;
+    --sans: "Overpass", system-ui, sans-serif; --mono: "Overpass Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; overflow: hidden; }
+  #frame { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--canvas); font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #glow { position: absolute; inset: -20%; z-index: 0; }
+  #grid { position: absolute; inset: 0; z-index: 0; background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1.2px); background-size: 28px 28px; }
+
+  #brand { position: absolute; left: 110px; top: 66px; z-index: 5; display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 30px; letter-spacing: -0.2px; }
+  #brand img { width: 44px; height: 44px; }
+  #brand span.k { font-family: var(--mono); font-weight: 500; font-size: 14px; color: var(--ink3); margin-left: 6px; }
+  #prog { position: absolute; left: 110px; top: 132px; width: 500px; height: 4px; z-index: 5; display: flex; gap: 5px; }
+  #prog div { position: relative; height: 4px; border-radius: 2px; background: #1a2e24; overflow: hidden; }
+  #prog div b { position: absolute; inset: 0; background: var(--exit-hi); transform-origin: 0 50%; }
+
+  .shot { position: absolute; left: 110px; top: 0; width: 520px; z-index: 5; visibility: hidden; }
+  .num { font-family: var(--mono); font-size: 16px; color: var(--exit-hi); margin-bottom: 18px; display: block; }
+  .title { font-weight: 900; font-size: 92px; line-height: 0.95; letter-spacing: -2px; }
+  .tl { display: block; }
+  .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.06em 0.06em 0.12em; margin: -0.06em -0.06em -0.12em; }
+  .w { display: inline-block; transform-origin: 0 100%; }
+  .hot { color: var(--exit-hi); }
+  .subs { margin-top: 30px; display: grid; gap: 14px; }
+  .sub { display: flex; gap: 14px; align-items: baseline; font-weight: 600; font-size: 27px; line-height: 1.25; color: var(--ink2); }
+  .sub i { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--exit); transform: translateY(-3px); }
+  .logos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  .logos span { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 18px; border-radius: 12px; background: #f2f4ee; }
+  .logos img { height: 28px; display: block; }
+  .logos b { font-weight: 700; font-size: 21px; color: #0f2a1f; }
+
+  /* browser window */
+  #win { position: absolute; left: 0; top: 0; width: 1120px; height: 744px; z-index: 4; transform-origin: 0 0; border-radius: 14px; overflow: hidden; background: #f5f6f2; box-shadow: 0 0 0 1px #2b4337, 0 50px 120px rgba(0,0,0,0.6); }
+  #chrome { position: absolute; left: 0; top: 0; right: 0; height: 44px; background: #e3e6df; border-bottom: 1px solid #c7cdc1; display: flex; align-items: center; gap: 8px; padding: 0 16px; z-index: 3; }
+  #chrome i { width: 12px; height: 12px; border-radius: 50%; background: #c9cec4; }
+  #chrome i:nth-child(1) { background: #ef6b5e; } #chrome i:nth-child(2) { background: #f4be4f; } #chrome i:nth-child(3) { background: #61c454; }
+  #url { margin-left: 18px; flex: 1; height: 28px; border-radius: 8px; background: #f8f9f6; display: flex; align-items: center; padding: 0 12px; font-size: 15px; color: #3c4a42; font-weight: 600; }
+  #url b { color: #0f2a1f; }
+  #view { position: absolute; left: 0; top: 44px; width: 1120px; height: 700px; overflow: hidden; }
+  .scr { position: absolute; left: 0; top: 0; width: 1120px; height: 700px; visibility: hidden; }
+  #scrim { position: absolute; inset: 0; background: #000; z-index: 2; pointer-events: none; }
+
+  #vo { position: absolute; left: 160px; right: 160px; top: 948px; z-index: 9; display: flex; justify-content: center; pointer-events: none; }
+  #vo > span { max-width: 1500px; text-align: center; font-weight: 600; font-size: 32px; line-height: 1.3; color: #fff; background: rgba(0,0,0,0.6); border-radius: 12px; padding: 8px 20px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  #vo .w { padding: 0 3px; border-radius: 6px; color: rgba(255,255,255,0.45); }
+  #vo .w.done { color: #fff; }
+  #vo .w.now { color: #06170e; background: var(--exit-hi); }
+
+  /* end card */
+  #end { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+  #end .sign { display: flex; align-items: center; gap: 26px; height: 150px; padding: 0 44px; border-radius: 22px; background: var(--exit); border: 5px solid #06170e; box-shadow: 0 0 0 3px #2b4337, 0 0 90px rgba(31,212,126,0.45); position: relative; overflow: hidden; }
+  #end .sign::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(90deg, #9945ff, #5c8df6 55%, #14f195); }
+  #end .sign img { height: 96px; border-radius: 14px; box-shadow: 0 0 0 3px #fff; }
+  #end .sign b { font-weight: 900; font-size: 110px; letter-spacing: 2px; color: #fff; line-height: 1; transform: translateY(8px); }
+  #end .tag { font-weight: 900; font-size: 84px; letter-spacing: -2px; line-height: 1; margin-top: 10px; }
+  #end .url { height: 64px; border-radius: 32px; border: 1.5px solid #1f5133; background: #0e2418; color: var(--exit-hi); display: flex; align-items: center; padding: 0 30px; font-weight: 700; font-size: 30px; }
+  #end .built { font-weight: 600; font-size: 24px; color: var(--ink2); }
+  #stack { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 1300px; }
+  #stack span { display: flex; align-items: center; gap: 9px; height: 50px; padding: 0 18px; border-radius: 12px; background: #f2f4ee; font-weight: 700; font-size: 20px; color: #0f2a1f; }
+  #stack span img { height: 24px; }
+  #end > * { will-change: transform, opacity; }
+
+  #hud { position: fixed; left: 10px; bottom: 10px; z-index: 99; font: 12px ui-monospace, monospace; color: #9ca3af; background: rgba(0,0,0,0.6); padding: 6px 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="glow"></div>
+  <div id="grid"></div>
+  <div id="brand"><img src="assets/exit-value.svg" alt="" /> Exit Value <span class="k">Product demo · Solana</span></div>
+  <div id="shots"></div>
+  <div id="prog"></div>
+  <div id="vo"><span></span></div>
+
+  <div id="win">
+    <div id="chrome"><i></i><i></i><i></i><div id="url"></div></div>
+    <div id="view"><div id="scrim"></div></div>
+  </div>
+
+  <div id="end">
+    <div class="sign"><img src="assets/exit-value.svg" alt="" /><b>EXIT VALUE</b></div>
+    <div class="tag">Know your exit before you need it.</div>
+    <div class="url">exit-value-seven.vercel.app</div>
+    <div class="built">Data by CoinGecko API · Sells routed by Jupiter · Built on Solana</div>
+    <div id="stack">
+      <span>CoinGecko API</span><span><img src="assets/jupiter.png" alt="" />Jupiter</span><span><img src="assets/solana.svg" alt="" />Solana</span>
+      <span><img src="assets/rust.svg" alt="" />Anchor</span><span>Solana Actions</span><span><img src="assets/nextdotjs.svg" alt="" />Next.js</span><span><img src="assets/vercel.svg" alt="" />Vercel</span>
+    </div>
+  </div>
+</div>
+<div id="hud"></div>
+
+<script src="timeline.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const RENDER = Q.has("render");
+const $ = (id) => document.getElementById(id);
+const TL = window.TIMELINE;
+const DUR = TL.dur;
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const io = (x) => (x = clamp(x), x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const inn = (x) => Math.pow(clamp(x), 3);
+const PRESET = { snappy: [320, 30], base: [170, 26], heavy: [120, 24] };
+function sp(t, t0, name = "base") {
+  const dt = t - t0;
+  if (dt <= 0) return 0;
+  const [k, d] = PRESET[name];
+  const w = Math.sqrt(k), z = d / (2 * w);
+  if (z >= 1) return 1 - (1 + w * dt) * Math.exp(-w * dt);
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * dt) * (Math.cos(wd * dt) + (z * w / wd) * Math.sin(wd * dt));
+}
+const set = (el, css) => { for (const k in css) el.style[k] = css[k]; };
+
+const URLS = {
+  home: ["exit-value-seven.vercel.app", ""],
+  wallet: ["exit-value-seven.vercel.app", "/wallet/J2ie…mgHH"], queue: ["exit-value-seven.vercel.app", "/wallet/J2ie…mgHH"], drain: ["exit-value-seven.vercel.app", "/wallet/J2ie…mgHH"],
+  token: ["exit-value-seven.vercel.app", "/token/EKpQ…zcjm"], plan: ["exit-value-seven.vercel.app", "/token/EKpQ…zcjm#exit-plan"],
+  blink: ["Blink preview", " · /api/actions/exit/EKpQ…zcjm"], oracle: ["exit-value-seven.vercel.app", "/token/EKpQ…zcjm  →  explorer.solana.com (devnet)"],
+  markets: ["exit-value-seven.vercel.app", "/markets"], repo: ["github.com", "/lopeselio/exit-value"],
+};
+
+const SHOTS = TL.shots.filter((s) => !s.end);
+const ENDSHOT = TL.shots.find((s) => s.end);
+const END = ENDSHOT ? ENDSHOT.t0 : DUR;
+const at = (sh, f) => sh.t0 + f * (sh.t1 - sh.t0);
+const ITEMS = TL.shots.flatMap((sh) => sh.items.map((it) => ({ ...it, t: at(sh, it.f), shot: sh })));
+ITEMS.forEach((it, i) => (it.tEnd = ITEMS[i + 1] ? ITEMS[i + 1].t : END));
+
+const view = $("view");
+// two image slots so a push transition can show the outgoing frame under the incoming one
+const SLOT = [0, 1].map(() => { const im = document.createElement("img"); im.className = "scr"; im.alt = ""; view.appendChild(im); return im; });
+
+const shotEls = SHOTS.map((sh, n) => {
+  const box = document.createElement("div"); box.className = "shot";
+  const num = document.createElement("span"); num.className = "num"; num.textContent = `${String(n + 1).padStart(2, "0")} / ${SHOTS.length}`;
+  box.appendChild(num);
+  const title = document.createElement("div"); title.className = "title";
+  const words = [];
+  sh.title.split("\n").forEach((line) => {
+    const tl = document.createElement("span"); tl.className = "tl";
+    line.split(" ").forEach((w, i) => {
+      if (i) tl.appendChild(document.createTextNode(" "));
+      const m = document.createElement("span"); m.className = "m";
+      const e = document.createElement("span"); e.className = "w" + (sh.hot.some((h) => w.toLowerCase().startsWith(h.toLowerCase())) ? " hot" : "");
+      e.textContent = w; m.appendChild(e); tl.appendChild(m); words.push(e);
+    });
+    title.appendChild(tl);
+  });
+  box.appendChild(title);
+  const subs = document.createElement("div"); subs.className = "subs";
+  const subEls = sh.subs.map((s) => { const d = document.createElement("div"); d.className = "sub"; d.innerHTML = `<i></i><span>${s}</span>`; subs.appendChild(d); return d; });
+  if (sh.logos) {
+    const d = document.createElement("div"); d.className = "logos";
+    d.innerHTML = sh.logos.map(([src, label]) => `<span><img src="assets/${src}" alt="" /><b>${label}</b></span>`).join("");
+    subs.appendChild(d); subEls.push(d);
+  }
+  box.appendChild(subs);
+  $("shots").appendChild(box);
+  return { box, num, words, subEls };
+});
+
+// captions: words timed at reading pace across each shot's caption window
+const PAUSE = { ",": 0.12, ":": 0.15, ".": 0.22, "?": 0.22, "!": 0.22 };
+const VO = TL.shots.flatMap((sh) => {
+  const parts = [];
+  for (const sent of sh.vo.split(/(?<=[.?!])\s+/)) {
+    if (sent.split(" ").length <= 14) { parts.push(sent); continue; }
+    let cur = "";
+    for (const piece of sent.split(/(?<=[,:])\s+/)) {
+      if (cur && (cur + " " + piece).split(" ").length > 14) { parts.push(cur); cur = piece; } else cur = cur ? cur + " " + piece : piece;
+    }
+    if (cur) parts.push(cur);
+  }
+  const weigh = (w) => 0.17 + 0.042 * Math.max(1, w.replace(/[^A-Za-z0-9]/g, "").length);
+  const lines = parts.map((p) => p.split(" ").map((w) => ({ w, d: weigh(w), gap: PAUSE[w.slice(-1)] || 0 })));
+  const a = sh.voT0, b = sh.voT1 - 0.15;
+  const total = lines.flat().reduce((n, x) => n + x.d + x.gap, 0);
+  const k = (b - a) / total;
+  let t = a;
+  return lines.map((ws, i) => {
+    const c = { text: parts[i], t0: t, words: [] };
+    for (const x of ws) { c.words.push({ w: x.w, t0: t, t1: t + x.d * k }); t += (x.d + x.gap) * k; }
+    c.t1 = t + 0.25;
+    return c;
+  });
+});
+const prog = $("prog");
+const progBars = SHOTS.map((sh) => { const d = document.createElement("div"); d.style.flex = String(sh.t1 - sh.t0); const b = document.createElement("b"); d.appendChild(b); prog.appendChild(d); return b; });
+function layoutShots() { for (const e of shotEls) e.box.style.top = 520 - e.box.offsetHeight / 2 + "px"; }
+
+const WIN = { x: 690, y: 150 };
+const frameSrc = (it, t) => {
+  // the recording is fitted to its time on screen: sped up (never slowed) so it ends as the next item starts
+  const span = Math.max(0.5, it.tEnd - it.t - 0.3), rate = Math.max(1, it.frames / 30 / span);
+  const n = clamp(Math.floor((t - it.t) * 30 * rate), 0, it.frames - 1) + 1 + (it.start || 0);
+  return `clips/${it.clip}/${String(n).padStart(5, "0")}.jpg`;
+};
+async function show(im, src) { if (!im.src.endsWith(src)) { im.src = src; await im.decode().catch(() => {}); } }
+
+window.seek = async (t) => {
+  t = clamp(t, 0, DUR);
+  const gx = 50 + 8 * Math.sin(t * 0.13), gy = 45 + 6 * Math.cos(t * 0.11);
+  $("glow").style.background = `radial-gradient(ellipse 40% 45% at ${68 + gx * 0.1}% ${gy}%, rgba(0,163,92,0.13), transparent 70%), radial-gradient(ellipse 30% 35% at ${15 + gx * 0.1}% ${100 - gy}%, rgba(153,69,255,0.07), transparent 70%)`;
+
+  SHOTS.forEach((sh, n) => {
+    const e = shotEls[n];
+    const vis = t > sh.t0 - 0.05 && t < sh.t1 + 0.6;
+    e.box.style.visibility = vis ? "visible" : "hidden";
+    if (!vis) return;
+    const tin = sh.t0 + (n === 0 ? 0.3 : 0.15), tout = Math.min(sh.t1, END + 0.3) - 0.4;
+    const nk = sp(t, tin, "snappy"), no = inn((t - tout) / 0.3);
+    set(e.num, { opacity: nk * (1 - no), transform: `translateY(${(1 - nk) * 10 - no * 10}px)` });
+    e.words.forEach((w, i) => {
+      const pin = sp(t, tin + 0.08 + i * 0.055, "heavy"), pout = inn((t - tout - i * 0.025) / 0.3);
+      const y = t < tout ? (1 - pin) * 105 : -105 * pout;
+      w.style.transform = `translateY(${y}%) rotate(${t < tout ? (1 - pin) * 4 : -3 * pout}deg)`;
+    });
+    e.subEls.forEach((s, i) => {
+      const k = sp(t, tin + 0.45 + i * 0.35, "base"), o = inn((t - tout - 0.05 - i * 0.03) / 0.3);
+      set(s, { opacity: k * (1 - o), transform: `translateY(${(1 - k) * 16 - o * 12}px)` });
+    });
+  });
+
+  const v = VO.find((c) => t >= c.t0 && t < c.t1);
+  const voSpan = $("vo").firstElementChild;
+  if (v) {
+    if (voSpan.dataset.text !== v.text) {
+      voSpan.dataset.text = v.text;
+      voSpan.innerHTML = "";
+      v.spans = v.words.map((w) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w.w; voSpan.append(s, " "); return s; });
+    }
+    v.words.forEach((w, i) => {
+      const until = i + 1 < v.words.length ? v.words[i + 1].t0 : w.t1 + 0.2;
+      v.spans[i].className = "w" + (t >= until ? " done" : t >= w.t0 ? " now" : "");
+    });
+    const k = Math.min(io((t - v.t0) / 0.15), io((v.t1 - t) / 0.15));
+    set($("vo"), { opacity: k, visibility: "visible" });
+  } else $("vo").style.visibility = "hidden";
+
+  SHOTS.forEach((sh, n) => { progBars[n].style.transform = `scaleX(${clamp((t - sh.t0) / (sh.t1 - sh.t0))})`; });
+  const endK = sp(t, END, "base");
+  ["prog", "brand"].forEach((id) => ($(id).style.opacity = 1 - endK));
+
+  // window
+  const win = $("win");
+  const pin = sp(t, 0.4, "heavy"), pout = io((t - END) / 0.6);
+  const ws = 1 + 0.003 * Math.sin(t * 0.7);
+  set(win, { transform: `translate(${WIN.x + pout * 140}px, ${WIN.y + (1 - pin) * 110 + 2 * Math.sin(t * 0.5)}px) scale(${ws})`, opacity: pin * (1 - pout) });
+
+  let ci = -1;
+  for (let i = 0; i < ITEMS.length; i++) if (t >= ITEMS[i].t) ci = i;
+  SLOT.forEach((s) => (s.style.visibility = "hidden"));
+  let scrim = 0;
+  if (ci >= 0) {
+    const it = ITEMS[ci], prev = ITEMS[ci - 1];
+    const u = URLS[it.clip] || ["", ""];
+    const uh = `<b>${u[0]}</b>${u[1]}`;
+    if ($("url").innerHTML !== uh) $("url").innerHTML = uh;
+    const p = it.tr === "fade" ? io((t - it.t) / 0.35) : it.tr === "none" ? 1 : sp(t, it.t, "snappy");
+    const cur = SLOT[0];
+    await show(cur, frameSrc(it, t));
+    cur.style.visibility = "visible"; cur.style.zIndex = 3;
+    cur.style.transform = it.tr === "push" ? `translateX(${(1 - p) * 1120}px)` : "";
+    cur.style.opacity = it.tr === "fade" ? p : 1;
+    if (prev && p < 0.999 && it.tr === "push") {
+      const pe = SLOT[1];
+      await show(pe, frameSrc(prev, it.t - 0.01));
+      pe.style.visibility = "visible"; pe.style.zIndex = 1; pe.style.opacity = 1;
+      pe.style.transform = `translateX(${-p * 1120 * 0.3}px) scale(${1 - 0.04 * p})`;
+      scrim = 0.45 * p;
+    }
+  }
+  $("scrim").style.opacity = scrim;
+
+  [...$("end").children].forEach((el, i) => {
+    const k = sp(t, END + 0.35 + i * 0.28, i === 1 ? "heavy" : "base");
+    set(el, { opacity: k, transform: `translateY(${(1 - k) * 30}px) scale(${i === 0 ? 0.88 + 0.12 * k : 1})` });
+  });
+
+  if (!RENDER) $("hud").textContent = `t=${t.toFixed(2)}s / ${DUR.toFixed(1)}  [space] play  [←/→] ±1f  [shift] ±1s  [r] replay`;
+};
+
+(async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r)))));
+  layoutShots();
+  if (RENDER) $("hud").remove();
+  const t0 = parseFloat(Q.get("t") || "0");
+  await window.seek(t0);
+  window.ready = true;
+  if (RENDER) return;
+  let t = t0, playing = !Q.has("t"), last = performance.now();
+  const loop = (now) => { if (playing) { t += (now - last) / 1000; if (t > DUR) t = 0; window.seek(t); } last = now; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  addEventListener("keydown", (e) => {
+    if (e.code === "Space") playing = !playing;
+    if (e.key === "r") t = 0;
+    if (e.key === "ArrowRight") { t += e.shiftKey ? 1 : 1 / 60; window.seek(t); }
+    if (e.key === "ArrowLeft") { t -= e.shiftKey ? 1 : 1 / 60; window.seek(t); }
+  });
+  const frame = $("frame");
+  const fit = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); frame.style.transform = `scale(${k})`; frame.style.transformOrigin = "0 0"; };
+  fit(); addEventListener("resize", fit);
+})();
+</script>
+</body>
+</html>

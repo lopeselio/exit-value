@@ -1,0 +1,375 @@
+"""Record scripted scenes of the live Exit Value site into clips/<scene>/%05d.jpg (30 fps).
+
+  .venv/bin/python record.py <scene> [<scene> ...]     record those scenes
+  .venv/bin/python record.py all                       record every scene
+
+Desktop Chromium at 1280x800 (2x). Frames come from the DevTools screencast, so the window may sit
+behind others. A drawn cursor follows the mouse and rings every click. Two demo wallets are offered
+through Wallet Standard: a read-only one holding $WIF on mainnet (the exit-plan scene stops at the
+review, before anything is signed), and a devnet key (.demo-devnet.json) that really signs drain bets.
+"""
+import base64, json, subprocess, sys, time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).parent
+URL = "https://exit-value-seven.vercel.app"
+WALLET = "J2iegTG1JetVeYjpCmdeh2tTCMANB1ZDRiGCf24SmgHH"
+WIF = "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+VIEW = {"width": 1280, "height": 800}
+OUTW, OUTH = 1280, 800
+
+CURSOR = """
+(() => {
+  const mk = () => {
+    if (document.getElementById('__cur')) return;
+    const c = document.createElement('div'); c.id = '__cur';
+    c.innerHTML = '<svg width="26" height="30" viewBox="0 0 26 30"><path d="M2 2 L2 24 L8 18.5 L12.5 28 L16.5 26.2 L12 17 L20 17 Z" fill="#0f2a1f" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
+    c.style.cssText = 'position:fixed;left:-50px;top:-50px;z-index:2147483647;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))';
+    document.documentElement.appendChild(c);
+    addEventListener('mousemove', (e) => { c.style.left = e.clientX - 2 + 'px'; c.style.top = e.clientY - 2 + 'px'; }, true);
+    addEventListener('mousedown', (e) => {
+      const r = document.createElement('div');
+      r.style.cssText = `position:fixed;left:${e.clientX - 20}px;top:${e.clientY - 20}px;width:40px;height:40px;border-radius:50%;border:3px solid #00a35c;
+        z-index:2147483646;pointer-events:none;transition:transform .5s ease-out,opacity .5s ease-out;`;
+      document.documentElement.appendChild(r);
+      requestAnimationFrame(() => { r.style.transform = 'scale(1.9)'; r.style.opacity = '0'; });
+      setTimeout(() => r.remove(), 650);
+    }, true);
+  };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', mk) : mk();
+})();
+"""
+
+ICON = "data:image/svg+xml;base64," + base64.b64encode(
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f2a1f"/><path d="M9 11h14v10H9z" fill="none" stroke="#14f195" stroke-width="2.5"/><circle cx="19" cy="16" r="2" fill="#14f195"/></svg>'
+).decode()
+
+
+def wallet_script(address, pubkey, chain, can_sign):
+    """A Wallet Standard wallet named 'Demo wallet'. Signing goes to window.__sign (a Python binding)."""
+    return """
+(() => {
+  const account = { address: %(address)s, publicKey: new Uint8Array(%(pubkey)s), chains: [%(chain)s], features: ['solana:signTransaction'], label: 'Demo' };
+  const b64 = (u) => btoa(Array.from(u, (x) => String.fromCharCode(x)).join(''));
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const wallet = {
+    version: '1.0.0', name: 'Demo wallet', icon: %(icon)s, chains: [%(chain)s], accounts: [account],
+    features: {
+      'standard:connect': { version: '1.0.0', connect: async () => ({ accounts: [account] }) },
+      'standard:disconnect': { version: '1.0.0', disconnect: async () => {} },
+      'standard:events': { version: '1.0.0', on: () => () => {} },
+      'solana:signTransaction': { version: '1.0.0', supportedTransactionVersions: ['legacy', 0],
+        signTransaction: async (...inputs) => {
+          if (!%(can_sign)s) throw new Error('Demo wallet is read-only');
+          const out = [];
+          for (const i of inputs) out.push({ signedTransaction: unb64(await window.__sign(b64(i.transaction))) });
+          return out;
+        } },
+    },
+  };
+  const register = (api) => api.register(wallet);
+  addEventListener('wallet-standard:app-ready', (e) => register(e.detail));
+  dispatchEvent(new CustomEvent('wallet-standard:register-wallet', { bubbles: false, cancelable: false, composed: false, detail: register }));
+})();
+""" % {"address": json.dumps(address), "pubkey": json.dumps(pubkey), "chain": json.dumps(chain), "icon": json.dumps(ICON), "can_sign": "true" if can_sign else "false"}
+
+
+def sign_devnet(tx_b64):
+    return subprocess.run(["node", str(ROOT / "sign.cjs")], input=tx_b64, capture_output=True, text=True, check=True).stdout
+
+
+class Rec:
+    def __init__(self, page, name):
+        self.page, self.dir = page, ROOT / "live" / name
+        self.dir.mkdir(parents=True, exist_ok=True)
+        for f in self.dir.glob("*.jpg"):
+            f.unlink()
+        self.frames = []
+        self.gap, self.paused = 0.0, None
+        self.cdp = page.context.new_cdp_session(page)
+        self.cdp.on("Page.screencastFrame", self.on_frame)
+
+    def on_frame(self, ev):
+        n = len(self.frames)
+        (self.dir / f"{n:05d}.jpg").write_bytes(base64.b64decode(ev["data"]))
+        self.frames.append(ev["metadata"]["timestamp"] - self.gap)
+        self.cdp.send("Page.screencastFrameAck", {"sessionId": ev["sessionId"]})
+
+    def start(self):
+        self.cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 90, "maxWidth": 2560, "maxHeight": 1600, "everyNthFrame": 1})
+
+    def pause(self):
+        self.paused = time.time()
+        self.cdp.send("Page.stopScreencast")
+
+    def resume(self):
+        self.gap += time.time() - self.paused
+        self.start()
+
+    def stop(self):
+        self.t1 = time.time() - self.gap
+        self.cdp.send("Page.stopScreencast")
+        time.sleep(0.3)
+
+    def to_clip(self):
+        """Hold each frame until the next one (the screencast only sends changes), resampled to 30 fps."""
+        if not self.frames:
+            return 0
+        lines, ts = [], self.frames + [self.t1]
+        for i in range(len(self.frames)):
+            lines += [f"file '{self.dir / f'{i:05d}.jpg'}'", f"duration {max(0.001, ts[i + 1] - ts[i]):.4f}"]
+        lines.append(f"file '{self.dir / f'{len(self.frames) - 1:05d}.jpg'}'")
+        (self.dir / "list.txt").write_text("\n".join(lines) + "\n")
+        out = ROOT / "clips" / self.dir.name
+        out.mkdir(parents=True, exist_ok=True)
+        for f in out.glob("*.jpg"):
+            f.unlink()
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(self.dir / "list.txt"),
+                        "-vf", f"fps=30,scale={OUTW}:{OUTH}:flags=lanczos", "-q:v", "2", "-start_number", "1", str(out / "%05d.jpg")], check=True)
+        n = len(list(out.glob("*.jpg")))
+        print(f"{self.dir.name}: {n} frames ({n / 30:.1f} s)", flush=True)
+        return n
+
+
+# ---------------------------------------------------------------- helpers
+
+def wait(s):
+    time.sleep(s)
+
+
+def scroll(pg, dy, dur=1.2):
+    pg.evaluate("""([dy, dur]) => new Promise((done) => {
+      const y0 = scrollY, t0 = performance.now();
+      const ease = (x) => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+      const step = (now) => { const k = Math.min(1, (now - t0) / (dur * 1000)); scrollTo(0, y0 + dy * ease(k)); k < 1 ? requestAnimationFrame(step) : done(); };
+      requestAnimationFrame(step);
+    })""", [dy, dur])
+
+
+def scroll_to(pg, selector_text, offset=80, dur=1.4):
+    """Scroll so the first heading starting with the text sits `offset` px from the top."""
+    y = pg.evaluate("""([t]) => { const e = [...document.querySelectorAll('h1,h2,h3,p,span,div')].find((x) => x.children.length === 0 && (x.innerText || '').trim().startsWith(t) && x.getBoundingClientRect().height > 0);
+      return e ? e.getBoundingClientRect().top : null; }""", [selector_text])
+    if y is None:
+        print(f"  (no '{selector_text}' on page)")
+        return
+    scroll(pg, y - offset, dur)
+
+
+MOUSE = {"x": 640, "y": 400}
+REC = []
+
+
+def glide(pg, x, y, dur=0.6):
+    x0, y0 = MOUSE["x"], MOUSE["y"]
+    steps = max(8, int(dur * 60))
+    for i in range(1, steps + 1):
+        k = i / steps
+        k = k * k * (3 - 2 * k)
+        pg.mouse.move(x0 + (x - x0) * k, y0 + (y - y0) * k)
+        time.sleep(dur / steps)
+    MOUSE.update(x=x, y=y)
+
+
+def click(pg, locator, pause=0.5, glide_s=0.6):
+    loc = locator.first
+    loc.scroll_into_view_if_needed()
+    box = loc.bounding_box()
+    glide(pg, box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, glide_s)
+    time.sleep(0.15)
+    pg.mouse.down(); time.sleep(0.06); pg.mouse.up()
+    time.sleep(pause)
+
+
+def warm(path, timeout=180):
+    """Load a page once off camera so the recording gets the cached render."""
+    subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", str(timeout), URL + path])
+
+
+# ---------------------------------------------------------------- scenes
+
+def home(pg):
+    pg.goto(URL + "/"); pg.wait_for_load_state("networkidle"); wait(2)
+    yield
+    wait(1.5)
+    glide(pg, 300, 470, 1.0); wait(0.8)
+    box = pg.get_by_placeholder("Paste a Solana wallet address")
+    click(pg, box, 0.3)
+    pg.keyboard.type(WALLET[:14], delay=35)
+    wait(0.6)
+    scroll_to(pg, "Trap radar", 90, 1.8); wait(1.4)
+    glide(pg, 700, 520, 1.2); wait(2.2)
+
+
+def wallet(pg):
+    pg.goto(URL + f"/wallet/{WALLET}"); pg.get_by_text("Reality check").first.wait_for(timeout=180_000); wait(2.5)
+    yield
+    wait(1.5)
+    glide(pg, 420, 330, 1.0); wait(1.2)
+    glide(pg, 700, 330, 0.9); wait(3.2)
+    scroll_to(pg, "Reality check", 70, 1.6); wait(3.6)
+
+
+def queue(pg):
+    pg.goto(URL + f"/wallet/{WALLET}"); pg.get_by_text("Exit queue").first.wait_for(timeout=180_000); wait(2.5)
+    scroll_to(pg, "Exit queue", 70, 0.05); wait(1)
+    yield
+    wait(1.2)
+    glide(pg, 280, 380, 1.0); wait(1.5)
+    glide(pg, 660, 400, 0.9); wait(1.5)
+    glide(pg, 1040, 420, 0.9); wait(1.8)
+
+
+def drain(pg):
+    pg.goto(URL + f"/wallet/{WALLET}"); pg.get_by_text("Drain watch").first.wait_for(timeout=180_000); wait(2.5)
+    scroll_to(pg, "Drain watch", 70, 0.05); wait(1)
+    yield
+    wait(2.4)
+    scroll_to(pg, "Dead bags", 70, 1.6); wait(1.8)
+    scroll_to(pg, "Back doors", 70, 1.4); wait(2.6)
+
+
+def token(pg):
+    pg.goto(URL + f"/token/{WIF}"); pg.get_by_text("Can I sell?").first.wait_for(timeout=180_000); wait(2.5)
+    yield
+    wait(2.6)
+    scroll_to(pg, "Can I sell?", 60, 1.6); wait(1.2)
+    glide(pg, 1050, 400, 1.2); wait(3)
+
+
+def plan(pg):
+    pg.goto(URL + f"/token/{WIF}"); pg.get_by_text("Exit plan").first.wait_for(timeout=180_000); wait(2.5)
+    scroll_to(pg, "Exit plan", 60, 0.05); wait(1)
+    yield
+    wait(1.2)
+    box = pg.locator("#exit-plan input").first
+    click(pg, box, 0.2)
+    pg.keyboard.press("Meta+A"); pg.keyboard.press("Backspace")
+    pg.keyboard.type("25000", delay=110)
+    wait(2.2)
+    click(pg, pg.get_by_role("button", name="Run this plan from my wallet"), 0.4)
+    pg.get_by_text("Your tokens go into").first.wait_for(timeout=60_000)
+    wait(1.2)
+    b = pg.get_by_role("button", name="Sign in Demo wallet").first.bounding_box()
+    glide(pg, b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, 0.8)
+    wait(3.2)
+
+
+def blink(pg):
+    import http.server, socketserver, threading
+    from urllib.parse import quote
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), lambda *a, **k: Quiet(*a, directory=str(ROOT), **k))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    action = f"{URL}/api/actions/exit/{WIF}"
+    pg.goto(f"http://127.0.0.1:{httpd.server_address[1]}/blink-preview.html?action={quote(action, safe='')}&account={WALLETS['holder'][0]}")
+    pg.wait_for_function("window.ready === true", timeout=60_000); wait(2.5)
+    yield
+    wait(2.2)
+    dy = pg.evaluate("() => document.querySelector('.body').getBoundingClientRect().bottom + 90 - innerHeight")
+    scroll(pg, dy, 1.8); wait(1.4)
+    click(pg, pg.locator(".row input"), 0.2)
+    pg.keyboard.type("500", delay=120); wait(0.5)
+    click(pg, pg.locator(".row .btn"), 0.3)
+    pg.get_by_text("Ready to sign").first.wait_for(timeout=60_000)
+    wait(3.2)
+    httpd.shutdown()
+
+
+def oracle(pg):
+    pg.goto(URL + f"/token/{WIF}"); pg.get_by_text("Exit price oracle").first.wait_for(timeout=180_000); wait(2.5)
+    scroll_to(pg, "Exit price oracle", 60, 0.05)
+    pg.locator("button:has-text('Refresh on-chain'), button:has-text('Publish to Solana')").first.wait_for(timeout=60_000); wait(1)
+    yield
+    wait(2.4)
+    click(pg, pg.locator("button:has-text('Refresh on-chain'), button:has-text('Publish to Solana')"), 0.3)
+    try:
+        pg.get_by_text("Published, view transaction").first.wait_for(timeout=45_000)
+    except Exception:
+        print("  (publish did not confirm in time)")
+    wait(2.2)
+    href = pg.locator("a:has-text('Oracle account')").first.get_attribute("href")
+    click(pg, pg.locator("a:has-text('Oracle account')"), 0.1)
+    REC[0].pause()
+    pg.goto(href)
+    pg.get_by_text("Assigned Program Id").first.wait_for(timeout=90_000)
+    try:
+        pg.get_by_role("button", name="OPT-OUT").click(timeout=8_000)
+    except Exception:
+        pass
+    wait(1.5)
+    REC[0].resume()
+    wait(2.5)
+    scroll(pg, 380, 1.6); wait(3)
+
+
+def markets(pg):
+    pg.goto(URL + "/markets"); pg.get_by_text("Drain markets").first.wait_for(timeout=120_000); wait(2.5)
+    yield
+    wait(1.8)
+    scroll_to(pg, "Open", 70, 1.2); wait(1.2)
+    amt = pg.locator("input[id^='amt-']").first
+    click(pg, amt, 0.2)
+    pg.keyboard.press("Meta+A"); pg.keyboard.press("Backspace")
+    pg.keyboard.type("0.005", delay=120)
+    wait(0.6)
+    click(pg, pg.get_by_role("button", name="Bet hold"), 0.4)
+    pick = pg.get_by_role("button", name="Demo wallet")
+    if pick.count():
+        click(pg, pick, 0.3)
+    try:
+        pg.get_by_text("View on explorer").first.wait_for(timeout=60_000)
+    except Exception:
+        print("  (bet did not confirm in time)")
+    wait(3.5)
+
+
+def repo(pg):
+    pg.goto("https://github.com/lopeselio/exit-value"); wait(5)
+    yield
+    wait(1.5)
+    scroll_to(pg, "How the CoinGecko API is used", 40, 2.4); wait(3.4)
+    scroll_to(pg, "How Solana is used", 40, 2.2); wait(3.4)
+
+
+SCENES = {f.__name__: f for f in [home, wallet, queue, drain, token, plan, blink, oracle, markets, repo]}
+WALLETS = json.loads((ROOT / "wallets.json").read_text())
+
+
+def run(name):
+    with sync_playwright() as p:
+        b = p.chromium.launch(headless=True, args=["--force-color-profile=srgb"])
+        c = b.new_context(viewport=VIEW, device_scale_factor=2, color_scheme="light")
+        c.add_init_script(CURSOR)
+        if name == "plan":
+            addr, key = WALLETS["holder"]
+            c.add_init_script(wallet_script(addr, key, "solana:mainnet", False))
+        if name == "markets":
+            addr, key = WALLETS["devnet"]
+            c.add_init_script(wallet_script(addr, key, "solana:devnet", True))
+            c.expose_function("__sign", sign_devnet)
+        pg = c.new_page()
+        MOUSE.update(x=640, y=400)
+        gen = SCENES[name](pg)
+        next(gen)
+        pg.mouse.move(MOUSE["x"], MOUSE["y"])
+        rec = Rec(pg, name)
+        REC[:] = [rec]
+        rec.start()
+        try:
+            for _ in gen:
+                pass
+        except Exception as e:
+            print(f"{name}: stopped early: {str(e).splitlines()[0]}")
+            pg.screenshot(path=str(ROOT / "live" / f"{name}-error.png"))
+        rec.stop()
+        rec.to_clip()
+        b.close()
+
+
+if __name__ == "__main__":
+    names = list(SCENES) if sys.argv[1:] == ["all"] else sys.argv[1:]
+    for n in names:
+        run(n)
