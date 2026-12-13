@@ -1,5 +1,5 @@
 window.TIMELINE = {
- "dur": 138.964,
+ "dur": 137.324,
  "shots": [
   {
    "id": "intro",
@@ -14,72 +14,82 @@ window.TIMELINE = {
    ],
    "items": [
     {
-     "clip": "home",
+     "clip": "connect",
      "f": 0,
      "tr": "fade",
-     "to": 0.5,
-     "frames": 242,
+     "to": 0.49,
+     "frames": 358,
      "start": 0
     }
    ],
-   "vo": "Your wallet prices every token at its last trade. Sell a long-tail bag into a thin pool and the price slides under you. Exit Value shows what you'd really walk away with.",
+   "vo": "Your wallet prices every token at its last trade. Sell a big bag into a thin pool and the price slides under you. Let's follow one real wallet all the way out.",
    "voT0": 0.6,
    "voT1": 13.4,
    "t0": 0,
    "t1": 13.7
   },
   {
-   "id": "radar",
-   "title": "Trap radar",
-   "hot": [
-    "Trap"
-   ],
-   "subs": [
-    "Trending Solana tokens",
-    "Ranked by how much their pools can pay out",
-    "CoinGecko onchain pools + trending"
-   ],
-   "items": [
-    {
-     "clip": "home",
-     "f": 0,
-     "tr": "none",
-     "from": 0.5,
-     "frames": 242,
-     "start": 242
-    }
-   ],
-   "vo": "The trap radar ranks trending tokens by how little of their market cap the pools could actually pay out.",
-   "voT0": 14.0,
-   "voT1": 21.6,
-   "t0": 13.7,
-   "t1": 21.9
-  },
-  {
-   "id": "wallet",
+   "id": "connected",
    "title": "Paper vs.\nexit value",
    "hot": [
     "exit"
    ],
    "subs": [
-    "Any wallet, by address or Phantom",
-    "Biggest positions priced with live Jupiter routes",
-    "Tokens with no route count as zero"
+    "Connect a wallet, or paste any address",
+    "Read-only: nothing to sign",
+    "Holdings priced with CoinGecko"
+   ],
+   "items": [
+    {
+     "clip": "connect",
+     "f": 0,
+     "tr": "none",
+     "from": 0.51,
+     "url": [
+      "exit-value-seven.vercel.app",
+      "/wallet/5z7g\u20267efg2"
+     ],
+     "frames": 359,
+     "start": 372
+    }
+   ],
+   "vo": "Connect, and the whole wallet gets priced on the way out. $12.5M on paper. Sold today, it walks away with $6.96M. 44% disappears.",
+   "voT0": 14.0,
+   "voT1": 24.87878787878788,
+   "t0": 13.7,
+   "t1": 25.179
+  },
+  {
+   "id": "reality",
+   "title": "Reality\ncheck",
+   "hot": [
+    "Reality"
+   ],
+   "subs": [
+    "Biggest positions get a live Jupiter sell quote",
+    "The model column uses CoinGecko pool reserves",
+    "No route means no way out at all"
+   ],
+   "logos": [
+    [
+     "jupiter.png",
+     "Jupiter"
+    ]
    ],
    "items": [
     {
      "clip": "wallet",
      "f": 0,
      "tr": "push",
-     "frames": 528,
+     "frames": 403,
      "start": 0
     }
    ],
-   "vo": "Paste any wallet, or connect your own. This one shows $782K on paper. Sold today, it walks away with $515K. A third disappears on the way out.",
-   "voT0": 22.2,
-   "voT1": 35.23703703703704,
-   "t0": 21.9,
-   "t1": 35.537
+   "vo": "Every big position gets a real Jupiter sell quote. Its $1.11M of WIF only fetches $658K if it sells all at once.",
+   "voT0": 25.478787878787877,
+   "voT1": 37.69090909090909,
+   "t0": 25.179,
+   "t1": 37.991
   },
   {
    "id": "queue",
@@ -97,41 +107,28 @@ window.TIMELINE = {
      "clip": "queue",
      "f": 0,
      "tr": "push",
-     "frames": 356,
+     "to": 0.69,
+     "frames": 292,
      "start": 0
-    }
-   ],
-   "vo": "The exit queue shows who shares your pool. If the bigger holders sell first, this is what's left for you.",
-   "voT0": 35.837037037037035,
-   "voT1": 44.62716049382716,
-   "t0": 35.537,
-   "t1": 44.927
-  },
-  {
-   "id": "drain",
-   "title": "Drain watch",
-   "hot": [
-    "Drain"
-   ],
-   "subs": [
-    "Pulled liquidity and sellers piling in",
-    "Dead bags you can close for rent",
-    "Back doors: freeze, mint, delegates, fees"
-   ],
-   "items": [
+    },
     {
-     "clip": "drain",
-     "f": 0,
-     "tr": "push",
-     "frames": 376,
-     "start": 0
+     "clip": "queue",
+     "f": 0.69,
+     "tr": "none",
+     "from": 0.69,
+     "url": [
+      "exit-value-seven.vercel.app",
+      "/token/EKpQ\u2026zcjm?sell=1112061"
+     ],
+     "frames": 132,
+     "start": 292
     }
    ],
-   "vo": "Drain watch flags pulled liquidity and sellers piling in. Dead bags, back doors like freeze authority, and fake exits are called out too.",
-   "voT0": 45.22716049382716,
-   "voT1": 54.511111111111106,
-   "t0": 44.927,
-   "t1": 54.811
+   "vo": "And it isn't alone at the door. Ten bigger WIF holders with $39.7M sit ahead of it. So we plan the way out.",
+   "voT0": 38.29090909090909,
+   "voT1": 51.13939393939394,
+   "t0": 37.991,
+   "t1": 51.439
   },
   {
    "id": "token",
@@ -148,16 +145,16 @@ window.TIMELINE = {
     {
      "clip": "token",
      "f": 0,
-     "tr": "push",
-     "frames": 396,
+     "tr": "none",
+     "frames": 408,
      "start": 0
     }
    ],
-   "vo": "Every token gets an exit grade, and a ladder of live quotes: what you'd get selling $100, all the way up to $1M.",
-   "voT0": 55.11111111111111,
-   "voT1": 64.88888888888889,
-   "t0": 54.811,
-   "t1": 65.189
+   "vo": "The WIF report grades the exit and ladders live quotes. $100 sells clean. $1M loses 38%.",
+   "voT0": 51.739393939393935,
+   "voT1": 64.1030303030303,
+   "t0": 51.439,
+   "t1": 64.403
   },
   {
    "id": "plan",
@@ -185,15 +182,15 @@ window.TIMELINE = {
      "clip": "plan",
      "f": 0,
      "tr": "push",
-     "frames": 498,
+     "frames": 452,
      "start": 0
     }
    ],
-   "vo": "The exit plan sizes chunks under 2% impact, paced to the buyers who show up each day. One click turns it into a Jupiter recurring order, signed in your own wallet.",
-   "voT0": 65.48888888888888,
-   "voT1": 77.88888888888889,
-   "t0": 65.189,
-   "t1": 78.189
+   "vo": "So the plan sells in chunks under 2% impact, paced to the buyers who show up each day. One click builds the Jupiter recurring order: 33 sells of $33.7K, signed in your own wallet.",
+   "voT0": 64.70303030303029,
+   "voT1": 78.39999999999998,
+   "t0": 64.403,
+   "t1": 78.7
   },
   {
    "id": "blink",
@@ -211,15 +208,15 @@ window.TIMELINE = {
      "clip": "blink",
      "f": 0,
      "tr": "push",
-     "frames": 529,
+     "frames": 535,
      "start": 0
     }
    ],
-   "vo": "Every report is also a Solana Blink. Share it, and anyone can see the grade and sell the safe chunk right from the post.",
-   "voT0": 78.48888888888888,
-   "voT1": 91.5506172839506,
-   "t0": 78.189,
-   "t1": 91.851
+   "vo": "The same report is a Solana Blink. Share it, and anyone can sell a safe chunk straight from the post.",
+   "voT0": 78.99999999999999,
+   "voT1": 95.21212121212119,
+   "t0": 78.7,
+   "t1": 95.512
   },
   {
    "id": "oracle",
@@ -247,15 +244,15 @@ window.TIMELINE = {
      "clip": "oracle",
      "f": 0,
      "tr": "push",
-     "frames": 589,
+     "frames": 617,
      "start": 0
     }
    ],
-   "vo": "Lenders value collateral at the last trade. Exit Value publishes the exit price to its own Anchor program, so other programs can lend against what a liquidation would actually fetch.",
-   "voT0": 92.15061728395061,
-   "voT1": 106.69382716049381,
-   "t0": 91.851,
-   "t1": 106.994
+   "vo": "Then WIF's exit price goes on chain, to our Anchor program. Lenders can value collateral at what a liquidation would actually fetch, not the last trade.",
+   "voT0": 95.8121212121212,
+   "voT1": 114.5090909090909,
+   "t0": 95.512,
+   "t1": 114.809
   },
   {
    "id": "markets",
@@ -264,7 +261,7 @@ window.TIMELINE = {
     "Drain"
    ],
    "subs": [
-    "Will this pool lose a quarter of its liquidity?",
+    "Will WIF's main pool lose a quarter of its liquidity?",
     "Bets and payouts on chain",
     "Settled from CoinGecko pool data"
    ],
@@ -279,55 +276,15 @@ window.TIMELINE = {
      "clip": "markets",
      "f": 0,
      "tr": "push",
-     "frames": 496,
+     "frames": 512,
      "start": 0
     }
    ],
-   "vo": "And drain markets let you bet on whether a pool loses a quarter of its liquidity. Bets and payouts settle on chain, resolved from CoinGecko pool data.",
-   "voT0": 107.29382716049382,
-   "voT1": 119.54074074074073,
-   "t0": 106.994,
-   "t1": 119.841
-  },
-  {
-   "id": "repo",
-   "title": "Open\nsource",
-   "hot": [
-    "source"
-   ],
-   "subs": [
-    "Next.js app, Anchor program, Blinks",
-    "Setup steps and API usage in the README",
-    "github.com/lopeselio/exit-value"
-   ],
-   "logos": [
-    [
-     "github.svg",
-     "GitHub"
-    ],
-    [
-     "nextdotjs.svg",
-     "Next.js"
-    ],
-    [
-     "vercel.svg",
-     "Vercel"
-    ]
-   ],
-   "items": [
-    {
-     "clip": "repo",
-     "f": 0,
-     "tr": "push",
-     "frames": 491,
-     "start": 0
-    }
-   ],
-   "vo": "Everything is open source, with setup steps and exactly how CoinGecko and Solana are used.",
-   "voT0": 120.14074074074074,
-   "voT1": 132.26419753086418,
-   "t0": 119.841,
-   "t1": 132.564
+   "vo": "Last, bet on the pool itself. Will WIF's main pool lose a quarter of its liquidity by tomorrow? The bet lands on chain and settles from CoinGecko pool data.",
+   "voT0": 115.1090909090909,
+   "voT1": 130.6242424242424,
+   "t0": 114.809,
+   "t1": 130.924
   },
   {
    "id": "end",
@@ -338,10 +295,10 @@ window.TIMELINE = {
    "items": [],
    "vo": "Exit Value. Know your exit before you need it.",
    "tail": 2.5,
-   "voT0": 132.8641975308642,
-   "voT1": 136.4641975308642,
-   "t0": 132.564,
-   "t1": 138.964
+   "voT0": 131.22424242424242,
+   "voT1": 134.8242424242424,
+   "t0": 130.924,
+   "t1": 137.324
   }
  ]
 };

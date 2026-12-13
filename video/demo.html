@@ -92,6 +92,7 @@
     <div class="sign"><img src="assets/exit-value.svg" alt="" /><b>EXIT VALUE</b></div>
     <div class="tag">Know your exit before you need it.</div>
     <div class="url">exit-value-seven.vercel.app</div>
+    <div class="built">Open source at github.com/lopeselio/exit-value</div>
     <div class="built">Data by CoinGecko API · Sells routed by Jupiter · Built on Solana</div>
     <div id="stack">
       <span>CoinGecko API</span><span><img src="assets/jupiter.png" alt="" />Jupiter</span><span><img src="assets/solana.svg" alt="" />Solana</span>
@@ -125,11 +126,11 @@ function sp(t, t0, name = "base") {
 const set = (el, css) => { for (const k in css) el.style[k] = css[k]; };
 
 const URLS = {
-  home: ["exit-value-seven.vercel.app", ""],
-  wallet: ["exit-value-seven.vercel.app", "/wallet/J2ie…mgHH"], queue: ["exit-value-seven.vercel.app", "/wallet/J2ie…mgHH"], drain: ["exit-value-seven.vercel.app", "/wallet/J2ie…mgHH"],
-  token: ["exit-value-seven.vercel.app", "/token/EKpQ…zcjm"], plan: ["exit-value-seven.vercel.app", "/token/EKpQ…zcjm#exit-plan"],
+  connect: ["exit-value-seven.vercel.app", ""],
+  wallet: ["exit-value-seven.vercel.app", "/wallet/5z7g…7efg2"], queue: ["exit-value-seven.vercel.app", "/wallet/5z7g…7efg2"],
+  token: ["exit-value-seven.vercel.app", "/token/EKpQ…zcjm?sell=1112061"], plan: ["exit-value-seven.vercel.app", "/token/EKpQ…zcjm#exit-plan"],
   blink: ["Blink preview", " · /api/actions/exit/EKpQ…zcjm"], oracle: ["exit-value-seven.vercel.app", "/token/EKpQ…zcjm  →  explorer.solana.com (devnet)"],
-  markets: ["exit-value-seven.vercel.app", "/markets"], repo: ["github.com", "/lopeselio/exit-value"],
+  markets: ["exit-value-seven.vercel.app", "/markets#market-1"],
 };
 
 const SHOTS = TL.shots.filter((s) => !s.end);
@@ -266,7 +267,7 @@ window.seek = async (t) => {
   let scrim = 0;
   if (ci >= 0) {
     const it = ITEMS[ci], prev = ITEMS[ci - 1];
-    const u = URLS[it.clip] || ["", ""];
+    const u = it.url || URLS[it.clip] || ["", ""];
     const uh = `<b>${u[0]}</b>${u[1]}`;
     if ($("url").innerHTML !== uh) $("url").innerHTML = uh;
     const p = it.tr === "fade" ? io((t - it.t) / 0.35) : it.tr === "none" ? 1 : sp(t, it.t, "snappy");

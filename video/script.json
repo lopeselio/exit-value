@@ -12,45 +12,55 @@
   ],
   "items": [
    {
-    "clip": "home",
+    "clip": "connect",
     "f": 0,
     "tr": "fade",
-    "to": 0.5
+    "to": 0.49
    }
   ],
-  "vo": "Your wallet prices every token at its last trade. Sell a long-tail bag into a thin pool and the price slides under you. Exit Value shows what you'd really walk away with."
+  "vo": "Your wallet prices every token at its last trade. Sell a big bag into a thin pool and the price slides under you. Let's follow one real wallet all the way out."
  },
  {
-  "id": "radar",
-  "title": "Trap radar",
-  "hot": [
-   "Trap"
-  ],
-  "subs": [
-   "Trending Solana tokens",
-   "Ranked by how much their pools can pay out",
-   "CoinGecko onchain pools + trending"
-  ],
-  "items": [
-   {
-    "clip": "home",
-    "f": 0,
-    "tr": "none",
-    "from": 0.5
-   }
-  ],
-  "vo": "The trap radar ranks trending tokens by how little of their market cap the pools could actually pay out."
- },
- {
-  "id": "wallet",
+  "id": "connected",
   "title": "Paper vs.\nexit value",
   "hot": [
    "exit"
   ],
   "subs": [
-   "Any wallet, by address or Phantom",
-   "Biggest positions priced with live Jupiter routes",
-   "Tokens with no route count as zero"
+   "Connect a wallet, or paste any address",
+   "Read-only: nothing to sign",
+   "Holdings priced with CoinGecko"
+  ],
+  "items": [
+   {
+    "clip": "connect",
+    "f": 0,
+    "tr": "none",
+    "from": 0.51,
+    "url": [
+     "exit-value-seven.vercel.app",
+     "/wallet/5z7g…7efg2"
+    ]
+   }
+  ],
+  "vo": "Connect, and the whole wallet gets priced on the way out. $12.5M on paper. Sold today, it walks away with $6.96M. 44% disappears."
+ },
+ {
+  "id": "reality",
+  "title": "Reality\ncheck",
+  "hot": [
+   "Reality"
+  ],
+  "subs": [
+   "Biggest positions get a live Jupiter sell quote",
+   "The model column uses CoinGecko pool reserves",
+   "No route means no way out at all"
+  ],
+  "logos": [
+   [
+    "jupiter.png",
+    "Jupiter"
+   ]
   ],
   "items": [
    {
@@ -59,7 +69,7 @@
     "tr": "push"
    }
   ],
-  "vo": "Paste any wallet, or connect your own. This one shows $782K on paper. Sold today, it walks away with $515K. A third disappears on the way out."
+  "vo": "Every big position gets a real Jupiter sell quote. Its $1.11M of WIF only fetches $658K if it sells all at once."
  },
  {
   "id": "queue",
@@ -76,30 +86,21 @@
    {
     "clip": "queue",
     "f": 0,
-    "tr": "push"
-   }
-  ],
-  "vo": "The exit queue shows who shares your pool. If the bigger holders sell first, this is what's left for you."
- },
- {
-  "id": "drain",
-  "title": "Drain watch",
-  "hot": [
-   "Drain"
-  ],
-  "subs": [
-   "Pulled liquidity and sellers piling in",
-   "Dead bags you can close for rent",
-   "Back doors: freeze, mint, delegates, fees"
-  ],
-  "items": [
+    "tr": "push",
+    "to": 0.69
+   },
    {
-    "clip": "drain",
-    "f": 0,
-    "tr": "push"
+    "clip": "queue",
+    "f": 0.69,
+    "tr": "none",
+    "from": 0.69,
+    "url": [
+     "exit-value-seven.vercel.app",
+     "/token/EKpQ…zcjm?sell=1112061"
+    ]
    }
   ],
-  "vo": "Drain watch flags pulled liquidity and sellers piling in. Dead bags, back doors like freeze authority, and fake exits are called out too."
+  "vo": "And it isn't alone at the door. Ten bigger WIF holders with $39.7M sit ahead of it. So we plan the way out."
  },
  {
   "id": "token",
@@ -116,10 +117,10 @@
    {
     "clip": "token",
     "f": 0,
-    "tr": "push"
+    "tr": "none"
    }
   ],
-  "vo": "Every token gets an exit grade, and a ladder of live quotes: what you'd get selling $100, all the way up to $1M."
+  "vo": "The WIF report grades the exit and ladders live quotes. $100 sells clean. $1M loses 38%."
  },
  {
   "id": "plan",
@@ -149,7 +150,7 @@
     "tr": "push"
    }
   ],
-  "vo": "The exit plan sizes chunks under 2% impact, paced to the buyers who show up each day. One click turns it into a Jupiter recurring order, signed in your own wallet."
+  "vo": "So the plan sells in chunks under 2% impact, paced to the buyers who show up each day. One click builds the Jupiter recurring order: 33 sells of $33.7K, signed in your own wallet."
  },
  {
   "id": "blink",
@@ -169,7 +170,7 @@
     "tr": "push"
    }
   ],
-  "vo": "Every report is also a Solana Blink. Share it, and anyone can see the grade and sell the safe chunk right from the post."
+  "vo": "The same report is a Solana Blink. Share it, and anyone can sell a safe chunk straight from the post."
  },
  {
   "id": "oracle",
@@ -199,7 +200,7 @@
     "tr": "push"
    }
   ],
-  "vo": "Lenders value collateral at the last trade. Exit Value publishes the exit price to its own Anchor program, so other programs can lend against what a liquidation would actually fetch."
+  "vo": "Then WIF's exit price goes on chain, to our Anchor program. Lenders can value collateral at what a liquidation would actually fetch, not the last trade."
  },
  {
   "id": "markets",
@@ -208,7 +209,7 @@
    "Drain"
   ],
   "subs": [
-   "Will this pool lose a quarter of its liquidity?",
+   "Will WIF's main pool lose a quarter of its liquidity?",
    "Bets and payouts on chain",
    "Settled from CoinGecko pool data"
   ],
@@ -225,41 +226,7 @@
     "tr": "push"
    }
   ],
-  "vo": "And drain markets let you bet on whether a pool loses a quarter of its liquidity. Bets and payouts settle on chain, resolved from CoinGecko pool data."
- },
- {
-  "id": "repo",
-  "title": "Open\nsource",
-  "hot": [
-   "source"
-  ],
-  "subs": [
-   "Next.js app, Anchor program, Blinks",
-   "Setup steps and API usage in the README",
-   "github.com/lopeselio/exit-value"
-  ],
-  "logos": [
-   [
-    "github.svg",
-    "GitHub"
-   ],
-   [
-    "nextdotjs.svg",
-    "Next.js"
-   ],
-   [
-    "vercel.svg",
-    "Vercel"
-   ]
-  ],
-  "items": [
-   {
-    "clip": "repo",
-    "f": 0,
-    "tr": "push"
-   }
-  ],
-  "vo": "Everything is open source, with setup steps and exactly how CoinGecko and Solana are used."
+  "vo": "Last, bet on the pool itself. Will WIF's main pool lose a quarter of its liquidity by tomorrow? The bet lands on chain and settles from CoinGecko pool data."
  },
  {
   "id": "end",

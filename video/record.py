@@ -5,7 +5,7 @@
 
 Desktop Chromium at 1280x800 (2x). Frames come from the DevTools screencast, so the window may sit
 behind others. A drawn cursor follows the mouse and rings every click. Two demo wallets are offered
-through Wallet Standard: a read-only one holding $WIF on mainnet (the exit-plan scene stops at the
+through Wallet Standard: a read-only mainnet wallet that holds $WIF (the exit-plan scene stops at the
 review, before anything is signed), and a devnet key (.demo-devnet.json) that really signs drain bets.
 """
 import base64, json, subprocess, sys, time
@@ -14,7 +14,6 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).parent
 URL = "https://exit-value-seven.vercel.app"
-WALLET = "J2iegTG1JetVeYjpCmdeh2tTCMANB1ZDRiGCf24SmgHH"
 WIF = "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
 VIEW = {"width": 1280, "height": 800}
 OUTW, OUTH = 1280, 800
@@ -188,72 +187,76 @@ def warm(path, timeout=180):
 
 
 # ---------------------------------------------------------------- scenes
+# One journey: connect a wallet, see what it's really worth, follow its $WIF bag into an exit plan,
+# share the grade as a Blink, publish the exit price on Solana, and bet on the WIF pool draining.
 
-def home(pg):
+def landed(pg, text, timeout=240_000):
+    """Hold the camera while a page loads, so the clip cuts straight to the loaded page."""
+    REC[0].pause()
+    pg.get_by_text(text).first.wait_for(timeout=timeout)
+    wait(1.5)
+    REC[0].resume()
+
+
+def connect(pg):
+    warm(f"/wallet/{JOURNEY}")
     pg.goto(URL + "/"); pg.wait_for_load_state("networkidle"); wait(2)
     yield
-    wait(1.5)
-    glide(pg, 300, 470, 1.0); wait(0.8)
-    box = pg.get_by_placeholder("Paste a Solana wallet address")
-    click(pg, box, 0.3)
-    pg.keyboard.type(WALLET[:14], delay=35)
-    wait(0.6)
-    scroll_to(pg, "Trap radar", 90, 1.8); wait(1.4)
-    glide(pg, 700, 520, 1.2); wait(2.2)
+    wait(2.6)
+    glide(pg, 360, 250, 1.4); wait(2.2)
+    glide(pg, 520, 470, 1.2); wait(1.8)
+    click(pg, pg.get_by_role("button", name="Connect Demo wallet"), 0.4)
+    pg.wait_for_url("**/wallet/**", timeout=60_000)
+    landed(pg, "Reality check")
+    wait(1.0)
+    glide(pg, 420, 330, 1.0); wait(1.4)
+    glide(pg, 720, 330, 0.9); wait(3.4)
 
 
 def wallet(pg):
-    pg.goto(URL + f"/wallet/{WALLET}"); pg.get_by_text("Reality check").first.wait_for(timeout=180_000); wait(2.5)
+    pg.goto(URL + f"/wallet/{JOURNEY}"); pg.get_by_text("Reality check").first.wait_for(timeout=240_000); wait(2.5)
+    scroll_to(pg, "Reality check", 70, 0.05); wait(1)
     yield
-    wait(1.5)
-    glide(pg, 420, 330, 1.0); wait(1.2)
-    glide(pg, 700, 330, 0.9); wait(3.2)
-    scroll_to(pg, "Reality check", 70, 1.6); wait(3.6)
+    wait(1.6)
+    row = pg.locator("tr", has_text="$WIF").first.bounding_box()
+    glide(pg, 300, row["y"] + row["height"] / 2, 1.1); wait(0.6)
+    glide(pg, 860, row["y"] + row["height"] / 2, 1.3); wait(3.6)
 
 
 def queue(pg):
-    pg.goto(URL + f"/wallet/{WALLET}"); pg.get_by_text("Exit queue").first.wait_for(timeout=180_000); wait(2.5)
+    pg.goto(URL + f"/wallet/{JOURNEY}"); pg.get_by_text("Exit queue").first.wait_for(timeout=240_000); wait(2.5)
     scroll_to(pg, "Exit queue", 70, 0.05); wait(1)
     yield
-    wait(1.2)
-    glide(pg, 280, 380, 1.0); wait(1.5)
-    glide(pg, 660, 400, 0.9); wait(1.5)
-    glide(pg, 1040, 420, 0.9); wait(1.8)
-
-
-def drain(pg):
-    pg.goto(URL + f"/wallet/{WALLET}"); pg.get_by_text("Drain watch").first.wait_for(timeout=180_000); wait(2.5)
-    scroll_to(pg, "Drain watch", 70, 0.05); wait(1)
-    yield
-    wait(2.4)
-    scroll_to(pg, "Dead bags", 70, 1.6); wait(1.8)
-    scroll_to(pg, "Back doors", 70, 1.4); wait(2.6)
+    wait(1.4)
+    card = pg.locator("div.border-sol", has_text="$WIF").first
+    b = card.bounding_box()
+    glide(pg, b["x"] + 60, b["y"] + 150, 1.0); wait(1.2)
+    glide(pg, b["x"] + b["width"] - 60, b["y"] + 210, 1.0); wait(2.4)
+    click(pg, card.get_by_role("link", name="Run this plan"), 0.3)
+    pg.wait_for_url("**/token/**", timeout=60_000)
+    landed(pg, "Can I sell?")
+    wait(2.0)
 
 
 def token(pg):
-    pg.goto(URL + f"/token/{WIF}"); pg.get_by_text("Can I sell?").first.wait_for(timeout=180_000); wait(2.5)
+    pg.goto(URL + f"/token/{WIF}?sell={SELL}"); pg.get_by_text("Can I sell?").first.wait_for(timeout=240_000); wait(2.5)
     yield
-    wait(2.6)
+    wait(2.4)
     scroll_to(pg, "Can I sell?", 60, 1.6); wait(1.2)
-    glide(pg, 1050, 400, 1.2); wait(3)
+    glide(pg, 1050, 400, 1.2); wait(3.2)
 
 
 def plan(pg):
-    pg.goto(URL + f"/token/{WIF}"); pg.get_by_text("Exit plan").first.wait_for(timeout=180_000); wait(2.5)
+    pg.goto(URL + f"/token/{WIF}?sell={SELL}"); pg.get_by_text("Exit plan").first.wait_for(timeout=240_000); wait(2.5)
     scroll_to(pg, "Exit plan", 60, 0.05); wait(1)
     yield
-    wait(1.2)
-    box = pg.locator("#exit-plan input").first
-    click(pg, box, 0.2)
-    pg.keyboard.press("Meta+A"); pg.keyboard.press("Backspace")
-    pg.keyboard.type("25000", delay=110)
-    wait(2.2)
+    wait(2.4)
     click(pg, pg.get_by_role("button", name="Run this plan from my wallet"), 0.4)
-    pg.get_by_text("Your tokens go into").first.wait_for(timeout=60_000)
-    wait(1.2)
+    pg.get_by_text("Your tokens go into").first.wait_for(timeout=90_000)
+    wait(1.4)
     b = pg.get_by_role("button", name="Sign in Demo wallet").first.bounding_box()
     glide(pg, b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, 0.8)
-    wait(3.2)
+    wait(3.4)
 
 
 def blink(pg):
@@ -264,7 +267,7 @@ def blink(pg):
     httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), lambda *a, **k: Quiet(*a, directory=str(ROOT), **k))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     action = f"{URL}/api/actions/exit/{WIF}"
-    pg.goto(f"http://127.0.0.1:{httpd.server_address[1]}/blink-preview.html?action={quote(action, safe='')}&account={WALLETS['holder'][0]}")
+    pg.goto(f"http://127.0.0.1:{httpd.server_address[1]}/blink-preview.html?action={quote(action, safe='')}&account={JOURNEY}")
     pg.wait_for_function("window.ready === true", timeout=60_000); wait(2.5)
     yield
     wait(2.2)
@@ -279,14 +282,14 @@ def blink(pg):
 
 
 def oracle(pg):
-    pg.goto(URL + f"/token/{WIF}"); pg.get_by_text("Exit price oracle").first.wait_for(timeout=180_000); wait(2.5)
+    pg.goto(URL + f"/token/{WIF}"); pg.get_by_text("Exit price oracle").first.wait_for(timeout=240_000); wait(2.5)
     scroll_to(pg, "Exit price oracle", 60, 0.05)
     pg.locator("button:has-text('Refresh on-chain'), button:has-text('Publish to Solana')").first.wait_for(timeout=60_000); wait(1)
     yield
     wait(2.4)
     click(pg, pg.locator("button:has-text('Refresh on-chain'), button:has-text('Publish to Solana')"), 0.3)
     try:
-        pg.get_by_text("Published, view transaction").first.wait_for(timeout=45_000)
+        pg.get_by_text("Published, view transaction").first.wait_for(timeout=60_000)
     except Exception:
         print("  (publish did not confirm in time)")
     wait(2.2)
@@ -306,16 +309,17 @@ def oracle(pg):
 
 
 def markets(pg):
-    pg.goto(URL + "/markets"); pg.get_by_text("Drain markets").first.wait_for(timeout=120_000); wait(2.5)
+    pg.goto(URL + "/markets"); pg.locator(f"#market-{MARKET}").wait_for(timeout=120_000); wait(2.5)
     yield
     wait(1.8)
-    scroll_to(pg, "Open", 70, 1.2); wait(1.2)
-    amt = pg.locator("input[id^='amt-']").first
-    click(pg, amt, 0.2)
+    card = pg.locator(f"#market-{MARKET}")
+    y = card.evaluate("(e) => e.getBoundingClientRect().top")
+    scroll(pg, y - 70, 1.4); wait(1.6)
+    click(pg, card.locator(f"#amt-{MARKET}"), 0.2)
     pg.keyboard.press("Meta+A"); pg.keyboard.press("Backspace")
     pg.keyboard.type("0.005", delay=120)
     wait(0.6)
-    click(pg, pg.get_by_role("button", name="Bet hold"), 0.4)
+    click(pg, card.get_by_role("button", name="Bet hold"), 0.4)
     pick = pg.get_by_role("button", name="Demo wallet")
     if pick.count():
         click(pg, pick, 0.3)
@@ -326,16 +330,11 @@ def markets(pg):
     wait(3.5)
 
 
-def repo(pg):
-    pg.goto("https://github.com/lopeselio/exit-value"); wait(5)
-    yield
-    wait(1.5)
-    scroll_to(pg, "How the CoinGecko API is used", 40, 2.4); wait(3.4)
-    scroll_to(pg, "How Solana is used", 40, 2.2); wait(3.4)
-
-
-SCENES = {f.__name__: f for f in [home, wallet, queue, drain, token, plan, blink, oracle, markets, repo]}
+SCENES = {f.__name__: f for f in [connect, wallet, queue, token, plan, blink, oracle, markets]}
 WALLETS = json.loads((ROOT / "wallets.json").read_text())
+JOURNEY = WALLETS["journey"][0]
+SELL = 1112061       # the wallet's $WIF balance in USD, as the exit-queue link passes it
+MARKET = 1           # drain market on WIF's main pool (EP2ib6…), opened on devnet for the demo
 
 
 def run(name):
@@ -343,8 +342,8 @@ def run(name):
         b = p.chromium.launch(headless=True, args=["--force-color-profile=srgb"])
         c = b.new_context(viewport=VIEW, device_scale_factor=2, color_scheme="light")
         c.add_init_script(CURSOR)
-        if name == "plan":
-            addr, key = WALLETS["holder"]
+        if name in ("connect", "plan"):
+            addr, key = WALLETS["journey"]
             c.add_init_script(wallet_script(addr, key, "solana:mainnet", False))
         if name == "markets":
             addr, key = WALLETS["devnet"]

@@ -8,7 +8,7 @@ part of the screen recording at no more than MAXRATE x speed. Frame counts come 
 import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WPS, MAXRATE = 2.5, 1.35
+WPS, MAXRATE = 2.5, 1.1
 LEAD, GAP, TAIL = 0.6, 0.6, 1.0
 
 
@@ -21,12 +21,13 @@ def main():
     shots = json.load(open(os.path.join(HERE, "script.json")))
     t = LEAD
     for s in shots:
-        need = len(s["vo"].split()) / WPS
+        need, play = len(s["vo"].split()) / WPS, 0
         for it in s["items"]:
             n = frames(it["clip"])
             a, b = int(it.get("from", 0) * n), int(it.get("to", 1) * n)
             it["frames"], it["start"] = max(1, b - a), a
-            need = max(need, (b - a) / 30 / MAXRATE)
+            play += (b - a) / 30 / MAXRATE
+        need = max(need, play)
         s["voT0"], s["voT1"] = t, t + need
         s["t0"] = 0 if s is shots[0] else round(t - GAP / 2, 3)
         t += need + GAP
