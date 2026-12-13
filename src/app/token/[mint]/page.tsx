@@ -8,7 +8,7 @@ import { pct, short, usd } from "@/lib/format";
 import { isSolanaAddress } from "@/lib/report";
 import { loadTokenReport, type Grade, type Severity } from "@/lib/token";
 
-export default function TokenPage({ params }: PageProps<"/token/[mint]">) {
+export default function TokenPage({ params, searchParams }: PageProps<"/token/[mint]">) {
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
       <Suspense
@@ -19,7 +19,7 @@ export default function TokenPage({ params }: PageProps<"/token/[mint]">) {
           </div>
         }
       >
-        <TokenReportView params={params} />
+        <TokenReportView params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
@@ -45,8 +45,15 @@ const SEV: Record<Severity, { mark: string; cls: string }> = {
   ok: { mark: "✓", cls: "bg-exit text-white" },
 };
 
-async function TokenReportView({ params }: { params: Promise<{ mint: string }> }) {
+async function TokenReportView({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ mint: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { mint } = await params;
+  const sell = Number((await searchParams).sell);
   if (!isSolanaAddress(mint)) notFound();
 
   let t;
@@ -92,6 +99,14 @@ async function TokenReportView({ params }: { params: Promise<{ mint: string }> }
             <div>
               <p className="font-display text-2xl font-black">{GRADE_WORDS[t.grade]}</p>
               <p className="text-muted">Exit score {t.score}/100</p>
+              <a
+                href={`https://dial.to/?action=solana-action:${encodeURIComponent(`https://exit-value-seven.vercel.app/api/actions/exit/${t.address}`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-block text-sm font-bold text-exit-deep underline"
+              >
+                Share as a Blink
+              </a>
             </div>
           </div>
           <dl className="mt-6 grid max-w-xl grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
@@ -139,7 +154,7 @@ async function TokenReportView({ params }: { params: Promise<{ mint: string }> }
       </section>
 
       {/* Exit plan */}
-      <section className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+      <section id="exit-plan" className="mt-12 scroll-mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <h2 className="font-display text-2xl font-black tracking-tight">Exit plan</h2>
           <p className="mt-1 max-w-xl text-muted">
@@ -147,7 +162,14 @@ async function TokenReportView({ params }: { params: Promise<{ mint: string }> }
             reached; the daily pace comes from the buy volume across {t.symbol}&apos;s top pools.
           </p>
           <div className="mt-4">
-            <ExitPlanner symbol={t.symbol} depthUsd={t.depthUsd} buyUsd24h={t.flow?.buyUsd24h ?? 0} />
+            <ExitPlanner
+              mint={t.address}
+              symbol={t.symbol}
+              depthUsd={t.depthUsd}
+              buyUsd24h={t.flow?.buyUsd24h ?? 0}
+              token2022={t.token2022}
+              initialUsd={sell > 0 ? Math.round(sell) : undefined}
+            />
           </div>
         </div>
 

@@ -3,7 +3,7 @@ import {
   getTokenInfo, getTokenMarket, getTokenPools, getTopHolders, getTopTraders,
   type Holder, type PoolSummary, type TokenInfo, type Trader,
 } from "./coingecko";
-import { exitValue, impliedReserve, maxSellWithin } from "./exit";
+import { cleanChunkFromLadder, depthForChunk, exitValue, maxSellWithin } from "./exit";
 import { loadExitFlow, type ExitFlow } from "./flow";
 import { quoteLadder, type LadderStep } from "./jupiter";
 import { getMintExtensions } from "./solana";
@@ -21,6 +21,8 @@ export interface TokenReport {
   symbol: string;
   image: string | null;
   priceUsd: number;
+  decimals: number;
+  token2022: boolean;
   mcapUsd: number;
   reserveUsd: number;
   volume24h: number;
@@ -55,6 +57,10 @@ export async function loadTokenReport(mint: string): Promise<TokenReport> {
     getTopTraders(mint).catch(() => [] as Trader[]),
     getMintExtensions([mint]).then((r) => r[0] ?? null).catch(() => null),
   ]);
+  // On-chain mint data wins; CoinGecko reports a revoked authority as the string "no".
+  const present = (v: string | null | undefined) => Boolean(v && !["no", "none", "null", "false"].includes(v.toLowerCase()));
+  const freezeAuthority = ext ? Boolean(ext.freezeAuthority) : present(info?.freeze_authority);
+  const mintAuthority = ext ? Boolean(ext.mintAuthority) : present(info?.mint_authority);
 
   const priceUsd = num(market.price_usd) || 0;
   const mcapUsd = num(market.market_cap_usd) || num(market.fdv_usd) || 0;
@@ -73,10 +79,11 @@ export async function loadTokenReport(mint: string): Promise<TokenReport> {
   });
   const breakUsd = ladder.find((s) => s.loss != null && s.loss > 0.1)?.sizeUsd ?? null;
 
-  // Depth that real routes achieve: implied from the biggest quoted step that still got filled.
-  const quoted = ladder.filter((s) => s.outUsd != null && s.outUsd > 0 && s.route[0] !== "model" && (s.loss ?? 0) > 0.001);
-  const big = quoted[quoted.length - 1];
-  const depthUsd = big ? Math.min(impliedReserve(big.sizeUsd, big.outUsd!), reserveUsd * 50 || Infinity) : reserveUsd;
+  // Safe chunk straight from live quotes: the sale size where the loss crosses 2%, interpolated between steps.
+  // Expressed as an equivalent depth so every exit plan built on it agrees with the ladder on the page.
+  const quoted = ladder.filter((s) => s.outUsd != null && s.outUsd > 0 && s.route[0] !== "model" && s.loss != null);
+  const chunkFromQuotes = cleanChunkFromLadder(quoted.map((s) => ({ sizeUsd: s.sizeUsd, loss: Math.max(0, s.loss!) })));
+  const depthUsd = chunkFromQuotes != null ? depthForChunk(chunkFromQuotes) : reserveUsd;
   const flow = await loadExitFlow(pools, holders).catch(() => null);
 
   // Holders sitting on paper profits are the ones most likely to sell ahead of you.
@@ -93,14 +100,14 @@ export async function loadTokenReport(mint: string): Promise<TokenReport> {
   const add = (severity: Severity, label: string, detail: string) => checks.push({ severity, label, detail });
 
   if (info?.is_honeypot === true) add("bad", "Honeypot", "Buys work but sells are blocked. There is no exit.");
-  if (info?.freeze_authority) add("bad", "Freeze authority is active", "The issuer can freeze your tokens so you can't sell them.");
-  else if (info) add("ok", "No freeze authority", "Nobody can freeze your balance.");
+  if (freezeAuthority) add("bad", "Freeze authority is active", "The issuer can freeze your tokens so you can't sell them.");
+  else if (info || ext) add("ok", "No freeze authority", "Nobody can freeze your balance.");
   if (ext?.permanentDelegate) add("bad", "Permanent delegate", "The issuer can move or burn anyone's tokens at any time. You can't revoke it.");
   if (ext?.transferFeeBps) add(ext.transferFeeBps >= 300 ? "bad" : "warn", `${(ext.transferFeeBps / 100).toFixed(2)}% transfer fee`, "Every transfer, including your sale, pays this fee to the issuer.");
   if (ext?.transferHook) add("warn", "Transfer hook", "Every transfer runs the issuer's own program, which can block or change a sale.");
   if (ext?.pausable) add("warn", "Transfers can be paused", "The issuer can freeze all exits at once.");
-  if (info?.mint_authority) add("warn", "Mint authority is active", "New supply can be printed, diluting every holder.");
-  else if (info) add("ok", "Supply is fixed", "Mint authority is revoked.");
+  if (mintAuthority) add("warn", "Mint authority is active", "New supply can be printed, diluting every holder.");
+  else if (info || ext) add("ok", "Supply is fixed", "Mint authority is revoked.");
 
   if (liquidityRatio < 0.01) add("bad", "Liquidity under 1% of market cap", `Only ${(liquidityRatio * 100).toFixed(2)}% of the token's value sits in pools.`);
   else if (liquidityRatio < 0.05) add("warn", "Thin liquidity", `Pools hold ${(liquidityRatio * 100).toFixed(1)}% of market cap.`);
@@ -137,7 +144,7 @@ export async function loadTokenReport(mint: string): Promise<TokenReport> {
   for (const c of checks) score -= c.severity === "bad" ? 30 : c.severity === "warn" ? 12 : 0;
   if (liquidityRatio < 0.05) score -= 5;
   if (breakUsd != null && breakUsd <= 10_000) score -= 10;
-  if (info?.is_honeypot === true || info?.freeze_authority) score = Math.min(score, 15);
+  if (info?.is_honeypot === true || freezeAuthority) score = Math.min(score, 15);
   score = Math.max(0, Math.min(100, score));
 
   return {
@@ -146,6 +153,8 @@ export async function loadTokenReport(mint: string): Promise<TokenReport> {
     symbol: info?.symbol ?? market.symbol,
     image: info?.image_url ?? null,
     priceUsd,
+    decimals: market.decimals,
+    token2022: Boolean(ext?.token2022),
     mcapUsd,
     reserveUsd,
     volume24h: num(market.volume_usd?.h24) || 0,

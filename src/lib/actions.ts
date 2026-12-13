@@ -1,0 +1,16 @@
+import "server-only";
+
+/** Headers every Solana Actions (Blinks) endpoint must send. */
+export const ACTION_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, Content-Encoding, Accept-Encoding, X-Action-Version, X-Blockchain-Ids",
+  "Access-Control-Expose-Headers": "X-Action-Version, X-Blockchain-Ids",
+  "X-Action-Version": "2.4",
+  "X-Blockchain-Ids": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+  "Content-Type": "application/json",
+};
+
+export const actionJson = (body: unknown, status = 200) => Response.json(body, { status, headers: ACTION_HEADERS });
+export const actionError = (message: string, status = 400) => actionJson({ message }, status);
+export const actionOptions = () => new Response(null, { headers: ACTION_HEADERS });

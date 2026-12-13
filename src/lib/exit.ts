@@ -43,6 +43,23 @@ export function maxSellWithin(reserveUsd: number, maxImpact = 0.02): number {
   return (maxImpact * (reserveUsd / 2)) / (1 - maxImpact);
 }
 
+/** Inverse of maxSellWithin: the constant-product depth whose 2% chunk equals `chunkUsd`. */
+export const depthForChunk = (chunkUsd: number, maxImpact = 0.02) => (2 * chunkUsd * (1 - maxImpact)) / maxImpact;
+
+/**
+ * Largest sale that loses at most `maxLoss`, read off a ladder of live quotes (ascending sizes).
+ * Interpolates between the last step under the limit and the first step over it.
+ */
+export function cleanChunkFromLadder(steps: { sizeUsd: number; loss: number }[], maxLoss = 0.02): number | null {
+  if (steps.length === 0) return null;
+  const firstOver = steps.findIndex((s) => s.loss > maxLoss);
+  if (firstOver === -1) return steps[steps.length - 1].sizeUsd; // never crossed: at least the biggest quoted size
+  const hi = steps[firstOver];
+  const lo = firstOver > 0 ? steps[firstOver - 1] : { sizeUsd: 0, loss: 0 };
+  const t = (maxLoss - lo.loss) / Math.max(1e-9, hi.loss - lo.loss);
+  return Math.max(1, lo.sizeUsd + Math.max(0, Math.min(1, t)) * (hi.sizeUsd - lo.sizeUsd));
+}
+
 export function tierFor(haircut: number, priced: boolean): Tier {
   if (!priced) return "unpriced";
   if (haircut < 0.05) return "liquid";

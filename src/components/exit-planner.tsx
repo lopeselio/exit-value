@@ -1,13 +1,28 @@
 "use client";
 
 import { useState } from "react";
+import { RunExitPlan } from "./run-exit-plan";
 
 const PARTICIPATION = 0.2;
 const fmt = (n: number) =>
   n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1e4 ? `$${(n / 1e3).toFixed(1)}K` : `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 
 /** How to sell a position without leaning on the pool: chunk size, daily pace, days to exit. */
-export function ExitPlanner({ symbol, depthUsd, buyUsd24h, initialUsd = 10_000 }: { symbol: string; depthUsd: number; buyUsd24h: number; initialUsd?: number }) {
+export function ExitPlanner({
+  mint,
+  symbol,
+  depthUsd,
+  buyUsd24h,
+  token2022,
+  initialUsd = 10_000,
+}: {
+  mint: string;
+  symbol: string;
+  depthUsd: number;
+  buyUsd24h: number;
+  token2022: boolean;
+  initialUsd?: number;
+}) {
   const [raw, setRaw] = useState(String(initialUsd));
   const size = Math.max(0, Number(raw.replace(/[^0-9.]/g, "")) || 0);
 
@@ -64,6 +79,7 @@ export function ExitPlanner({ symbol, depthUsd, buyUsd24h, initialUsd = 10_000 }
         Selling in chunks only helps if buyers keep arriving between them. The pace above keeps your sells to a fifth of
         what buyers bring in each day, a common rule of thumb for large orders.
       </p>
+      <RunExitPlan key={Math.round(size)} mint={mint} symbol={symbol} usd={size} token2022={token2022} />
     </div>
   );
 }

@@ -76,6 +76,9 @@ export interface MintExtensions {
   transferFeeBps: number | null;
   transferHook: string | null;
   pausable: boolean;
+  token2022: boolean;
+  freezeAuthority: string | null;
+  mintAuthority: string | null;
 }
 
 /** Token-2022 mint extensions that can block or tax an exit. */
@@ -83,7 +86,7 @@ export async function getMintExtensions(mints: string[]): Promise<MintExtensions
   "use cache";
   cacheLife("hours");
   if (mints.length === 0) return [];
-  const r = await rpc<{ value: ({ data: { parsed?: { info?: { extensions?: { extension: string; state: Record<string, unknown> }[] } } } } | null)[] }>(
+  const r = await rpc<{ value: ({ owner?: string; data: { parsed?: { info?: { freezeAuthority?: string | null; mintAuthority?: string | null; extensions?: { extension: string; state: Record<string, unknown> }[] } } } } | null)[] }>(
     "getMultipleAccounts",
     [mints.slice(0, 100), { encoding: "jsonParsed" }],
   );
@@ -99,6 +102,18 @@ export async function getMintExtensions(mints: string[]): Promise<MintExtensions
       transferFeeBps: fee?.newerTransferFee?.transferFeeBasisPoints ?? null,
       transferHook: hook?.programId ?? null,
       pausable: Boolean(find("pausableConfig")),
+      token2022: acc?.owner === TOKEN_2022_PROGRAM,
+      freezeAuthority: acc?.data?.parsed?.info?.freezeAuthority ?? null,
+      mintAuthority: acc?.data?.parsed?.info?.mintAuthority ?? null,
     };
   });
+}
+
+/** Live (uncached) raw balance of one mint in a wallet, summed across its token accounts. */
+export async function getHoldingRaw(owner: string, mint: string): Promise<bigint> {
+  const r = await rpc<{ value: { account: { data: { parsed: { info: { tokenAmount: { amount: string } } } } } }[] }>(
+    "getTokenAccountsByOwner",
+    [owner, { mint }, { encoding: "jsonParsed" }],
+  );
+  return r.value.reduce((s, a) => s + BigInt(a.account.data.parsed.info.tokenAmount.amount), BigInt(0));
 }
