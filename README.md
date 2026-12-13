@@ -133,7 +133,7 @@ require!(!exit_price.is_stale(now, 600), Stale);
 
 Requires Node.js 22+ and a CoinGecko API key with Analyst access or higher. **Long Tail hackathon builders get free Analyst access** (until 31 Dec 2026); the wallet, holder, trader, transfer and liquidity-event endpoints need it. If you'd rather not run it, use the live site above.
 
-For the on-chain features, add a devnet keypair as `EXIT_ORACLE_SECRET` (JSON array, as written by `solana-keygen`) with a little devnet SOL. To build the program: `cd onchain && anchor build -- --arch v0`.
+For the on-chain features, add a devnet keypair as `EXIT_ORACLE_SECRET` (JSON array, as written by `solana-keygen`) with a little devnet SOL. To build the program for devnet (SBPF v3): `cd onchain/programs/exit_value && cargo-build-sbf --tools-version v1.54 --arch v3`, then `anchor idl build` for the IDL.
 
 ```bash
 git clone https://github.com/lopeselio/exit-value.git
