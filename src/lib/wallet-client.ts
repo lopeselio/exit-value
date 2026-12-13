@@ -42,9 +42,9 @@ const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const toB64 = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join(""));
 
 /** Ask the wallet to sign a base64 transaction. Returns the signed transaction as base64. */
-export async function signBase64(w: Wallet, account: WalletAccount, txBase64: string): Promise<string> {
+export async function signBase64(w: Wallet, account: WalletAccount, txBase64: string, chain = "solana:mainnet"): Promise<string> {
   const feature = w.features["solana:signTransaction"] as SignTxFeature | undefined;
   if (!feature) throw new Error(`${w.name} can't sign transactions here.`);
-  const [out] = await feature.signTransaction({ account, transaction: fromB64(txBase64), chain: "solana:mainnet" });
+  const [out] = await feature.signTransaction({ account, transaction: fromB64(txBase64), chain });
   return toB64(out.signedTransaction);
 }

@@ -358,3 +358,35 @@ export async function getTokenPrices(mints: string[]): Promise<Record<string, nu
   );
   return Object.fromEntries(Object.entries(r.data.attributes.token_prices).map(([k, v]) => [k, Number(v ?? 0)]));
 }
+
+export interface PoolLive {
+  address: string;
+  name: string;
+  reserveUsd: number;
+  baseMint: string | null;
+  baseSymbol: string | null;
+}
+
+/** A pool's current liquidity, uncached: used to open and settle drain markets. */
+export async function getPoolLive(pool: string): Promise<PoolLive> {
+  const r = await cg<{
+    data: { attributes: { address: string; name: string; reserve_in_usd: string | null }; relationships?: { base_token?: { data?: { id: string } } } };
+    included?: { id: string; attributes: { address: string; symbol: string } }[];
+  }>(`/onchain/networks/solana/pools/${pool}`, { include: "base_token" });
+  const baseId = r.data.relationships?.base_token?.data?.id;
+  const base = r.included?.find((i) => i.id === baseId);
+  return {
+    address: r.data.attributes.address,
+    name: r.data.attributes.name,
+    reserveUsd: Number(r.data.attributes.reserve_in_usd ?? 0),
+    baseMint: base?.attributes.address ?? null,
+    baseSymbol: base?.attributes.symbol ?? null,
+  };
+}
+
+/** Cached view of a pool for display (name and liquidity, refreshed every few minutes). */
+export async function getPoolSnapshot(pool: string): Promise<PoolLive> {
+  "use cache";
+  cacheLife("minutes");
+  return getPoolLive(pool);
+}

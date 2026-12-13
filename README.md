@@ -13,6 +13,10 @@ Wallets value every token at its last trade price. For long-tail tokens with thi
 - **Trap radar**: trending Solana tokens ranked by how little of their market cap their pools can pay out.
 - **Exit plan**: how to sell a position without crashing the price: chunk size, daily pace, days to exit.
 - **Back doors and fake exits**: delegate approvals, Token-2022 traps (permanent delegate, transfer fees, transfer hooks, pausable), address-poisoning look-alikes, and impostor tokens.
+- **Run my exit plan**: turns the plan into a Jupiter recurring sell order sized from live pool depth, signed in your own wallet.
+- **Exit grade Blink**: paste a `/token/<mint>` link anywhere Blinks unfurl: grade, cost of a $10K sale, safe chunk, and a button to sell it.
+- **Exit price oracle** (Solana program): publishes what a token actually fetches at each sale size on-chain, so lending protocols can value long-tail collateral at its exit price instead of its last trade.
+- **Drain markets** (Solana program): bet SOL on whether a pool loses 10/25/50% of its liquidity within 1–24 hours, opened and settled from CoinGecko pool liquidity.
 
 > Example: a real wallet shows **$801K** on paper. Sold today: **$520K** (−35%). If the two bigger holders of its largest token exit first, that position keeps 18% of its displayed value.
 
@@ -50,6 +54,10 @@ Exit Value's mascot is **Skip the skink**. Skinks survive predators by dropping 
 | Back doors | Delegate approvals (who can move your tokens, and how much), plus Token-2022 mint traps: permanent delegate, transfer fee (an exit tax), transfer hook, pausable |
 | Fake exits | Address poisoning: look-alike addresses matching the first and last 4 characters of addresses you've paid, and whether you've already sent to one |
 | Impostor tokens | Tokens using a major symbol (SOL, USDC, JUP, …) with a different mint |
+| Run my exit plan | Jupiter recurring order: chunks under 2% impact (min $50, Jupiter's floor), spaced so selling stays within 20% of daily buy volume. Built server-side, signed in the user's wallet, executed by Jupiter |
+| Exit grade Blink | Solana Actions endpoint `/api/actions/exit/{mint}` plus `actions.json`; builds a Jupiter swap for the safe chunk or a custom amount, capped at what the wallet holds |
+| Exit price oracle | `ExitPrice` account per mint (PDA `["exit", mint]`): mark price, loss at $100–$1M sales from live quotes, safe chunk, liquidity, grade, risk flags. `exit_price_e12(size_usd)` interpolates the curve for any position size |
+| Drain markets | Parimutuel YES/NO pools in a program-owned account. Opens at the pool's CoinGecko liquidity; drain settles as soon as liquidity crosses the line, hold settles at the deadline; winners split the pot, and if nobody backed the winner everyone is refunded |
 | CSV export | The full exit report as a spreadsheet (`/api/wallet/{address}/csv`) |
 | Wallet connect | Phantom, Solflare, Backpack or any Wallet Standard wallet. Read-only: only the public address is used, nothing is signed. |
 | Share card | A per-wallet image card for X (`/wallet/{address}/opengraph-image`) |
@@ -95,12 +103,37 @@ Client: [`src/lib/coingecko.ts`](src/lib/coingecko.ts). The wallet, holder and l
 - Reads Solana on-chain state for any wallet: SPL and native SOL balances, PnL, holder rankings, and the Solana DEX pools (Raydium, Orca, Meteora, PumpSwap, …) those tokens trade in, via CoinGecko's on-chain Solana data.
 - Gets live Solana swap routes from Jupiter to price real exits.
 - Reads token accounts and Token-2022 mint extensions directly from Solana RPC (`getTokenAccountsByOwner`, `getMultipleAccounts`) to find delegate approvals, permanent delegates, transfer fees, transfer hooks and pausable mints.
-- Connects Solana wallets through the Wallet Standard (Phantom, Solflare, Backpack) to look up your own address.
+- Connects Solana wallets through the Wallet Standard (Phantom, Solflare, Backpack) to look up your own address, and to sign exit orders, Blink sells, bets and claims.
+- **Writes to Solana**: Jupiter recurring sell orders and swaps (mainnet), Solana Actions/Blinks, and the `exit_value` Anchor program ([`onchain/`](onchain/programs/exit_value/src/lib.rs)) on devnet: program `4VVbgPDsGKLfTuDCjfLnrphNmq2XUPy2jPZZ85NnVNxZ`.
+
+### The `exit_value` program
+
+| Instruction | Who | What |
+|---|---|---|
+| `publish_exit_price` | Oracle authority | Writes a token's exit price and slippage curve |
+| `create_market` | Oracle authority | Opens a drain market, attesting the pool's CoinGecko liquidity |
+| `bet` | Anyone | Stakes SOL on drain or hold |
+| `resolve` | Oracle authority | Settles from current CoinGecko liquidity (anyone can trigger `/api/markets/resolve`; it only settles markets that are due) |
+| `claim` | Bettor | Pays out the winning share |
+
+Reading the oracle from another program:
+
+```rust
+use exit_value::ExitPrice;
+
+#[account(seeds = [b"exit", mint.key().as_ref()], bump, seeds::program = exit_value::ID)]
+pub exit_price: Account<'info, ExitPrice>,
+
+let px = exit_price.exit_price_e12(position_usd); // USD × 1e12 a liquidation would actually fetch
+require!(!exit_price.is_stale(now, 600), Stale);
+```
 - Links every result to Solscan and GeckoTerminal for verification.
 
 ## Run it locally
 
-Requires Node.js 22+ and a CoinGecko API key with Analyst access or higher.
+Requires Node.js 22+ and a CoinGecko API key with Analyst access or higher. **Long Tail hackathon builders get free Analyst access** (until 31 Dec 2026); the wallet, holder, trader, transfer and liquidity-event endpoints need it. If you'd rather not run it, use the live site above.
+
+For the on-chain features, add a devnet keypair as `EXIT_ORACLE_SECRET` (JSON array, as written by `solana-keygen`) with a little devnet SOL. To build the program: `cd onchain && anchor build -- --arch v0`.
 
 ```bash
 git clone https://github.com/lopeselio/exit-value.git

@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ExitPlanner } from "@/components/exit-planner";
+import { OnchainExitPrice } from "@/components/onchain-exit-price";
+import { pda, readExitPrice } from "@/lib/onchain/program";
+import { PublicKey } from "@solana/web3.js";
 import { Skip } from "@/components/skip";
 import { CoinGeckoError } from "@/lib/coingecko";
 import { pct, short, usd } from "@/lib/format";
@@ -213,6 +216,42 @@ async function TokenReportView({
         </div>
       </section>
 
+      {/* On-chain exit price */}
+      <section className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <h2 className="font-display text-2xl font-black tracking-tight">Exit price oracle</h2>
+          <p className="mt-1 text-muted">
+            Lending protocols value collateral at the last trade price, which a large liquidation can never get. This
+            publishes what {t.symbol} actually fetches at each sale size to Solana, so programs can lend against the exit
+            price instead.
+          </p>
+          <div className="mt-4">
+            <Suspense fallback={<p className="text-muted">Reading the oracle account…</p>}>
+              <OracleBox mint={t.address} symbol={t.symbol} />
+            </Suspense>
+          </div>
+        </div>
+        <div>
+          <h3 className="font-bold">Read it from your program</h3>
+          <pre className="mt-2 overflow-x-auto rounded-xl border-2 border-ink bg-ink p-4 text-[13px] leading-relaxed text-[#d8f5e6]">{`// Cargo.toml: exit_value = { features = ["cpi"] }
+use exit_value::ExitPrice;
+
+#[account(
+  seeds = [b"exit", mint.key().as_ref()],
+  bump, seeds::program = exit_value::ID
+)]
+pub exit_price: Account<'info, ExitPrice>,
+
+// Value collateral at what a liquidation would fetch
+let px = exit_price.exit_price_e12(position_usd);
+require!(!exit_price.is_stale(now, 600), Stale);`}</pre>
+          <p className="mt-2 text-sm text-muted">
+            The slippage curve comes from live Jupiter quotes; liquidity, price and safety flags from CoinGecko onchain data.
+            Devnet.
+          </p>
+        </div>
+      </section>
+
       {/* Checks */}
       <section className="mt-12 grid gap-10 lg:grid-cols-2">
         <div>
@@ -319,4 +358,9 @@ function Fact({ k, v }: { k: string; v: string }) {
       <dd className="num text-lg font-extrabold">{v}</dd>
     </div>
   );
+}
+
+async function OracleBox({ mint, symbol }: { mint: string; symbol: string }) {
+  const e = await readExitPrice(mint).catch(() => null);
+  return <OnchainExitPrice mint={mint} symbol={symbol} initial={e} pda={pda.exitPrice(new PublicKey(mint)).toBase58()} />;
 }

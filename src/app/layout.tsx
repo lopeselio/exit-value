@@ -24,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <div className="flex items-center gap-5 text-sm font-semibold">
               <Link href="/#radar" className="hover:text-exit-deep">Trap radar</Link>
+              <Link href="/markets" className="hover:text-exit-deep">Drain markets</Link>
               <Link href="/#how" className="hidden hover:text-exit-deep sm:inline">How it works</Link>
             </div>
           </nav>
