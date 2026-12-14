@@ -16,6 +16,7 @@ Wallets value every token at its last trade price. For long-tail tokens with thi
 - **Exit plan**: how to sell a position without crashing the price: chunk size, daily pace, days to exit.
 - **Back doors and fake exits**: delegate approvals, Token-2022 traps (permanent delegate, transfer fees, transfer hooks, pausable), address-poisoning look-alikes, and impostor tokens.
 - **Run my exit plan**: turns the plan into a Jupiter recurring sell order sized to what the pools can absorb, signed in your own wallet. Token-2022 tokens (most new long-tail tokens), which recurring orders don't support, sell one safe chunk at a time through a Jupiter swap instead.
+- **Exit into stocks**: instead of USDC, swap each chunk straight into a tokenized stock (SPYx, NVDAx, …). Exit Value checks both legs: what you lose getting out, and what you'd lose selling the stock back on Solana later, and flags stocks whose pools are too thin to take your position.
 - **Exit grade Blink**: paste a `/token/<mint>` link anywhere Blinks unfurl: grade, cost of a $10K sale, safe chunk, and a button to sell it.
 - **Replay a rug**: real pools drained in the last few days, rebuilt from CoinGecko liquidity events and price candles, showing when Drain watch would have warned you and how long you had to get out (USQR/SOL: 4h 22m).
 - **Tokenized stocks**: xStocks like TSLAx and NVDAx follow real share prices, but on Solana you sell into their pools. Market cap vs. Solana liquidity and live quotes for $10K and $100K sales.

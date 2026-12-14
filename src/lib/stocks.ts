@@ -17,6 +17,7 @@ export interface StockExit {
   name: string;
   image: string;
   mint: string;
+  decimals: number;
   priceUsd: number;
   marketCapUsd: number;
   liquidityUsd: number; // across the token's Solana pools
@@ -68,6 +69,7 @@ export async function loadStockExits(limit = 16): Promise<StockExit[]> {
       name: c.name,
       image: c.image,
       mint,
+      decimals: o.decimals,
       priceUsd: c.current_price,
       marketCapUsd: c.market_cap,
       liquidityUsd,

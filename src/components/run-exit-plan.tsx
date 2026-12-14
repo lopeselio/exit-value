@@ -1,7 +1,7 @@
 "use client";
 
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { connectWallet, signBase64, useSolanaWallets } from "@/lib/wallet-client";
 
 interface Built {
@@ -28,13 +28,77 @@ function every(sec: number) {
   return `every ${Math.round(sec / 60)} minutes`;
 }
 
-/** Turns the exit plan into a Jupiter recurring sell order that the user signs in their own wallet. */
+interface Stock {
+  symbol: string;
+  name: string;
+  mint: string;
+  liquidityUsd: number;
+  cleanChunkUsd: number;
+}
+
+/**
+ * Runs the exit plan from the user's own wallet: into USDC as a Jupiter recurring order, or one chunk at a time
+ * through a Jupiter swap, into USDC or into a tokenized stock.
+ */
 export function RunExitPlan({ mint, symbol, usd, token2022 }: { mint: string; symbol: string; usd: number; token2022: boolean }) {
+  const [stocks, setStocks] = useState<Stock[] | null>(null);
+  const [into, setInto] = useState<string>("");
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/stocks")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((s: Stock[]) => live && setStocks(s))
+      .catch(() => live && setStocks([]));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const stock = stocks?.find((s) => s.mint === into);
+  return (
+    <div className="mt-4 border-t border-line pt-4">
+      <label className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="font-bold">Exit into</span>
+        <select
+          value={into}
+          onChange={(e) => setInto(e.target.value)}
+          className="h-10 rounded-lg border-2 border-ink bg-bg px-3 font-semibold"
+        >
+          <option value="">USDC</option>
+          {stocks && stocks.length > 0 && (
+            <optgroup label="Tokenized stocks">
+              {stocks.map((s) => (
+                <option key={s.mint} value={s.mint}>
+                  {s.symbol}: {s.name.replace(/ xStock$/i, "")}
+                  {s.cleanChunkUsd < usd ? " (hard to sell back)" : ""}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+        {stocks === null && <span className="text-muted">Loading stocks…</span>}
+      </label>
+      {stock && (
+        <p className={`mt-2 text-sm ${stock.cleanChunkUsd < usd ? "font-semibold text-thin" : "text-muted"}`}>
+          {stock.symbol} has {fmt(stock.liquidityUsd)} of liquidity on Solana and sells back cleanly up to {fmt(stock.cleanChunkUsd)}.
+          {stock.cleanChunkUsd < usd ? " Swapping a big position in here trades one trap for another." : ""}
+        </p>
+      )}
+      {token2022 || stock ? (
+        <SellChunk key={into} mint={mint} symbol={symbol} usd={usd} into={stock} />
+      ) : (
+        <RecurringPlan mint={mint} usd={usd} />
+      )}
+    </div>
+  );
+}
+
+/** Turns the exit plan into a Jupiter recurring sell order into USDC that the user signs in their own wallet. */
+function RecurringPlan({ mint, usd }: { mint: string; usd: number }) {
   const wallets = useSolanaWallets({ signing: true });
   const [step, setStep] = useState<Step>({ s: "idle" });
   const [session, setSession] = useState<{ wallet: Wallet; account: WalletAccount } | null>(null);
-
-  if (token2022) return <SellChunk mint={mint} symbol={symbol} usd={usd} />;
 
   async function build(w: Wallet) {
     setStep({ s: "building" });
@@ -75,7 +139,7 @@ export function RunExitPlan({ mint, symbol, usd, token2022 }: { mint: string; sy
   const button = "h-11 rounded-lg border-2 border-ink bg-exit px-4 font-extrabold text-white hover:bg-exit-deep disabled:opacity-60";
 
   return (
-    <div className="mt-4 border-t border-line pt-4">
+    <div className="mt-4">
       {step.s === "idle" && (
         <button type="button" className={button} disabled={usd < 100} onClick={() => (wallets.length === 1 ? build(wallets[0]) : setStep({ s: "pick" }))}>
           Run this plan from my wallet
@@ -161,6 +225,7 @@ interface Chunk {
   sellUsd: number;
   outUsd: number;
   lossPct: number;
+  into?: { symbol: string; units: number; sellBackLossPct: number; cleanChunkUsd: number };
 }
 type ChunkStep =
   | { s: "idle" }
@@ -174,7 +239,7 @@ type ChunkStep =
  * Token-2022 tokens can't use Jupiter recurring orders, so the plan runs one chunk at a time:
  * a Jupiter swap for the largest sale under 2% impact, signed in the user's own wallet.
  */
-function SellChunk({ mint, symbol, usd }: { mint: string; symbol: string; usd: number }) {
+function SellChunk({ mint, symbol, usd, into }: { mint: string; symbol: string; usd: number; into?: Stock }) {
   const wallets = useSolanaWallets({ signing: true });
   const [step, setStep] = useState<ChunkStep>({ s: "idle" });
   const [session, setSession] = useState<{ wallet: Wallet; account: WalletAccount } | null>(null);
@@ -188,7 +253,7 @@ function SellChunk({ mint, symbol, usd }: { mint: string; symbol: string; usd: n
       const res = await fetch("/api/exit-order/chunk", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ user: account.address, mint, usd }),
+        body: JSON.stringify({ user: account.address, mint, usd, into: into?.mint }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Couldn't build the sale.");
@@ -217,15 +282,16 @@ function SellChunk({ mint, symbol, usd }: { mint: string; symbol: string; usd: n
   }
 
   return (
-    <div className="mt-4 border-t border-line pt-4">
+    <div className="mt-4">
       {step.s === "idle" && (
         <>
           <button type="button" className={button} onClick={() => (wallets.length === 1 ? build(wallets[0]) : setStep({ s: "pick" }))}>
-            Sell the first chunk now
+            {into ? `Swap the first chunk into ${into.symbol}` : "Sell the first chunk now"}
           </button>
           <p className="mt-2 text-sm text-muted">
-            {symbol} is a Token-2022 token, which Jupiter recurring orders don&apos;t support yet, so the plan runs one chunk at a
-            time: a Jupiter swap for the largest sale under 2% impact, signed in your wallet. Come back at the pace above for the next one.
+            {into
+              ? `One Jupiter swap from ${symbol} straight into ${into.symbol}, sized to the largest sale under 2% impact and signed in your wallet. Come back at the pace above for the next one.`
+              : `${symbol} uses a newer token standard that Jupiter recurring orders don't support yet, so the plan runs one chunk at a time: a Jupiter swap for the largest sale under 2% impact, signed in your wallet. Come back at the pace above for the next one.`}
           </p>
         </>
       )}
@@ -254,9 +320,20 @@ function SellChunk({ mint, symbol, usd }: { mint: string; symbol: string; usd: n
       {(step.s === "review" || step.s === "signing") && (
         <div>
           <p className="font-bold">
-            Sell {fmt(step.built.sellUsd)} of {step.built.symbol} for about {fmt(step.built.outUsd)} USDC (
-            {(step.built.lossPct * 100).toFixed(1)}% below market).
+            {step.built.into
+              ? `Swap ${fmt(step.built.sellUsd)} of ${step.built.symbol} for ${step.built.into.units.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${step.built.into.symbol}, worth about ${fmt(step.built.outUsd)}`
+              : `Sell ${fmt(step.built.sellUsd)} of ${step.built.symbol} for about ${fmt(step.built.outUsd)} USDC`}{" "}
+            ({(step.built.lossPct * 100).toFixed(1)}% below market).
           </p>
+          {step.built.into && (
+            <p className="mt-1 text-sm">
+              <span className="font-semibold">The way back:</span> selling that {step.built.into.symbol} on Solana later would lose about{" "}
+              <span className={step.built.into.sellBackLossPct > 0.05 ? "font-bold text-trapped" : "font-bold text-liquid"}>
+                {(step.built.into.sellBackLossPct * 100).toFixed(1)}%
+              </span>{" "}
+              at today&apos;s liquidity.
+            </p>
+          )}
           <p className="mt-1 text-sm text-muted">One swap through Jupiter. The quote holds for about a minute; slippage is capped at 3%.</p>
           <div className="mt-3 flex gap-2">
             <button type="button" className={button} disabled={step.s === "signing"} onClick={() => sign(step.built)}>
@@ -271,7 +348,7 @@ function SellChunk({ mint, symbol, usd }: { mint: string; symbol: string; usd: n
 
       {step.s === "done" && (
         <div className="rounded-lg border-2 border-ink bg-exit/10 p-3">
-          <p className="font-bold text-exit-deep">Chunk sold. Next one at the pace above.</p>
+          <p className="font-bold text-exit-deep">{step.built.into ? `Swapped into ${step.built.into.symbol}.` : "Chunk sold."} Next one at the pace above.</p>
           <p className="mt-1 text-sm">
             <a className="underline" href={`https://solscan.io/tx/${step.signature}`} target="_blank" rel="noreferrer">View transaction</a>
           </p>

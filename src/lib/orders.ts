@@ -64,9 +64,17 @@ export function executeRecurring(requestId: string, signedTransaction: string) {
   });
 }
 
-/** Unsigned one-shot swap: sell `amount` base units of `mint` for USDC. */
-export async function buildSell(user: string, mint: string, amount: bigint) {
-  const qs = new URLSearchParams({ inputMint: mint, outputMint: USDC, amount: amount.toString(), slippageBps: "300" });
+/** What a one-shot sale pays out in: USDC by default, or another token such as a tokenized stock. */
+export interface SellInto {
+  mint: string;
+  decimals: number;
+  priceUsd: number;
+}
+const INTO_USDC: SellInto = { mint: USDC, decimals: 6, priceUsd: 1 };
+
+/** Unsigned one-shot swap: sell `amount` base units of `mint` for USDC, or for `into`. */
+export async function buildSell(user: string, mint: string, amount: bigint, into: SellInto = INTO_USDC) {
+  const qs = new URLSearchParams({ inputMint: mint, outputMint: into.mint, amount: amount.toString(), slippageBps: "300" });
   const qr = await fetch(`${JUP}/swap/v1/quote?${qs}`, { cache: "no-store" });
   const quote = (await qr.json()) as { outAmount?: string; priceImpactPct?: string; error?: string };
   if (!qr.ok || !quote.outAmount) throw new Error(quote.error ?? "No route to sell this token right now.");
@@ -76,7 +84,8 @@ export async function buildSell(user: string, mint: string, amount: bigint) {
     dynamicComputeUnitLimit: true,
     prioritizationFeeLamports: "auto",
   });
-  return { transaction: swapTransaction, outUsd: Number(quote.outAmount) / 1e6, impactPct: Number(quote.priceImpactPct ?? 0) };
+  const outUnits = Number(quote.outAmount) / 10 ** into.decimals;
+  return { transaction: swapTransaction, outUnits, outUsd: outUnits * into.priceUsd, impactPct: Number(quote.priceImpactPct ?? 0) };
 }
 
 /** USD → base units, capped at what the wallet holds. */
