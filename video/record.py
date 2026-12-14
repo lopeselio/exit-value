@@ -330,7 +330,70 @@ def markets(pg):
     wait(3.5)
 
 
-SCENES = {f.__name__: f for f in [connect, wallet, queue, token, plan, blink, oracle, markets]}
+def rescue(pg):
+    pg.goto(URL + f"/wallet/{JOURNEY}"); pg.get_by_text("Reality check").first.wait_for(timeout=240_000); wait(2.5)
+    yield
+    wait(1.6)
+    click(pg, pg.get_by_role("link", name="Rescue plan"), 0.3)
+    pg.wait_for_url("**/rescue", timeout=60_000)
+    landed(pg, "Patience recovers")
+    wait(1.2)
+    glide(pg, 260, 330, 1.0); wait(1.2)
+    glide(pg, 1010, 330, 1.2); wait(2.0)
+    scroll_to(pg, "Position by position", 60, 1.4); wait(1.0)
+    glide(pg, 760, 300, 1.0); wait(3.0)
+
+
+def stockexit(pg):
+    pg.goto(URL + f"/token/{WIF}?sell={SELL}"); pg.get_by_text("Exit plan").first.wait_for(timeout=240_000); wait(2.5)
+    scroll_to(pg, "Exit plan", 60, 0.05)
+    pg.wait_for_function("document.querySelector('select') && document.querySelector('select').options.length > 1", timeout=180_000); wait(1)
+    yield
+    wait(2.0)
+    sel = pg.locator("select").first
+    click(pg, sel, 0.4)
+    label = sel.locator("option", has_text="SPYx").first.inner_text()
+    sel.select_option(label=label); wait(2.2)
+    click(pg, pg.get_by_role("button", name="Swap the first chunk into SPYx"), 0.4)
+    pg.get_by_text("The way back").first.wait_for(timeout=90_000)
+    wait(1.2)
+    b = pg.get_by_text("The way back").first.bounding_box()
+    glide(pg, b["x"] + 160, b["y"] + 10, 1.0); wait(2.4)
+    b = pg.get_by_role("button", name="Sign in Demo wallet").first.bounding_box()
+    glide(pg, b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, 0.8)
+    wait(3.0)
+
+
+def drains(pg):
+    pg.goto(URL + "/drains"); pg.get_by_text("Draining: still time to leave").first.wait_for(timeout=240_000); wait(2.5)
+    yield
+    wait(2.4)
+    scroll_to(pg, "Draining: still time to leave", 60, 1.6); wait(1.0)
+    row = pg.locator("tbody tr").first.bounding_box()
+    glide(pg, 300, row["y"] + row["height"] / 2, 1.0); wait(1.0)
+    glide(pg, 760, row["y"] + row["height"] / 2, 1.2); wait(3.0)
+
+
+def replay(pg):
+    pg.goto(URL + "/replay"); pg.get_by_role("button", name="Play", exact=True).first.wait_for(timeout=240_000); wait(2.5)
+    yield
+    wait(2.0)
+    scroll_to(pg, "Drain watch would fire", 40, 1.2); wait(1.4)
+    click(pg, pg.get_by_role("button", name="Play", exact=True), 0.2)
+    glide(pg, 900, 520, 1.5)
+    wait(14.5)
+
+
+def stocks(pg):
+    pg.goto(URL + "/stocks"); pg.get_by_text("Thinnest exit").first.wait_for(timeout=240_000); wait(2.5)
+    yield
+    wait(2.4)
+    glide(pg, 400, 260, 1.0); wait(1.4)
+    scroll(pg, 360, 1.6); wait(1.0)
+    glide(pg, 1100, 420, 1.2); wait(3.0)
+
+
+SCENES = {f.__name__: f for f in [connect, wallet, queue, rescue, token, plan, stockexit, blink, drains, replay, stocks, oracle, markets]}
 WALLETS = json.loads((ROOT / "wallets.json").read_text())
 JOURNEY = WALLETS["journey"][0]
 SELL = 1112061       # the wallet's $WIF balance in USD, as the exit-queue link passes it
@@ -340,9 +403,9 @@ MARKET = 1           # drain market on WIF's main pool (EP2ib6…), opened on de
 def run(name):
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, args=["--force-color-profile=srgb"])
-        c = b.new_context(viewport=VIEW, device_scale_factor=2, color_scheme="light")
+        c = b.new_context(viewport=VIEW, device_scale_factor=2, color_scheme="dark")
         c.add_init_script(CURSOR)
-        if name in ("connect", "plan"):
+        if name in ("connect", "plan", "stockexit"):
             addr, key = WALLETS["journey"]
             c.add_init_script(wallet_script(addr, key, "solana:mainnet", False))
         if name == "markets":

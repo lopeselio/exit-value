@@ -18,7 +18,7 @@
     "to": 0.49
    }
   ],
-  "vo": "Your wallet prices every token at its last trade. Sell a big bag into a thin pool and the price slides under you. Let's follow one real wallet all the way out."
+  "vo": "Let's follow one real Solana wallet all the way out."
  },
  {
   "id": "connected",
@@ -78,9 +78,9 @@
    "queue"
   ],
   "subs": [
-   "Bigger holders share your exit",
-   "What's left if they sell first",
-   "From CoinGecko top holders"
+   "Top holders from CoinGecko, ranked ahead of you",
+   "Alerts when one of them starts selling",
+   "Holders ahead drain the pool first"
   ],
   "items": [
    {
@@ -103,6 +103,26 @@
   "vo": "And it isn't alone at the door. Ten bigger WIF holders with $39.7M sit ahead of it. So we plan the way out."
  },
  {
+  "id": "rescue",
+  "title": "Rescue\nplan",
+  "hot": [
+   "Rescue"
+  ],
+  "subs": [
+   "Every stuck position in one place",
+   "Sell now vs. leave in clean chunks",
+   "What patience actually recovers"
+  ],
+  "items": [
+   {
+    "clip": "rescue",
+    "f": 0,
+    "tr": "push"
+   }
+  ],
+  "vo": "The rescue plan puts every stuck position side by side: dump it now, or leave in chunks the pools can absorb, and what the patience is worth."
+ },
+ {
   "id": "token",
   "title": "Can I\nsell?",
   "hot": [
@@ -123,34 +143,30 @@
   "vo": "The WIF report grades the exit and ladders live quotes. $100 sells clean. $1M loses 38%."
  },
  {
-  "id": "plan",
-  "title": "Run my\nexit plan",
+  "id": "stockexit",
+  "title": "Exit into\nstocks",
   "hot": [
-   "exit"
+   "stocks"
   ],
   "subs": [
-   "Chunks under 2% price impact",
-   "Paced to a fifth of daily buy volume",
-   "A Jupiter recurring order you sign yourself"
-  ],
-  "logos": [
-   [
-    "jupiter.png",
-    "Jupiter"
-   ],
-   [
-    "solana.svg",
-    "Solana"
-   ]
+   "Swap each chunk straight into SPYx or NVDAx",
+   "Checks both legs: the way out and the way back",
+   "Signed in your own wallet"
   ],
   "items": [
    {
-    "clip": "plan",
+    "clip": "stockexit",
     "f": 0,
     "tr": "push"
    }
   ],
-  "vo": "So the plan sells in chunks under 2% impact, paced to the buyers who show up each day. One click builds the Jupiter recurring order: 33 sells of $33.7K, signed in your own wallet."
+  "vo": "Or exit into a tokenized stock. One Jupiter swap from WIF into SPYx, and Exit Value checks the way back too: what selling that SPYx on Solana would cost.",
+  "logos": [
+   [
+    "jupiter.png",
+    "Jupiter"
+   ]
+  ]
  },
  {
   "id": "blink",
@@ -159,9 +175,9 @@
    "Blink"
   ],
   "subs": [
-   "Every report is a Solana Action",
-   "Share the grade on X",
-   "Sell the safe chunk from the post"
+   "Any token report unfurls as a Solana Blink",
+   "Sell the safe chunk, or swap it into a stock",
+   "Straight from X"
   ],
   "items": [
    {
@@ -171,6 +187,66 @@
    }
   ],
   "vo": "The same report is a Solana Blink. Share it, and anyone can sell a safe chunk straight from the post."
+ },
+ {
+  "id": "drains",
+  "title": "Live\ndrains",
+  "hot": [
+   "drains"
+  ],
+  "subs": [
+   "Busiest PumpSwap and Meteora pools, scanned now",
+   "Liquidity being pulled while there's time to leave",
+   "From CoinGecko liquidity events"
+  ],
+  "items": [
+   {
+    "clip": "drains",
+    "f": 0,
+    "tr": "push"
+   }
+  ],
+  "vo": "Drain watch runs across the market too. These pools are having liquidity pulled right now, while there's still time to leave."
+ },
+ {
+  "id": "replay",
+  "title": "Replay\na rug",
+  "hot": [
+   "rug"
+  ],
+  "subs": [
+   "A real pool, drained in steps",
+   "When Drain watch would have warned you",
+   "How long holders had to get out"
+  ],
+  "items": [
+   {
+    "clip": "replay",
+    "f": 0,
+    "tr": "push"
+   }
+  ],
+  "vo": "And here's why it matters. Replay a real rug from CoinGecko data: the first pull fires the warning, hours before the pool is empty."
+ },
+ {
+  "id": "stocks",
+  "title": "Tokenized\nstocks",
+  "hot": [
+   "stocks"
+  ],
+  "subs": [
+   "xStocks prices and market caps from CoinGecko",
+   "Liquidity in their Solana pools",
+   "Live quotes for $10K and $100K sales"
+  ],
+  "items": [
+   {
+    "clip": "stocks",
+    "f": 0,
+    "tr": "push"
+   }
+  ],
+  "vo": "Tokenized stocks follow real share prices, but on Solana you sell into their pools, and most are far thinner than the market cap suggests."
  },
  {
   "id": "oracle",
@@ -201,32 +277,6 @@
    }
   ],
   "vo": "Then WIF's exit price goes on chain, to our Anchor program. Lenders can value collateral at what a liquidation would actually fetch, not the last trade."
- },
- {
-  "id": "markets",
-  "title": "Drain\nmarkets",
-  "hot": [
-   "Drain"
-  ],
-  "subs": [
-   "Will WIF's main pool lose a quarter of its liquidity?",
-   "Bets and payouts on chain",
-   "Settled from CoinGecko pool data"
-  ],
-  "logos": [
-   [
-    "solana.svg",
-    "Solana devnet"
-   ]
-  ],
-  "items": [
-   {
-    "clip": "markets",
-    "f": 0,
-    "tr": "push"
-   }
-  ],
-  "vo": "Last, bet on the pool itself. Will WIF's main pool lose a quarter of its liquidity by tomorrow? The bet lands on chain and settles from CoinGecko pool data."
  },
  {
   "id": "end",

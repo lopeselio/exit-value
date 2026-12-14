@@ -1,5 +1,5 @@
 window.TIMELINE = {
- "dur": 137.324,
+ "dur": 157.961,
  "shots": [
   {
    "id": "intro",
@@ -22,11 +22,11 @@ window.TIMELINE = {
      "start": 0
     }
    ],
-   "vo": "Your wallet prices every token at its last trade. Sell a big bag into a thin pool and the price slides under you. Let's follow one real wallet all the way out.",
+   "vo": "Let's follow one real Solana wallet all the way out.",
    "voT0": 0.6,
-   "voT1": 13.4,
+   "voT1": 11.448484848484847,
    "t0": 0,
-   "t1": 13.7
+   "t1": 11.748
   },
   {
    "id": "connected",
@@ -54,10 +54,10 @@ window.TIMELINE = {
     }
    ],
    "vo": "Connect, and the whole wallet gets priced on the way out. $12.5M on paper. Sold today, it walks away with $6.96M. 44% disappears.",
-   "voT0": 14.0,
-   "voT1": 24.87878787878788,
-   "t0": 13.7,
-   "t1": 25.179
+   "voT0": 12.048484848484847,
+   "voT1": 22.927272727272726,
+   "t0": 11.748,
+   "t1": 23.227
   },
   {
    "id": "reality",
@@ -86,10 +86,10 @@ window.TIMELINE = {
     }
    ],
    "vo": "Every big position gets a real Jupiter sell quote. Its $1.11M of WIF only fetches $658K if it sells all at once.",
-   "voT0": 25.478787878787877,
-   "voT1": 37.69090909090909,
-   "t0": 25.179,
-   "t1": 37.991
+   "voT0": 23.527272727272724,
+   "voT1": 35.739393939393935,
+   "t0": 23.227,
+   "t1": 36.039
   },
   {
    "id": "queue",
@@ -98,9 +98,9 @@ window.TIMELINE = {
     "queue"
    ],
    "subs": [
-    "Bigger holders share your exit",
-    "What's left if they sell first",
-    "From CoinGecko top holders"
+    "Top holders from CoinGecko, ranked ahead of you",
+    "Alerts when one of them starts selling",
+    "Holders ahead drain the pool first"
    ],
    "items": [
     {
@@ -125,10 +125,36 @@ window.TIMELINE = {
     }
    ],
    "vo": "And it isn't alone at the door. Ten bigger WIF holders with $39.7M sit ahead of it. So we plan the way out.",
-   "voT0": 38.29090909090909,
-   "voT1": 51.13939393939394,
-   "t0": 37.991,
-   "t1": 51.439
+   "voT0": 36.339393939393936,
+   "voT1": 49.18787878787879,
+   "t0": 36.039,
+   "t1": 49.488
+  },
+  {
+   "id": "rescue",
+   "title": "Rescue\nplan",
+   "hot": [
+    "Rescue"
+   ],
+   "subs": [
+    "Every stuck position in one place",
+    "Sell now vs. leave in clean chunks",
+    "What patience actually recovers"
+   ],
+   "items": [
+    {
+     "clip": "rescue",
+     "f": 0,
+     "tr": "push",
+     "frames": 1,
+     "start": 0
+    }
+   ],
+   "vo": "The rescue plan puts every stuck position side by side: dump it now, or leave in chunks the pools can absorb, and what the patience is worth.",
+   "voT0": 49.78787878787878,
+   "voT1": 60.58787878787878,
+   "t0": 49.488,
+   "t1": 60.888
   },
   {
    "id": "token",
@@ -151,46 +177,42 @@ window.TIMELINE = {
     }
    ],
    "vo": "The WIF report grades the exit and ladders live quotes. $100 sells clean. $1M loses 38%.",
-   "voT0": 51.739393939393935,
-   "voT1": 64.1030303030303,
-   "t0": 51.439,
-   "t1": 64.403
+   "voT0": 61.18787878787878,
+   "voT1": 73.55151515151515,
+   "t0": 60.888,
+   "t1": 73.852
   },
   {
-   "id": "plan",
-   "title": "Run my\nexit plan",
+   "id": "stockexit",
+   "title": "Exit into\nstocks",
    "hot": [
-    "exit"
+    "stocks"
    ],
    "subs": [
-    "Chunks under 2% price impact",
-    "Paced to a fifth of daily buy volume",
-    "A Jupiter recurring order you sign yourself"
+    "Swap each chunk straight into SPYx or NVDAx",
+    "Checks both legs: the way out and the way back",
+    "Signed in your own wallet"
    ],
+   "items": [
+    {
+     "clip": "stockexit",
+     "f": 0,
+     "tr": "push",
+     "frames": 1,
+     "start": 0
+    }
+   ],
+   "vo": "Or exit into a tokenized stock. One Jupiter swap from WIF into SPYx, and Exit Value checks the way back too: what selling that SPYx on Solana would cost.",
    "logos": [
     [
      "jupiter.png",
      "Jupiter"
-    ],
-    [
-     "solana.svg",
-     "Solana"
     ]
    ],
-   "items": [
-    {
-     "clip": "plan",
-     "f": 0,
-     "tr": "push",
-     "frames": 452,
-     "start": 0
-    }
-   ],
-   "vo": "So the plan sells in chunks under 2% impact, paced to the buyers who show up each day. One click builds the Jupiter recurring order: 33 sells of $33.7K, signed in your own wallet.",
-   "voT0": 64.70303030303029,
-   "voT1": 78.39999999999998,
-   "t0": 64.403,
-   "t1": 78.7
+   "voT0": 74.15151515151514,
+   "voT1": 85.75151515151514,
+   "t0": 73.852,
+   "t1": 86.052
   },
   {
    "id": "blink",
@@ -199,9 +221,9 @@ window.TIMELINE = {
     "Blink"
    ],
    "subs": [
-    "Every report is a Solana Action",
-    "Share the grade on X",
-    "Sell the safe chunk from the post"
+    "Any token report unfurls as a Solana Blink",
+    "Sell the safe chunk, or swap it into a stock",
+    "Straight from X"
    ],
    "items": [
     {
@@ -213,10 +235,88 @@ window.TIMELINE = {
     }
    ],
    "vo": "The same report is a Solana Blink. Share it, and anyone can sell a safe chunk straight from the post.",
-   "voT0": 78.99999999999999,
-   "voT1": 95.21212121212119,
-   "t0": 78.7,
-   "t1": 95.512
+   "voT0": 86.35151515151514,
+   "voT1": 102.56363636363636,
+   "t0": 86.052,
+   "t1": 102.864
+  },
+  {
+   "id": "drains",
+   "title": "Live\ndrains",
+   "hot": [
+    "drains"
+   ],
+   "subs": [
+    "Busiest PumpSwap and Meteora pools, scanned now",
+    "Liquidity being pulled while there's time to leave",
+    "From CoinGecko liquidity events"
+   ],
+   "items": [
+    {
+     "clip": "drains",
+     "f": 0,
+     "tr": "push",
+     "frames": 1,
+     "start": 0
+    }
+   ],
+   "vo": "Drain watch runs across the market too. These pools are having liquidity pulled right now, while there's still time to leave.",
+   "voT0": 103.16363636363636,
+   "voT1": 111.56363636363636,
+   "t0": 102.864,
+   "t1": 111.864
+  },
+  {
+   "id": "replay",
+   "title": "Replay\na rug",
+   "hot": [
+    "rug"
+   ],
+   "subs": [
+    "A real pool, drained in steps",
+    "When Drain watch would have warned you",
+    "How long holders had to get out"
+   ],
+   "items": [
+    {
+     "clip": "replay",
+     "f": 0,
+     "tr": "push",
+     "frames": 1,
+     "start": 0
+    }
+   ],
+   "vo": "And here's why it matters. Replay a real rug from CoinGecko data: the first pull fires the warning, hours before the pool is empty.",
+   "voT0": 112.16363636363636,
+   "voT1": 121.76363636363635,
+   "t0": 111.864,
+   "t1": 122.064
+  },
+  {
+   "id": "stocks",
+   "title": "Tokenized\nstocks",
+   "hot": [
+    "stocks"
+   ],
+   "subs": [
+    "xStocks prices and market caps from CoinGecko",
+    "Liquidity in their Solana pools",
+    "Live quotes for $10K and $100K sales"
+   ],
+   "items": [
+    {
+     "clip": "stocks",
+     "f": 0,
+     "tr": "push",
+     "frames": 1,
+     "start": 0
+    }
+   ],
+   "vo": "Tokenized stocks follow real share prices, but on Solana you sell into their pools, and most are far thinner than the market cap suggests.",
+   "voT0": 122.36363636363636,
+   "voT1": 131.96363636363637,
+   "t0": 122.064,
+   "t1": 132.264
   },
   {
    "id": "oracle",
@@ -249,42 +349,10 @@ window.TIMELINE = {
     }
    ],
    "vo": "Then WIF's exit price goes on chain, to our Anchor program. Lenders can value collateral at what a liquidation would actually fetch, not the last trade.",
-   "voT0": 95.8121212121212,
-   "voT1": 114.5090909090909,
-   "t0": 95.512,
-   "t1": 114.809
-  },
-  {
-   "id": "markets",
-   "title": "Drain\nmarkets",
-   "hot": [
-    "Drain"
-   ],
-   "subs": [
-    "Will WIF's main pool lose a quarter of its liquidity?",
-    "Bets and payouts on chain",
-    "Settled from CoinGecko pool data"
-   ],
-   "logos": [
-    [
-     "solana.svg",
-     "Solana devnet"
-    ]
-   ],
-   "items": [
-    {
-     "clip": "markets",
-     "f": 0,
-     "tr": "push",
-     "frames": 512,
-     "start": 0
-    }
-   ],
-   "vo": "Last, bet on the pool itself. Will WIF's main pool lose a quarter of its liquidity by tomorrow? The bet lands on chain and settles from CoinGecko pool data.",
-   "voT0": 115.1090909090909,
-   "voT1": 130.6242424242424,
-   "t0": 114.809,
-   "t1": 130.924
+   "voT0": 132.56363636363636,
+   "voT1": 151.26060606060605,
+   "t0": 132.264,
+   "t1": 151.561
   },
   {
    "id": "end",
@@ -295,10 +363,10 @@ window.TIMELINE = {
    "items": [],
    "vo": "Exit Value. Know your exit before you need it.",
    "tail": 2.5,
-   "voT0": 131.22424242424242,
-   "voT1": 134.8242424242424,
-   "t0": 130.924,
-   "t1": 137.324
+   "voT0": 151.86060606060607,
+   "voT1": 155.46060606060607,
+   "t0": 151.561,
+   "t1": 157.961
   }
  ]
 };

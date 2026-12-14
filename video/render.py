@@ -3,9 +3,11 @@
   .venv/bin/python render.py probe 3 12 40         -> out/probe.png (contact sheet at those seconds)
   .venv/bin/python render.py all                   -> out/Exit-Value-Demo.mp4 (+ -silent.mp4)
 
-Frames stream straight into ffmpeg in 4 parallel parts (never PNG folders), then concat + music bed (no voice yet).
+Frames stream straight into ffmpeg in 4 parallel parts (never PNG folders), then concat.
+Music is optional: put one track at video/music.mp3 (or .m4a/.wav), or set EV_MUSIC=/path/to/track.
+If hand/intro.mov (or .mp4) exists, it plays first, full frame, with its own sound.
 """
-import http.server, json, re, socketserver, subprocess, sys, threading
+import http.server, json, os, re, socketserver, subprocess, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -13,7 +15,14 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "out"
 FPS, W, H = 30, 1920, 1080
 DUR = json.loads(re.search(r"=\s*(\{.*\});", (ROOT / "timeline.js").read_text(), re.S).group(1))["dur"]
-MUSIC = Path("/Users/lopeselio/Desktop/Development/GameDev/Q1/metropolis/terrace-xyz/video/called-it/audio/m190.mp3")
+
+
+def find(*names):
+    return next((ROOT / n for n in names if (ROOT / n).exists()), None)
+
+
+MUSIC = Path(os.environ["EV_MUSIC"]) if os.environ.get("EV_MUSIC") else find("music.mp3", "music.m4a", "music.wav")
+INTRO = find("hand/intro.mov", "hand/intro.mp4")
 
 
 def serve():
@@ -79,11 +88,25 @@ def all_parts(parts=4):
         assert pr.wait() == 0
     (OUT / "parts.txt").write_text("".join(f"file 'part{i}.mp4'\n" for i in range(parts)))
     ff("-f", "concat", "-safe", "0", "-i", str(OUT / "parts.txt"), "-c", "copy", str(OUT / "Exit-Value-Demo-silent.mp4"))
-    # music bed at -20 LUFS, faded in and out (no voice-over yet)
-    fc = f"[1]aloop=loop=-1:size=2e9,atrim=0:{DUR},loudnorm=I=-20,afade=t=in:d=1.5,afade=t=out:st={DUR - 3}:d=3,aresample=48000[a]"
-    ff("-i", str(OUT / "Exit-Value-Demo-silent.mp4"), "-i", str(MUSIC), "-filter_complex", fc,
-       "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(OUT / "Exit-Value-Demo.mp4"))
-    print(OUT / "Exit-Value-Demo.mp4")
+    demo = OUT / "Exit-Value-Demo-silent.mp4"
+    # Sound for the demo part: the music bed at -20 LUFS if there is one, otherwise silence.
+    if MUSIC:
+        fc = f"[1]aloop=loop=-1:size=2e9,atrim=0:{DUR},loudnorm=I=-20,afade=t=in:d=1.5,afade=t=out:st={DUR - 3}:d=3,aresample=48000[a]"
+        src = ["-i", str(demo), "-i", str(MUSIC)]
+    else:
+        fc = f"anullsrc=r=48000:cl=stereo,atrim=0:{DUR}[a]"
+        src = ["-i", str(demo)]
+    ff(*src, "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(OUT / "demo-sound.mp4"))
+    final = OUT / "Exit-Value-Demo.mp4"
+    if INTRO:
+        # Intro first: scaled into 1920x1080 (letterboxed if needed), 30 fps, its own voice, then the demo.
+        v = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0b0d10,fps=30,format=yuv420p,setsar=1"
+        fc = f"[0:v]{v}[iv];[0:a]aresample=48000,loudnorm=I=-16[ia];[1:v]format=yuv420p,setsar=1[dv];[1:a]aresample=48000[da];[iv][ia][dv][da]concat=n=2:v=1:a=1[v][a]"
+        ff("-i", str(INTRO), "-i", str(OUT / "demo-sound.mp4"), "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
+           "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(final))
+    else:
+        ff("-i", str(OUT / "demo-sound.mp4"), "-c", "copy", "-movflags", "+faststart", str(final))
+    print(final, "(music:", MUSIC or "none", "| intro:", INTRO or "none", ")")
 
 
 if __name__ == "__main__":
