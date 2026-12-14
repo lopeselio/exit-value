@@ -26,14 +26,29 @@ export function Pictogram({ size = 48, color = "#fff", className = "" }: { size?
   );
 }
 
-/** Small lockup for the header: green sign tile + wordmark. */
+/** The app mark: an open doorway with an arrow leaving through it, on the Solana-gradient sill. Same as app/icon.svg. */
+export function Mark({ size = 32, className = "" }: { size?: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 512 512" width={size} height={size} className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="ev-sill" x1="0" x2="1">
+          <stop offset="0" stopColor="#9945FF" />
+          <stop offset="1" stopColor="#14F195" />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="112" fill="#0b0d10" />
+      <path d="M184 392 V120 H344 V392" fill="none" stroke="#2ee59d" strokeWidth="44" strokeLinejoin="round" />
+      <path d="M100 268 H372 M304 198 L376 268 L304 338" fill="none" stroke="#fff" strokeWidth="48" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="140" y="406" width="248" height="22" rx="11" fill="url(#ev-sill)" />
+    </svg>
+  );
+}
+
+/** Small lockup for the header: the app mark + wordmark. */
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span className="relative inline-flex h-8 w-11 items-center justify-center overflow-hidden rounded-[5px] bg-sign ring-1 ring-edge">
-        <Pictogram size={34} />
-        <span className="sol-stripe absolute inset-x-0 bottom-0 h-[3px]" />
-      </span>
+      <Mark size={32} className="rounded-[7px] ring-1 ring-edge" />
       {!compact && <span className="font-sign text-[18px] font-black leading-none tracking-tight text-ink">Exit Value</span>}
     </span>
   );
