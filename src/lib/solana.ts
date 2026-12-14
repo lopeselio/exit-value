@@ -117,3 +117,8 @@ export async function getHoldingRaw(owner: string, mint: string): Promise<bigint
   );
   return r.value.reduce((s, a) => s + BigInt(a.account.data.parsed.info.tokenAmount.amount), BigInt(0));
 }
+
+/** Submit a wallet-signed mainnet transaction. Returns its signature. */
+export async function sendSignedTransaction(signedBase64: string): Promise<string> {
+  return rpc<string>("sendTransaction", [signedBase64, { encoding: "base64", maxRetries: 5, preflightCommitment: "confirmed" }]);
+}

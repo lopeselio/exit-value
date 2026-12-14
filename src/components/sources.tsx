@@ -1,0 +1,42 @@
+/** A small "Sources" chip: hover or focus it to see the API endpoints behind a number. */
+export function Sources({ items, align = "left" }: { items: [api: string, what: string][]; align?: "left" | "right" }) {
+  return (
+    <span className="group relative inline-flex align-middle">
+      <button
+        type="button"
+        className="rounded-full border border-line bg-panel px-2 py-0.5 text-[11px] font-bold text-muted hover:border-ink hover:text-ink focus-visible:border-ink focus-visible:text-ink focus-visible:outline-none"
+        aria-label="Data sources"
+      >
+        Sources
+      </button>
+      <span
+        role="tooltip"
+        className={`invisible absolute top-full z-20 mt-2 w-80 rounded-lg border-2 border-ink bg-panel p-3 text-left text-xs font-normal text-ink opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 ${align === "right" ? "right-0" : "left-0"}`}
+      >
+        {items.map(([api, what]) => (
+          <span key={api} className="block py-1">
+            <code className="font-mono text-[11px] text-exit-deep">{api}</code>
+            <span className="block text-muted">{what}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+export const SRC = {
+  balances: ["CoinGecko /onchain/wallets/{address}/balances", "Every token in the wallet, its balance and last-trade value"] as [string, string],
+  pnl: ["CoinGecko /onchain/wallets/{address}/pnl", "Profit and loss per token"] as [string, string],
+  reserves: ["CoinGecko total_reserve_in_usd", "Liquidity across all of a token's pools"] as [string, string],
+  jupiter: ["Jupiter /swap/v1/quote", "Live quote for selling the whole balance into USDC"] as [string, string],
+  holders: ["CoinGecko /onchain/networks/solana/tokens/{mint}/top_holders", "Who holds more than you"] as [string, string],
+  pools: ["CoinGecko /onchain/networks/solana/tokens/{mint}/pools", "Each pool's liquidity, buyers and sellers"] as [string, string],
+  liquidityEvents: ["CoinGecko /onchain/networks/solana/pools/{pool}/liquidity_events", "Liquidity added and pulled"] as [string, string],
+  ohlcv: ["CoinGecko /onchain/networks/solana/pools/{pool}/ohlcv/minute", "15-minute price and volume candles"] as [string, string],
+  tokenInfo: ["CoinGecko /onchain/networks/solana/tokens/{mint}/info", "Mint and freeze authority, honeypot flag, holder spread"] as [string, string],
+  traders: ["CoinGecko /onchain/networks/solana/tokens/{mint}/top_traders", "Top traders' holdings and paper profit"] as [string, string],
+  trades: ["CoinGecko /onchain/networks/solana/pools/{pool}/trades", "Recent buys and sells"] as [string, string],
+  token: ["CoinGecko /onchain/networks/solana/tokens/{mint}", "Price, market cap, liquidity"] as [string, string],
+  stocks: ["CoinGecko /coins/markets?category=xstocks-ecosystem", "Tokenized stocks, prices and market caps"] as [string, string],
+  platforms: ["CoinGecko /coins/{id}", "The token's Solana address"] as [string, string],
+};

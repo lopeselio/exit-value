@@ -36,8 +36,8 @@ export function OnchainExitPrice({ mint, symbol, initial, pda }: { mint: string;
       {e ? (
         <>
           <p className="text-sm text-muted">
-            Mark {price(e.priceUsd)} · grade {e.grade} ({e.score}/100) · safe chunk ${e.safeChunkUsd.toLocaleString("en-US")} · updated{" "}
-            {new Date(e.updatedAt * 1000).toUTCString().slice(5, 22)} UTC, slot {e.slot.toLocaleString("en-US")}
+            On Solana now: price {price(e.priceUsd)}, grade {e.grade}, sells cleanly up to ${e.safeChunkUsd.toLocaleString("en-US")}. Updated{" "}
+            {new Date(e.updatedAt * 1000).toUTCString().slice(5, 22)} UTC.
           </p>
           <table className="num mt-3 w-full text-sm">
             <thead>
@@ -58,7 +58,7 @@ export function OnchainExitPrice({ mint, symbol, initial, pda }: { mint: string;
                 ))}
               </tr>
               <tr>
-                <td className="py-1 text-muted">Below mark</td>
+                <td className="py-1 text-muted">Below market</td>
                 {e.lossBps.map((l, i) => (
                   <td key={SIZES[i]} className="py-1 text-right text-muted">{l === 65535 ? "–" : `${(l / 100).toFixed(1)}%`}</td>
                 ))}

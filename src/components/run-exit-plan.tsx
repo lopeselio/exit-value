@@ -34,14 +34,7 @@ export function RunExitPlan({ mint, symbol, usd, token2022 }: { mint: string; sy
   const [step, setStep] = useState<Step>({ s: "idle" });
   const [session, setSession] = useState<{ wallet: Wallet; account: WalletAccount } | null>(null);
 
-  if (token2022) {
-    return (
-      <p className="mt-4 border-t border-line pt-4 text-sm text-muted">
-        {symbol} is a Token-2022 token, which Jupiter recurring orders don&apos;t support yet. Sell it by hand in chunks no
-        bigger than the clean chunk above.
-      </p>
-    );
-  }
+  if (token2022) return <SellChunk mint={mint} symbol={symbol} usd={usd} />;
 
   async function build(w: Wallet) {
     setStep({ s: "building" });
@@ -115,7 +108,7 @@ export function RunExitPlan({ mint, symbol, usd, token2022 }: { mint: string; sy
         </div>
       )}
 
-      {step.s === "building" && <p className="text-sm text-muted">Sizing the order against live pool depth…</p>}
+      {step.s === "building" && <p className="text-sm text-muted">Sizing the order to what the pools can absorb…</p>}
 
       {(step.s === "review" || step.s === "signing") && (
         <div>
@@ -146,6 +139,141 @@ export function RunExitPlan({ mint, symbol, usd, token2022 }: { mint: string; sy
             <a className="underline" href={`https://solscan.io/tx/${step.signature}`} target="_blank" rel="noreferrer">View transaction</a>
             {" · "}
             <a className="underline" href="https://jup.ag/recurring" target="_blank" rel="noreferrer">Manage or cancel on Jupiter</a>
+          </p>
+        </div>
+      )}
+
+      {step.s === "error" && (
+        <div>
+          <p className="text-sm font-bold text-trapped">{step.message}</p>
+          <button type="button" className="mt-2 text-sm font-bold underline" onClick={() => setStep({ s: "idle" })}>
+            Try again
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface Chunk {
+  transaction: string;
+  symbol: string;
+  sellUsd: number;
+  outUsd: number;
+  lossPct: number;
+}
+type ChunkStep =
+  | { s: "idle" }
+  | { s: "pick" }
+  | { s: "building" }
+  | { s: "review" | "signing"; built: Chunk }
+  | { s: "done"; built: Chunk; signature: string }
+  | { s: "error"; message: string };
+
+/**
+ * Token-2022 tokens can't use Jupiter recurring orders, so the plan runs one chunk at a time:
+ * a Jupiter swap for the largest sale under 2% impact, signed in the user's own wallet.
+ */
+function SellChunk({ mint, symbol, usd }: { mint: string; symbol: string; usd: number }) {
+  const wallets = useSolanaWallets({ signing: true });
+  const [step, setStep] = useState<ChunkStep>({ s: "idle" });
+  const [session, setSession] = useState<{ wallet: Wallet; account: WalletAccount } | null>(null);
+  const button = "h-11 rounded-lg border-2 border-ink bg-exit px-4 font-extrabold text-white hover:bg-exit-deep disabled:opacity-60";
+
+  async function build(w: Wallet) {
+    setStep({ s: "building" });
+    try {
+      const account = session?.wallet === w ? session.account : await connectWallet(w);
+      setSession({ wallet: w, account });
+      const res = await fetch("/api/exit-order/chunk", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ user: account.address, mint, usd }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Couldn't build the sale.");
+      setStep({ s: "review", built: json as Chunk });
+    } catch (e) {
+      setStep({ s: "error", message: (e as Error).message || "Wallet connection was cancelled." });
+    }
+  }
+
+  async function sign(built: Chunk) {
+    if (!session) return;
+    setStep({ s: "signing", built });
+    try {
+      const signedTransaction = await signBase64(session.wallet, session.account, built.transaction);
+      const res = await fetch("/api/exit-order/send", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ signedTransaction }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error ?? "Solana didn't accept the sale.");
+      setStep({ s: "done", built, signature: json.signature });
+    } catch (e) {
+      setStep({ s: "error", message: (e as Error).message || "Signing was cancelled." });
+    }
+  }
+
+  return (
+    <div className="mt-4 border-t border-line pt-4">
+      {step.s === "idle" && (
+        <>
+          <button type="button" className={button} onClick={() => (wallets.length === 1 ? build(wallets[0]) : setStep({ s: "pick" }))}>
+            Sell the first chunk now
+          </button>
+          <p className="mt-2 text-sm text-muted">
+            {symbol} is a Token-2022 token, which Jupiter recurring orders don&apos;t support yet, so the plan runs one chunk at a
+            time: a Jupiter swap for the largest sale under 2% impact, signed in your wallet. Come back at the pace above for the next one.
+          </p>
+        </>
+      )}
+
+      {step.s === "pick" && (
+        <div>
+          <p className="font-bold">Sign with</p>
+          {wallets.length === 0 ? (
+            <p className="mt-1 text-sm text-muted">No Solana wallet that can sign was found in this browser. Install Phantom, Solflare or Backpack.</p>
+          ) : (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {wallets.map((w) => (
+                <button key={w.name} type="button" onClick={() => build(w)} className="flex items-center gap-2 rounded-lg border-2 border-ink bg-bg px-3 py-2 text-sm font-bold hover:bg-panel-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={w.icon} alt="" width={18} height={18} className="rounded" />
+                  {w.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {step.s === "building" && <p className="text-sm text-muted">Getting a live Jupiter quote for one safe chunk…</p>}
+
+      {(step.s === "review" || step.s === "signing") && (
+        <div>
+          <p className="font-bold">
+            Sell {fmt(step.built.sellUsd)} of {step.built.symbol} for about {fmt(step.built.outUsd)} USDC (
+            {(step.built.lossPct * 100).toFixed(1)}% below market).
+          </p>
+          <p className="mt-1 text-sm text-muted">One swap through Jupiter. The quote holds for about a minute; slippage is capped at 3%.</p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" className={button} disabled={step.s === "signing"} onClick={() => sign(step.built)}>
+              {step.s === "signing" ? `Waiting for ${session?.wallet.name}…` : `Sign in ${session?.wallet.name}`}
+            </button>
+            <button type="button" className="h-11 rounded-lg border-2 border-ink px-4 font-bold" onClick={() => setStep({ s: "idle" })}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step.s === "done" && (
+        <div className="rounded-lg border-2 border-ink bg-exit/10 p-3">
+          <p className="font-bold text-exit-deep">Chunk sold. Next one at the pace above.</p>
+          <p className="mt-1 text-sm">
+            <a className="underline" href={`https://solscan.io/tx/${step.signature}`} target="_blank" rel="noreferrer">View transaction</a>
           </p>
         </div>
       )}

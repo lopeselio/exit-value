@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Sources, SRC } from "@/components/sources";
 import { Suspense } from "react";
 import { ExitPlanner } from "@/components/exit-planner";
 import { OnchainExitPrice } from "@/components/onchain-exit-price";
@@ -86,7 +87,7 @@ async function TokenReportView({
               <img src={t.image} alt="" width={44} height={44} className="rounded-full border-2 border-ink bg-panel" />
             )}
             <div>
-              <h1 className="font-display text-4xl font-black tracking-tight">{t.symbol}</h1>
+              <h1 className="page-title font-display">{t.symbol}</h1>
               <p className="text-sm text-muted">
                 {t.name},{" "}
                 <a href={`https://www.geckoterminal.com/solana/tokens/${t.address}`} target="_blank" rel="noreferrer" className="num underline underline-offset-2 hover:text-ink">
@@ -116,7 +117,7 @@ async function TokenReportView({
             <Fact k="Price" v={t.priceUsd < 0.01 ? `$${t.priceUsd.toPrecision(3)}` : usd(t.priceUsd)} />
             <Fact k="Market cap" v={usd(t.mcapUsd)} />
             <Fact k="Pool liquidity" v={usd(t.reserveUsd)} />
-            <Fact k="Liquidity covers" v={pct(t.liquidityRatio)} />
+            <Fact k="Liquidity vs cap" v={pct(t.liquidityRatio)} />
           </dl>
         </div>
         <Skip mood={mood} size={230} className={mood === "escaping" ? "wiggle" : ""} />
@@ -124,8 +125,8 @@ async function TokenReportView({
 
       {/* Ladder */}
       <section className="mt-12">
-        <h2 className="font-display text-2xl font-black tracking-tight">Can I sell?</h2>
-        <p className="mt-1 max-w-2xl text-muted">
+        <div className="flex flex-wrap items-end gap-3"><h2 className="section-title font-display">Can I sell?</h2><Sources items={[SRC.jupiter, SRC.token]} /></div>
+        <p className="section-sub">
           Live Jupiter quotes for selling bigger and bigger amounts into USDC.
           {t.breakUsd ? ` The price breaks (more than 10% lost) at a ${usd(t.breakUsd)} sale.` : " No tested size lost more than 10%."}
         </p>
@@ -153,16 +154,16 @@ async function TokenReportView({
             );
           })}
         </div>
-        <p className="mt-3 text-sm text-muted">Model check: the largest sale under 2% price impact is about {usd(t.clean2pct)}.</p>
+        <p className="mt-3 text-sm text-muted">Sells cleanly (under 2% price impact) up to about {usd(t.clean2pct)}.</p>
       </section>
 
       {/* Exit plan */}
       <section id="exit-plan" className="mt-12 scroll-mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <h2 className="font-display text-2xl font-black tracking-tight">Exit plan</h2>
-          <p className="mt-1 max-w-xl text-muted">
-            Size up how to leave without crashing the price. Chunk sizes come from the depth the live quotes above actually
-            reached; the daily pace comes from the buy volume across {t.symbol}&apos;s top pools.
+          <h2 className="section-title font-display">Exit plan</h2>
+          <p className="section-sub">
+            How to leave without crashing the price: sell in chunks the pools can absorb, at a pace set by how much
+            buyers bring to {t.symbol} each day.
           </p>
           <div className="mt-4">
             <ExitPlanner
@@ -177,7 +178,7 @@ async function TokenReportView({
         </div>
 
         <div>
-          <h2 className="font-display text-2xl font-black tracking-tight">Who&apos;s heading for the exit</h2>
+          <div className="flex flex-wrap items-end gap-3"><h2 className="section-title font-display">Who&apos;s heading for the exit</h2><Sources items={[SRC.pools, SRC.trades, SRC.holders]} /></div>
           {t.flow ? (
             <>
               <p className="mt-1 text-muted">
@@ -194,7 +195,7 @@ async function TokenReportView({
                   {t.flow.holdersSelling.slice(0, 4).map((h) => `#${h.rank} (${usd(h.usd)})`).join(", ")}
                 </p>
               )}
-              <h3 className="mt-5 font-bold">Biggest sells in the main pool</h3>
+              <h3 className="sub-title mt-6">Biggest sells in the main pool</h3>
               <ul className="mt-2 divide-y divide-line">
                 {t.flow.bigSells.length === 0 && <li className="py-2 text-sm text-muted">No sells over $100 in the last 24h.</li>}
                 {t.flow.bigSells.map((x, i) => (
@@ -219,8 +220,8 @@ async function TokenReportView({
       {/* On-chain exit price */}
       <section className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <h2 className="font-display text-2xl font-black tracking-tight">Exit price oracle</h2>
-          <p className="mt-1 text-muted">
+          <h2 className="section-title font-display">Exit price oracle</h2>
+          <p className="section-sub">
             Lending protocols value collateral at the last trade price, which a large liquidation can never get. This
             publishes what {t.symbol} actually fetches at each sale size to Solana, so programs can lend against the exit
             price instead.
@@ -232,7 +233,7 @@ async function TokenReportView({
           </div>
         </div>
         <div>
-          <h3 className="font-bold">Read it from your program</h3>
+          <h3 className="sub-title">Read it from your program</h3>
           <pre className="mt-2 overflow-x-auto rounded-xl border-2 border-ink bg-ink p-4 text-[13px] leading-relaxed text-[#d8f5e6]">{`// Cargo.toml: exit_value = { features = ["cpi"] }
 use exit_value::ExitPrice;
 
@@ -255,7 +256,7 @@ require!(!exit_price.is_stale(now, 600), Stale);`}</pre>
       {/* Checks */}
       <section className="mt-12 grid gap-10 lg:grid-cols-2">
         <div>
-          <h2 className="font-display text-2xl font-black tracking-tight">Exit safety checks</h2>
+          <div className="flex flex-wrap items-end gap-3"><h2 className="section-title font-display">Exit safety checks</h2><Sources items={[SRC.tokenInfo, SRC.pools]} /></div>
           <ul className="mt-4 space-y-2">
             {t.checks.map((c) => (
               <li key={c.label} className="flex gap-3 rounded-lg border border-line bg-panel p-3">
@@ -272,8 +273,8 @@ require!(!exit_price.is_stale(now, 600), Stale);`}</pre>
         </div>
 
         <div>
-          <h2 className="font-display text-2xl font-black tracking-tight">Waiting at the exit</h2>
-          <p className="mt-1 text-muted">
+          <div className="flex flex-wrap items-end gap-3"><h2 className="section-title font-display">Waiting at the exit</h2><Sources items={[SRC.traders, SRC.reserves]} /></div>
+          <p className="section-sub">
             {t.overhang.count > 0
               ? `${t.overhang.count} of the top traders still hold ${usd(t.overhang.balanceUsd)} and sit on ${usd(t.overhang.unrealizedUsd)} of paper profit. That's ${t.overhang.vsLiquidity.toFixed(1)}× the pool's liquidity.`
               : "None of the top traders are sitting on paper profits right now."}
@@ -314,7 +315,7 @@ require!(!exit_price.is_stale(now, 600), Stale);`}</pre>
       {/* Pools */}
       {t.pools.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-2xl font-black tracking-tight">Where the exits are</h2>
+          <h2 className="section-title font-display">Where the exits are</h2>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>

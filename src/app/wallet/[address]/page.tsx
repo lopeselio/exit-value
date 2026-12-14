@@ -11,7 +11,8 @@ import { isImpostor, walletGrade, type Position, type Report, type Tier, type Wa
 import { loadDeadBags } from "@/lib/deadbags";
 import { amount, pct, short, usd } from "@/lib/format";
 import { loadInsights } from "@/lib/insights";
-import { loadSafety } from "@/lib/safety";
+import { loadSafety, type BackDoor } from "@/lib/safety";
+import { Sources, SRC } from "@/components/sources";
 import { isSolanaAddress, loadReport } from "@/lib/report";
 
 export default function WalletPage({ params }: PageProps<"/wallet/[address]">) {
@@ -95,7 +96,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
           <p className="mt-2 text-sm text-muted">{SKIP_SAYS[mood]}</p>
           {quoted.length > 0 && (
             <p className="mt-1 text-sm text-muted">
-              Top {quoted.length} position{quoted.length > 1 ? "s" : ""} priced with live Jupiter sell quotes; the rest modeled from CoinGecko pool reserves.
+              Top {quoted.length} position{quoted.length > 1 ? "s" : ""} priced with live Jupiter sell quotes; the rest estimated from their CoinGecko pool liquidity.
             </p>
           )}
         </div>
@@ -103,9 +104,9 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
       </section>
 
       <section className="mt-6 grid gap-4 sm:grid-cols-3">
-        <Stat label="Displayed value" value={usd(markTotal)} hint="Balance × last trade" />
-        <Stat label="Exit value" value={usd(exitTotal)} hint="If sold now, after slippage + fees" highlight />
-        <Stat label="Liquidity haircut" value={`−${pct(haircut)}`} hint={`${usd(markTotal - exitTotal)} disappears on the way out`} tone={tierOf(haircut)} />
+        <Stat label="Displayed value" value={usd(markTotal)} hint="Balance at the last trade price" sources={[SRC.balances]} />
+        <Stat label="Exit value" value={usd(exitTotal)} hint="If sold now, after slippage and fees" highlight sources={[SRC.jupiter, SRC.reserves]} />
+        <Stat label="Lost on the way out" value={`−${pct(haircut)}`} hint={`${usd(markTotal - exitTotal)} disappears on the way out`} tone={tierOf(haircut)} sources={[SRC.balances, SRC.jupiter, SRC.reserves]} />
       </section>
       <HaircutBar positions={positions} total={markTotal} />
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -132,7 +133,8 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
         <section className="mt-14">
           <SectionTitle
             title="Reality check: live sell routes"
-            sub="Your biggest positions are priced with a real Jupiter quote for selling the whole balance into USDC right now. The model column shows what raw pool reserves suggest. No route means there's no way out on-chain at all."
+            sub="Your biggest positions, priced with a real Jupiter quote for selling the whole balance into USDC right now. The pool estimate shows what the liquidity alone suggests. No route means there's no way out on-chain at all."
+            sources={[SRC.jupiter, SRC.reserves]}
           />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
@@ -140,7 +142,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
                 <tr className="border-b border-line text-left text-sm text-muted">
                   <th className="py-2 pr-3 font-normal">Token</th>
                   <th className="py-2 pr-3 text-right font-normal">Displayed</th>
-                  <th className="py-2 pr-3 text-right font-normal">Model exit</th>
+                  <th className="py-2 pr-3 text-right font-normal">Pool estimate</th>
                   <th className="py-2 pr-3 text-right font-normal">Jupiter quote</th>
                   <th className="py-2 text-right font-normal">Route</th>
                 </tr>
@@ -177,7 +179,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
 
       {/* All positions */}
       <section className="mt-14">
-        <SectionTitle title="Every position" sub="Sorted by displayed value. Q = live Jupiter quote. Others model each token's combined pool reserves as one x·y=k pool with a 0.3% fee." />
+        <SectionTitle title="Every position" sub="Sorted by displayed value. Q marks a live Jupiter quote; the rest are estimated from each token's pool liquidity." />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
@@ -186,9 +188,9 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
                 <th className="py-2 pr-3 text-right font-normal">Displayed</th>
                 <th className="py-2 pr-3 text-right font-normal">Pool liquidity</th>
                 <th className="py-2 pr-3 text-right font-normal">Exit value</th>
-                <th className="py-2 pr-3 text-right font-normal">Haircut</th>
-                <th className="py-2 pr-3 text-right font-normal" title="Largest sale that moves the price less than 2%">Clean sell ≤2%</th>
-                <th className="py-2 text-right font-normal" title="Unrealized PnL at displayed value → at exit value">Unrealized PnL</th>
+                <th className="py-2 pr-3 text-right font-normal">Lost</th>
+                <th className="py-2 pr-3 text-right font-normal" title="Largest sale that moves the price less than 2%">Sells cleanly up to</th>
+                <th className="py-2 text-right font-normal" title="Profit on paper → profit if you actually sold">Profit: paper → sold</th>
               </tr>
             </thead>
             <tbody>
@@ -220,6 +222,7 @@ async function InsightSections({ address, report }: { address: string; report: R
           <SectionTitle
             title="Exit queue"
             sub="Who else is waiting at the same exit. If the bigger holders sell first, they drain the pool before you get there."
+            sources={[SRC.holders, SRC.reserves]}
           />
           <div className="grid gap-4 md:grid-cols-3">
             {queue.map((q) => {
@@ -265,7 +268,8 @@ async function InsightSections({ address, report }: { address: string; report: R
       <section className="mt-14">
         <SectionTitle
           title="Drain watch"
-          sub="Signs that the pools you'd sell into are getting thinner, from CoinGecko pool data and liquidity events."
+          sub="Signs that the pools you'd sell into are getting thinner: liquidity being pulled, sellers piling in, prices sliding."
+          sources={[SRC.pools, SRC.liquidityEvents]}
         />
         <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
           <div className="space-y-2">
@@ -360,37 +364,25 @@ async function SafetySection({ address }: { address: string }) {
       <div>
         <SectionTitle
           title="Back doors"
-          sub="Ways someone else can move your tokens, or tax and block your exit, without your signature. Checked on-chain via Solana RPC."
+          sub="Ways someone else can move your tokens, or tax and block your exit, without your signature. Read straight from Solana."
         />
         {s.backDoors.length === 0 ? (
           <p className="rounded-lg border border-line bg-panel p-4">
             <span className="font-bold text-liquid">No back doors found.</span>{" "}
             <span className="text-muted">
-              Checked {s.scannedAccounts} token accounts for delegate approvals and Token-2022 traps.
+              Checked {s.scannedAccounts} token accounts for spending approvals and token-level traps.
             </span>
           </p>
         ) : (
-          <ul className="space-y-2">
-            {s.backDoors.map((b, i) => (
-              <li key={`${b.kind}-${b.mint}-${i}`} className="rounded-lg border-2 border-ink bg-panel p-4">
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-bold">
-                    <Link href={`/token/${b.mint}`} className="hover:text-exit-deep">{b.symbol}</Link>{" "}
-                    <span className="text-sm font-semibold text-trapped">
-                      {b.kind === "delegate" ? "delegate approval" : b.kind === "permanent-delegate" ? "permanent delegate" : b.kind.replace("-", " ")}
-                    </span>
-                  </p>
-                  {b.atRiskUsd > 0.01 && (
-                    <span className="num font-bold text-trapped">
-                      {b.kind === "transfer-fee" ? `${usd(b.atRiskUsd)} exit tax on a full sale` : `${usd(b.atRiskUsd)} exposed`}
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1 text-sm text-muted">{b.detail}</p>
-                {b.who && <p className="num mt-1 text-sm text-muted">Controlled by {short(b.who)}</p>}
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="space-y-2">{s.backDoors.slice(0, 5).map((b, i) => backDoor(b, i))}</ul>
+            {s.backDoors.length > 5 && (
+              <details className="mt-2">
+                <summary className="cursor-pointer text-sm font-bold text-exit-deep">Show {s.backDoors.length - 5} more</summary>
+                <ul className="mt-2 space-y-2">{s.backDoors.slice(5).map((b, i) => backDoor(b, i + 5))}</ul>
+              </details>
+            )}
+          </>
         )}
         {s.backDoors.some((b) => b.kind === "delegate") && (
           <p className="mt-2 text-sm text-muted">Revoke delegate approvals from your wallet app&apos;s security settings or any token-approval revoker.</p>
@@ -449,11 +441,14 @@ function TopBar({ address }: { address: string }) {
   );
 }
 
-function SectionTitle({ title, sub }: { title: string; sub: string }) {
+function SectionTitle({ title, sub, sources }: { title: string; sub: string; sources?: [string, string][] }) {
   return (
-    <div className="mb-4">
-      <h2 className="font-display text-xl font-extrabold tracking-tight">{title}</h2>
-      <p className="mt-1 max-w-3xl text-sm text-muted">{sub}</p>
+    <div className="mb-6">
+      <div className="flex flex-wrap items-end gap-3">
+        <h2 className="section-title font-display">{title}</h2>
+        {sources && <Sources items={sources} />}
+      </div>
+      <p className="section-sub">{sub}</p>
     </div>
   );
 }
@@ -467,10 +462,13 @@ function Line({ k, v, tone }: { k: string; v: string; tone?: Tier }) {
   );
 }
 
-function Stat({ label, value, hint, highlight, tone }: { label: string; value: string; hint: string; highlight?: boolean; tone?: Tier }) {
+function Stat({ label, value, hint, highlight, tone, sources }: { label: string; value: string; hint: string; highlight?: boolean; tone?: Tier; sources?: [string, string][] }) {
   return (
     <div className={`rounded-lg p-5 ${highlight ? "border-sol" : "border border-line bg-panel"}`}>
-      <p className="text-sm text-muted">{label}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-muted">{label}</p>
+        {sources && <Sources items={sources} align="right" />}
+      </div>
       <p className={`num mt-2 text-3xl font-semibold tracking-tight ${tone ? TONE[tone] : ""}`}>{value}</p>
       <p className="mt-1 text-sm text-muted">{hint}</p>
     </div>
@@ -556,5 +554,27 @@ function Skeleton() {
         ))}
       </div>
     </div>
+  );
+}
+
+function backDoor(b: BackDoor, i: number) {
+  return (
+    <li key={`${b.kind}-${b.mint}-${i}`} className="rounded-lg border-2 border-ink bg-panel p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="font-bold">
+          <Link href={`/token/${b.mint}`} className="hover:text-exit-deep">{b.symbol}</Link>{" "}
+          <span className="text-sm font-semibold text-trapped">
+            {b.kind === "delegate" ? "delegate approval" : b.kind === "permanent-delegate" ? "permanent delegate" : b.kind.replace("-", " ")}
+          </span>
+        </p>
+        {b.atRiskUsd > 0.01 && (
+          <span className="num font-bold text-trapped">
+            {b.kind === "transfer-fee" ? `${usd(b.atRiskUsd)} exit tax on a full sale` : `${usd(b.atRiskUsd)} exposed`}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-sm text-muted">{b.detail}</p>
+      {b.who && <p className="num mt-1 text-sm text-muted">Controlled by {short(b.who)}</p>}
+    </li>
   );
 }

@@ -1,0 +1,1336 @@
+{
+ "summary": {
+  "when": "2026-12-14T12:01:19.553Z",
+  "tokens": 53,
+  "sales": 147,
+  "medianGapPts": 4.49,
+  "within2Pts": 54,
+  "within5Pts": 78,
+  "modelAtOrBelowQuote": 132
+ },
+ "rows": [
+  {
+   "symbol": "BROK",
+   "mint": "2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH",
+   "reserveUsd": 72102,
+   "sizeUsd": 1000,
+   "modelUsd": 970.09,
+   "quoteUsd": 988.17,
+   "gapPts": -1.81
+  },
+  {
+   "symbol": "BROK",
+   "mint": "2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH",
+   "reserveUsd": 72102,
+   "sizeUsd": 10000,
+   "modelUsd": 7805.02,
+   "quoteUsd": 9076.53,
+   "gapPts": -12.72
+  },
+  {
+   "symbol": "BROK",
+   "mint": "2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH",
+   "reserveUsd": 72102,
+   "sizeUsd": 50000,
+   "modelUsd": 20884.69,
+   "quoteUsd": 38788.19,
+   "gapPts": -35.81
+  },
+  {
+   "symbol": "Punch",
+   "mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+   "reserveUsd": 283961,
+   "sizeUsd": 1000,
+   "modelUsd": 990.03,
+   "quoteUsd": 990.52,
+   "gapPts": -0.05
+  },
+  {
+   "symbol": "Punch",
+   "mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+   "reserveUsd": 283961,
+   "sizeUsd": 10000,
+   "modelUsd": 9314,
+   "quoteUsd": 9507.16,
+   "gapPts": -1.93
+  },
+  {
+   "symbol": "Punch",
+   "mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+   "reserveUsd": 283961,
+   "sizeUsd": 50000,
+   "modelUsd": 36866.93,
+   "quoteUsd": 41282.29,
+   "gapPts": -8.83
+  },
+  {
+   "symbol": "AgenC",
+   "mint": "5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump",
+   "reserveUsd": 125362,
+   "sizeUsd": 1000,
+   "modelUsd": 981.34,
+   "quoteUsd": 978.16,
+   "gapPts": 0.32
+  },
+  {
+   "symbol": "AgenC",
+   "mint": "5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump",
+   "reserveUsd": 125362,
+   "sizeUsd": 10000,
+   "modelUsd": 8598.25,
+   "quoteUsd": 9171.24,
+   "gapPts": -5.73
+  },
+  {
+   "symbol": "AgenC",
+   "mint": "5yC9BM8KUsJTPbWPLfA2N8qH1s9V8DQ3Vcw1G6Jdpump",
+   "reserveUsd": 125362,
+   "sizeUsd": 50000,
+   "modelUsd": 27730.06,
+   "quoteUsd": 36225.71,
+   "gapPts": -16.99
+  },
+  {
+   "symbol": "snowball",
+   "mint": "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump",
+   "reserveUsd": 88001,
+   "sizeUsd": 1000,
+   "modelUsd": 974.84,
+   "quoteUsd": 976.92,
+   "gapPts": -0.21
+  },
+  {
+   "symbol": "snowball",
+   "mint": "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump",
+   "reserveUsd": 88001,
+   "sizeUsd": 10000,
+   "modelUsd": 8123.73,
+   "quoteUsd": 8574.91,
+   "gapPts": -4.51
+  },
+  {
+   "symbol": "snowball",
+   "mint": "Gbu7JAKhTVtGyRryg8cYPiKNhonXpUqbrZuCDjfUpump",
+   "reserveUsd": 88001,
+   "sizeUsd": 50000,
+   "modelUsd": 23334.25,
+   "quoteUsd": 27784.36,
+   "gapPts": -8.9
+  },
+  {
+   "symbol": "PENGUIN",
+   "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump",
+   "reserveUsd": 177929,
+   "sizeUsd": 1000,
+   "modelUsd": 985.92,
+   "quoteUsd": 986.87,
+   "gapPts": -0.1
+  },
+  {
+   "symbol": "PENGUIN",
+   "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump",
+   "reserveUsd": 177929,
+   "sizeUsd": 10000,
+   "modelUsd": 8962.57,
+   "quoteUsd": 9123.03,
+   "gapPts": -1.6
+  },
+  {
+   "symbol": "PENGUIN",
+   "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump",
+   "reserveUsd": 177929,
+   "sizeUsd": 50000,
+   "modelUsd": 31913.76,
+   "quoteUsd": 34158.07,
+   "gapPts": -4.49
+  },
+  {
+   "symbol": "BRUME",
+   "mint": "6rSz9pv4bBiNKu8vp6o53SLH6mcLkNhoTHUgVHrZpump",
+   "reserveUsd": 6256,
+   "sizeUsd": 1000,
+   "modelUsd": 755.48,
+   "quoteUsd": 841.65,
+   "gapPts": -8.62
+  },
+  {
+   "symbol": "BRUME",
+   "mint": "6rSz9pv4bBiNKu8vp6o53SLH6mcLkNhoTHUgVHrZpump",
+   "reserveUsd": 6256,
+   "sizeUsd": 10000,
+   "modelUsd": 2375.51,
+   "quoteUsd": 3666.21,
+   "gapPts": -12.91
+  },
+  {
+   "symbol": "Punch",
+   "mint": "DYxN4rtm6pdVpW523M2Pn9Ero3Rm6Wu3ciN49BcRpump",
+   "reserveUsd": 26858,
+   "sizeUsd": 1000,
+   "modelUsd": 927.9,
+   "quoteUsd": 949.4,
+   "gapPts": -2.15
+  },
+  {
+   "symbol": "Punch",
+   "mint": "DYxN4rtm6pdVpW523M2Pn9Ero3Rm6Wu3ciN49BcRpump",
+   "reserveUsd": 26858,
+   "sizeUsd": 10000,
+   "modelUsd": 5714.61,
+   "quoteUsd": 6747.92,
+   "gapPts": -10.33
+  },
+  {
+   "symbol": "Punch",
+   "mint": "DYxN4rtm6pdVpW523M2Pn9Ero3Rm6Wu3ciN49BcRpump",
+   "reserveUsd": 26858,
+   "sizeUsd": 50000,
+   "modelUsd": 10554.16,
+   "quoteUsd": 15360.91,
+   "gapPts": -9.61
+  },
+  {
+   "symbol": "WEIGHTS",
+   "mint": "9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump",
+   "reserveUsd": 33458,
+   "sizeUsd": 1000,
+   "modelUsd": 940.76,
+   "quoteUsd": 976.78,
+   "gapPts": -3.6
+  },
+  {
+   "symbol": "WEIGHTS",
+   "mint": "9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump",
+   "reserveUsd": 33458,
+   "sizeUsd": 10000,
+   "modelUsd": 6239.94,
+   "quoteUsd": 8236.2,
+   "gapPts": -19.96
+  },
+  {
+   "symbol": "WEIGHTS",
+   "mint": "9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump",
+   "reserveUsd": 33458,
+   "sizeUsd": 50000,
+   "modelUsd": 12497.29,
+   "quoteUsd": 26609.7,
+   "gapPts": -28.22
+  },
+  {
+   "symbol": "CONCENTRIC",
+   "mint": "AejoXuZM4ATs1bv2wk8iKiBUKNoBnxnnS4bzUDPxpump",
+   "reserveUsd": 7384,
+   "sizeUsd": 1000,
+   "modelUsd": 784.51,
+   "quoteUsd": 868.36,
+   "gapPts": -8.38
+  },
+  {
+   "symbol": "CONCENTRIC",
+   "mint": "AejoXuZM4ATs1bv2wk8iKiBUKNoBnxnnS4bzUDPxpump",
+   "reserveUsd": 7384,
+   "sizeUsd": 10000,
+   "modelUsd": 2688.43,
+   "quoteUsd": 4058.38,
+   "gapPts": -13.7
+  },
+  {
+   "symbol": "TWO",
+   "mint": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+   "reserveUsd": 80412,
+   "sizeUsd": 1000,
+   "modelUsd": 972.8,
+   "quoteUsd": 962.37,
+   "gapPts": 1.04
+  },
+  {
+   "symbol": "TWO",
+   "mint": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+   "reserveUsd": 80412,
+   "sizeUsd": 10000,
+   "modelUsd": 7984.17,
+   "quoteUsd": 9254.33,
+   "gapPts": -12.7
+  },
+  {
+   "symbol": "TWO",
+   "mint": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+   "reserveUsd": 80412,
+   "sizeUsd": 50000,
+   "modelUsd": 22218.73,
+   "quoteUsd": 39881.4,
+   "gapPts": -35.33
+  },
+  {
+   "symbol": "BEAT",
+   "mint": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+   "reserveUsd": 47371,
+   "sizeUsd": 1000,
+   "modelUsd": 956.61,
+   "quoteUsd": 970.12,
+   "gapPts": -1.35
+  },
+  {
+   "symbol": "BEAT",
+   "mint": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+   "reserveUsd": 47371,
+   "sizeUsd": 10000,
+   "modelUsd": 7010.26,
+   "quoteUsd": 8365.43,
+   "gapPts": -13.55
+  },
+  {
+   "symbol": "BEAT",
+   "mint": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+   "reserveUsd": 47371,
+   "sizeUsd": 50000,
+   "modelUsd": 16023.77,
+   "quoteUsd": 27850.22,
+   "gapPts": -23.65
+  },
+  {
+   "symbol": "USELESS",
+   "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+   "reserveUsd": 2111339,
+   "sizeUsd": 1000,
+   "modelUsd": 996.06,
+   "quoteUsd": 989.63,
+   "gapPts": 0.64
+  },
+  {
+   "symbol": "USELESS",
+   "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+   "reserveUsd": 2111339,
+   "sizeUsd": 10000,
+   "modelUsd": 9876.44,
+   "quoteUsd": 9875.21,
+   "gapPts": 0.01
+  },
+  {
+   "symbol": "USELESS",
+   "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+   "reserveUsd": 2111339,
+   "sizeUsd": 50000,
+   "modelUsd": 47595.71,
+   "quoteUsd": 48930.57,
+   "gapPts": -2.67
+  },
+  {
+   "symbol": "FLOAT",
+   "mint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+   "reserveUsd": 104743,
+   "sizeUsd": 1000,
+   "modelUsd": 978.32,
+   "quoteUsd": 962.69,
+   "gapPts": 1.56
+  },
+  {
+   "symbol": "FLOAT",
+   "mint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+   "reserveUsd": 104743,
+   "sizeUsd": 10000,
+   "modelUsd": 8371.52,
+   "quoteUsd": 9040.25,
+   "gapPts": -6.69
+  },
+  {
+   "symbol": "FLOAT",
+   "mint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+   "reserveUsd": 104743,
+   "sizeUsd": 50000,
+   "modelUsd": 25502.45,
+   "quoteUsd": 35929.52,
+   "gapPts": -20.85
+  },
+  {
+   "symbol": "BCAT",
+   "mint": "BfYb7sdw9kLajKh4iRdtD4LT2bGgjN5k2MV7mPJ1ETCH",
+   "reserveUsd": 23558,
+   "sizeUsd": 1000,
+   "modelUsd": 918.98,
+   "quoteUsd": 955.1,
+   "gapPts": -3.61
+  },
+  {
+   "symbol": "BCAT",
+   "mint": "BfYb7sdw9kLajKh4iRdtD4LT2bGgjN5k2MV7mPJ1ETCH",
+   "reserveUsd": 23558,
+   "sizeUsd": 10000,
+   "modelUsd": 5392.16,
+   "quoteUsd": 6978.24,
+   "gapPts": -15.86
+  },
+  {
+   "symbol": "JOB",
+   "mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+   "reserveUsd": 83440,
+   "sizeUsd": 1000,
+   "modelUsd": 973.66,
+   "quoteUsd": 985.92,
+   "gapPts": -1.23
+  },
+  {
+   "symbol": "JOB",
+   "mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+   "reserveUsd": 83440,
+   "sizeUsd": 10000,
+   "modelUsd": 8042.31,
+   "quoteUsd": 8825.69,
+   "gapPts": -7.83
+  },
+  {
+   "symbol": "JOB",
+   "mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+   "reserveUsd": 83440,
+   "sizeUsd": 50000,
+   "modelUsd": 22674.89,
+   "quoteUsd": 30106.62,
+   "gapPts": -14.86
+  },
+  {
+   "symbol": "mihao",
+   "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+   "reserveUsd": 221601,
+   "sizeUsd": 1000,
+   "modelUsd": 988.08,
+   "quoteUsd": 988.82,
+   "gapPts": -0.07
+  },
+  {
+   "symbol": "mihao",
+   "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+   "reserveUsd": 221601,
+   "sizeUsd": 10000,
+   "modelUsd": 9144.67,
+   "quoteUsd": 9638.55,
+   "gapPts": -4.94
+  },
+  {
+   "symbol": "mihao",
+   "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+   "reserveUsd": 221601,
+   "sizeUsd": 50000,
+   "modelUsd": 34349.42,
+   "quoteUsd": 43885.51,
+   "gapPts": -19.07
+  },
+  {
+   "symbol": "SI-01",
+   "mint": "BgbZcbdbcdfigFtdqQjYzBSoJMUY8akNhdRMStzPpump",
+   "reserveUsd": 33770,
+   "sizeUsd": 1000,
+   "modelUsd": 941.26,
+   "quoteUsd": 964.43,
+   "gapPts": -2.32
+  },
+  {
+   "symbol": "SI-01",
+   "mint": "BgbZcbdbcdfigFtdqQjYzBSoJMUY8akNhdRMStzPpump",
+   "reserveUsd": 33770,
+   "sizeUsd": 10000,
+   "modelUsd": 6261.63,
+   "quoteUsd": 7672.64,
+   "gapPts": -14.11
+  },
+  {
+   "symbol": "SI-01",
+   "mint": "BgbZcbdbcdfigFtdqQjYzBSoJMUY8akNhdRMStzPpump",
+   "reserveUsd": 33770,
+   "sizeUsd": 50000,
+   "modelUsd": 12584.6,
+   "quoteUsd": 20108.9,
+   "gapPts": -15.05
+  },
+  {
+   "symbol": "ORDILINK",
+   "mint": "5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH",
+   "reserveUsd": 28859,
+   "sizeUsd": 1000,
+   "modelUsd": 932.38,
+   "quoteUsd": 943.46,
+   "gapPts": -1.11
+  },
+  {
+   "symbol": "ORDILINK",
+   "mint": "5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH",
+   "reserveUsd": 28859,
+   "sizeUsd": 10000,
+   "modelUsd": 5888.86,
+   "quoteUsd": 6989.57,
+   "gapPts": -11.01
+  },
+  {
+   "symbol": "ORDILINK",
+   "mint": "5yRkPBvmENw8xZ8ckW2PhTsc4i9PDq1Qn9cwMJksETCH",
+   "reserveUsd": 28859,
+   "sizeUsd": 50000,
+   "modelUsd": 11164.28,
+   "quoteUsd": 16245.46,
+   "gapPts": -10.16
+  },
+  {
+   "symbol": "ETCHY",
+   "mint": "GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH",
+   "reserveUsd": 183464,
+   "sizeUsd": 1000,
+   "modelUsd": 986.25,
+   "quoteUsd": 996.05,
+   "gapPts": -0.98
+  },
+  {
+   "symbol": "ETCHY",
+   "mint": "GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH",
+   "reserveUsd": 183464,
+   "sizeUsd": 10000,
+   "modelUsd": 8989.97,
+   "quoteUsd": 9740.7,
+   "gapPts": -7.51
+  },
+  {
+   "symbol": "ETCHY",
+   "mint": "GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH",
+   "reserveUsd": 183464,
+   "sizeUsd": 50000,
+   "modelUsd": 32263.96,
+   "quoteUsd": 43977.9,
+   "gapPts": -23.43
+  },
+  {
+   "symbol": "CALYPSO",
+   "mint": "HSvdX4Z7UfMDcPtVZQtMNSDqchJqs6FAygCXuHCkpump",
+   "reserveUsd": 54457,
+   "sizeUsd": 1000,
+   "modelUsd": 961.68,
+   "quoteUsd": 972,
+   "gapPts": -1.03
+  },
+  {
+   "symbol": "CALYPSO",
+   "mint": "HSvdX4Z7UfMDcPtVZQtMNSDqchJqs6FAygCXuHCkpump",
+   "reserveUsd": 54457,
+   "sizeUsd": 10000,
+   "modelUsd": 7291.95,
+   "quoteUsd": 8161.18,
+   "gapPts": -8.69
+  },
+  {
+   "symbol": "CALYPSO",
+   "mint": "HSvdX4Z7UfMDcPtVZQtMNSDqchJqs6FAygCXuHCkpump",
+   "reserveUsd": 54457,
+   "sizeUsd": 50000,
+   "modelUsd": 17575.66,
+   "quoteUsd": 23835.53,
+   "gapPts": -12.52
+  },
+  {
+   "symbol": "e/acc",
+   "mint": "CbcyNo7m1amFWqEQm2m4PLv1UNvpcL3C1Ujm6AkzpKoU",
+   "reserveUsd": 88672,
+   "sizeUsd": 1000,
+   "modelUsd": 975.01,
+   "quoteUsd": 960.36,
+   "gapPts": 1.47
+  },
+  {
+   "symbol": "e/acc",
+   "mint": "CbcyNo7m1amFWqEQm2m4PLv1UNvpcL3C1Ujm6AkzpKoU",
+   "reserveUsd": 88672,
+   "sizeUsd": 10000,
+   "modelUsd": 8135.12,
+   "quoteUsd": 7520.47,
+   "gapPts": 6.15
+  },
+  {
+   "symbol": "e/acc",
+   "mint": "CbcyNo7m1amFWqEQm2m4PLv1UNvpcL3C1Ujm6AkzpKoU",
+   "reserveUsd": 88672,
+   "sizeUsd": 50000,
+   "modelUsd": 23428.44,
+   "quoteUsd": 19144.18,
+   "gapPts": 8.57
+  },
+  {
+   "symbol": "ACT",
+   "mint": "GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump",
+   "reserveUsd": 688261,
+   "sizeUsd": 1000,
+   "modelUsd": 994.11,
+   "quoteUsd": 991.6,
+   "gapPts": 0.25
+  },
+  {
+   "symbol": "ACT",
+   "mint": "GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump",
+   "reserveUsd": 688261,
+   "sizeUsd": 10000,
+   "modelUsd": 9688.47,
+   "quoteUsd": 9761.73,
+   "gapPts": -0.73
+  },
+  {
+   "symbol": "ACT",
+   "mint": "GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump",
+   "reserveUsd": 688261,
+   "sizeUsd": 50000,
+   "modelUsd": 43525.95,
+   "quoteUsd": 45648.78,
+   "gapPts": -4.25
+  },
+  {
+   "symbol": "Rizzmas",
+   "mint": "85cQsFgbi8mBZxiPppbpPXuV7j1hA8tBwhjF4gKW6mHg",
+   "reserveUsd": 135713,
+   "sizeUsd": 1000,
+   "modelUsd": 982.52,
+   "quoteUsd": 978.98,
+   "gapPts": 0.35
+  },
+  {
+   "symbol": "Rizzmas",
+   "mint": "85cQsFgbi8mBZxiPppbpPXuV7j1hA8tBwhjF4gKW6mHg",
+   "reserveUsd": 135713,
+   "sizeUsd": 10000,
+   "modelUsd": 8689.44,
+   "quoteUsd": 8963.45,
+   "gapPts": -2.74
+  },
+  {
+   "symbol": "Rizzmas",
+   "mint": "85cQsFgbi8mBZxiPppbpPXuV7j1hA8tBwhjF4gKW6mHg",
+   "reserveUsd": 135713,
+   "sizeUsd": 50000,
+   "modelUsd": 28701.39,
+   "quoteUsd": 32571.59,
+   "gapPts": -7.74
+  },
+  {
+   "symbol": "WOMAN",
+   "mint": "67f88ZPKkuKxbHU5JUPKiGJdGkPGwwWQT47MC6GRHV5Y",
+   "reserveUsd": 5026,
+   "sizeUsd": 1000,
+   "modelUsd": 713.19,
+   "quoteUsd": 757.14,
+   "gapPts": -4.4
+  },
+  {
+   "symbol": "WOMAN",
+   "mint": "67f88ZPKkuKxbHU5JUPKiGJdGkPGwwWQT47MC6GRHV5Y",
+   "reserveUsd": 5026,
+   "sizeUsd": 10000,
+   "modelUsd": 2002.2,
+   "quoteUsd": 3072.23,
+   "gapPts": -10.7
+  },
+  {
+   "symbol": "CLAUDIA",
+   "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+   "reserveUsd": 353743,
+   "sizeUsd": 1000,
+   "modelUsd": 991.39,
+   "quoteUsd": 988.71,
+   "gapPts": 0.27
+  },
+  {
+   "symbol": "CLAUDIA",
+   "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+   "reserveUsd": 353743,
+   "sizeUsd": 10000,
+   "modelUsd": 9436.48,
+   "quoteUsd": 9639.3,
+   "gapPts": -2.03
+  },
+  {
+   "symbol": "CLAUDIA",
+   "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+   "reserveUsd": 353743,
+   "sizeUsd": 50000,
+   "modelUsd": 38863.61,
+   "quoteUsd": 44184.73,
+   "gapPts": -10.64
+  },
+  {
+   "symbol": "TripleT",
+   "mint": "J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+   "reserveUsd": 161864,
+   "sizeUsd": 1000,
+   "modelUsd": 984.83,
+   "quoteUsd": 978.4,
+   "gapPts": 0.64
+  },
+  {
+   "symbol": "TripleT",
+   "mint": "J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+   "reserveUsd": 161864,
+   "sizeUsd": 10000,
+   "modelUsd": 8873.58,
+   "quoteUsd": 9277.92,
+   "gapPts": -4.04
+  },
+  {
+   "symbol": "TripleT",
+   "mint": "J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+   "reserveUsd": 161864,
+   "sizeUsd": 50000,
+   "modelUsd": 30813.42,
+   "quoteUsd": 37684.49,
+   "gapPts": -13.74
+  },
+  {
+   "symbol": "PUNCH",
+   "mint": "9PjVeywZNMR8prDYZy29eDxeQdEcsP52dwXyKi6LEZMc",
+   "reserveUsd": 90418,
+   "sizeUsd": 1000,
+   "modelUsd": 975.42,
+   "quoteUsd": 1289.4,
+   "gapPts": -31.4
+  },
+  {
+   "symbol": "PUNCH",
+   "mint": "9PjVeywZNMR8prDYZy29eDxeQdEcsP52dwXyKi6LEZMc",
+   "reserveUsd": 90418,
+   "sizeUsd": 10000,
+   "modelUsd": 8164.14,
+   "quoteUsd": 8512.04,
+   "gapPts": -3.48
+  },
+  {
+   "symbol": "PUNCH",
+   "mint": "9PjVeywZNMR8prDYZy29eDxeQdEcsP52dwXyKi6LEZMc",
+   "reserveUsd": 90418,
+   "sizeUsd": 50000,
+   "modelUsd": 23670.76,
+   "quoteUsd": 16976.65,
+   "gapPts": 13.39
+  },
+  {
+   "symbol": "SI",
+   "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+   "reserveUsd": 349147,
+   "sizeUsd": 1000,
+   "modelUsd": 991.32,
+   "quoteUsd": 996.31,
+   "gapPts": -0.5
+  },
+  {
+   "symbol": "SI",
+   "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+   "reserveUsd": 349147,
+   "sizeUsd": 10000,
+   "modelUsd": 9429.84,
+   "quoteUsd": 9810.91,
+   "gapPts": -3.81
+  },
+  {
+   "symbol": "SI",
+   "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+   "reserveUsd": 349147,
+   "sizeUsd": 50000,
+   "modelUsd": 38751.19,
+   "quoteUsd": 46024.48,
+   "gapPts": -14.55
+  },
+  {
+   "symbol": "TRUMP",
+   "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+   "reserveUsd": 4464042,
+   "sizeUsd": 1000,
+   "modelUsd": 996.55,
+   "quoteUsd": 994.57,
+   "gapPts": 0.2
+  },
+  {
+   "symbol": "TRUMP",
+   "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+   "reserveUsd": 4464042,
+   "sizeUsd": 10000,
+   "modelUsd": 9925.53,
+   "quoteUsd": 9947.92,
+   "gapPts": -0.22
+  },
+  {
+   "symbol": "TRUMP",
+   "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+   "reserveUsd": 4464042,
+   "sizeUsd": 50000,
+   "modelUsd": 48757.77,
+   "quoteUsd": 49595.27,
+   "gapPts": -1.68
+  },
+  {
+   "symbol": "MANIFEST",
+   "mint": "BCdwQBAn8dYB5YjTsoB6TdHAWokxv28k2oZUodERpump",
+   "reserveUsd": 104227,
+   "sizeUsd": 1000,
+   "modelUsd": 978.23,
+   "quoteUsd": 977.75,
+   "gapPts": 0.05
+  },
+  {
+   "symbol": "MANIFEST",
+   "mint": "BCdwQBAn8dYB5YjTsoB6TdHAWokxv28k2oZUodERpump",
+   "reserveUsd": 104227,
+   "sizeUsd": 10000,
+   "modelUsd": 8364.87,
+   "quoteUsd": 9008.05,
+   "gapPts": -6.43
+  },
+  {
+   "symbol": "MANIFEST",
+   "mint": "BCdwQBAn8dYB5YjTsoB6TdHAWokxv28k2oZUodERpump",
+   "reserveUsd": 104227,
+   "sizeUsd": 50000,
+   "modelUsd": 25440.85,
+   "quoteUsd": 33713.32,
+   "gapPts": -16.54
+  },
+  {
+   "symbol": "testicle",
+   "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump",
+   "reserveUsd": 178514,
+   "sizeUsd": 1000,
+   "modelUsd": 985.95,
+   "quoteUsd": 977.26,
+   "gapPts": 0.87
+  },
+  {
+   "symbol": "testicle",
+   "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump",
+   "reserveUsd": 178514,
+   "sizeUsd": 10000,
+   "modelUsd": 8965.54,
+   "quoteUsd": 8212.26,
+   "gapPts": 7.53
+  },
+  {
+   "symbol": "testicle",
+   "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump",
+   "reserveUsd": 178514,
+   "sizeUsd": 50000,
+   "modelUsd": 31951.43,
+   "quoteUsd": 24022.76,
+   "gapPts": 15.86
+  },
+  {
+   "symbol": "WOT",
+   "mint": "56TqELz3iQeV31Ka9gdpHuwTdbMFkM3L5vQUnnvypump",
+   "reserveUsd": 2391,
+   "sizeUsd": 1000,
+   "modelUsd": 542.87,
+   "quoteUsd": 687.34,
+   "gapPts": -14.45
+  },
+  {
+   "symbol": "LAURA",
+   "mint": "CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH",
+   "reserveUsd": 43370,
+   "sizeUsd": 1000,
+   "modelUsd": 953.05,
+   "quoteUsd": 959.02,
+   "gapPts": -0.6
+  },
+  {
+   "symbol": "LAURA",
+   "mint": "CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH",
+   "reserveUsd": 43370,
+   "sizeUsd": 10000,
+   "modelUsd": 6823.4,
+   "quoteUsd": 7902.05,
+   "gapPts": -10.79
+  },
+  {
+   "symbol": "LAURA",
+   "mint": "CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH",
+   "reserveUsd": 43370,
+   "sizeUsd": 50000,
+   "modelUsd": 15079.8,
+   "quoteUsd": 22169.79,
+   "gapPts": -14.18
+  },
+  {
+   "symbol": "DAREKATO",
+   "mint": "HdjKadx8yGLxyoW6Nk7z5XZfdx9WYxDxzqQ3ViEApump",
+   "reserveUsd": 5301,
+   "sizeUsd": 1000,
+   "modelUsd": 723.9,
+   "quoteUsd": 831.6,
+   "gapPts": -10.77
+  },
+  {
+   "symbol": "DAREKATO",
+   "mint": "HdjKadx8yGLxyoW6Nk7z5XZfdx9WYxDxzqQ3ViEApump",
+   "reserveUsd": 5301,
+   "sizeUsd": 10000,
+   "modelUsd": 2089.01,
+   "quoteUsd": 3562.52,
+   "gapPts": -14.74
+  },
+  {
+   "symbol": "GTR",
+   "mint": "CatEvkKVmK2fsiVJZ3EzEBuCW8bmNoHKxsXvbBggdebp",
+   "reserveUsd": 423650,
+   "sizeUsd": 1000,
+   "modelUsd": 992.32,
+   "quoteUsd": 996.77,
+   "gapPts": -0.45
+  },
+  {
+   "symbol": "GTR",
+   "mint": "CatEvkKVmK2fsiVJZ3EzEBuCW8bmNoHKxsXvbBggdebp",
+   "reserveUsd": 423650,
+   "sizeUsd": 10000,
+   "modelUsd": 9520.55,
+   "quoteUsd": 9569.16,
+   "gapPts": -0.49
+  },
+  {
+   "symbol": "GTR",
+   "mint": "CatEvkKVmK2fsiVJZ3EzEBuCW8bmNoHKxsXvbBggdebp",
+   "reserveUsd": 423650,
+   "sizeUsd": 50000,
+   "modelUsd": 40330.28,
+   "quoteUsd": 40643.11,
+   "gapPts": -0.63
+  },
+  {
+   "symbol": "ZEC",
+   "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+   "reserveUsd": 6716061,
+   "sizeUsd": 1000,
+   "modelUsd": 996.7,
+   "quoteUsd": 998.69,
+   "gapPts": -0.2
+  },
+  {
+   "symbol": "ZEC",
+   "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+   "reserveUsd": 6716061,
+   "sizeUsd": 10000,
+   "modelUsd": 9940.4,
+   "quoteUsd": 9985.08,
+   "gapPts": -0.45
+  },
+  {
+   "symbol": "ZEC",
+   "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+   "reserveUsd": 6716061,
+   "sizeUsd": 50000,
+   "modelUsd": 49118.64,
+   "quoteUsd": 49904.15,
+   "gapPts": -1.57
+  },
+  {
+   "symbol": "VINE",
+   "mint": "6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
+   "reserveUsd": 828912,
+   "sizeUsd": 1000,
+   "modelUsd": 994.6,
+   "quoteUsd": 996.59,
+   "gapPts": -0.2
+  },
+  {
+   "symbol": "VINE",
+   "mint": "6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
+   "reserveUsd": 828912,
+   "sizeUsd": 10000,
+   "modelUsd": 9735.11,
+   "quoteUsd": 9812.39,
+   "gapPts": -0.77
+  },
+  {
+   "symbol": "VINE",
+   "mint": "6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
+   "reserveUsd": 828912,
+   "sizeUsd": 50000,
+   "modelUsd": 44483.51,
+   "quoteUsd": 45883.35,
+   "gapPts": -2.8
+  },
+  {
+   "symbol": "FAUCAT",
+   "mint": "AUNQGCVWy4kXuaYmrpx9qgNibc3Ze2fS5oPnUTQiDBEo",
+   "reserveUsd": 5593,
+   "sizeUsd": 1000,
+   "modelUsd": 734.38,
+   "quoteUsd": 836.19,
+   "gapPts": -10.18
+  },
+  {
+   "symbol": "FAUCAT",
+   "mint": "AUNQGCVWy4kXuaYmrpx9qgNibc3Ze2fS5oPnUTQiDBEo",
+   "reserveUsd": 5593,
+   "sizeUsd": 10000,
+   "modelUsd": 2178.72,
+   "quoteUsd": 3421.4,
+   "gapPts": -12.43
+  },
+  {
+   "symbol": "CoT",
+   "mint": "5kqi4kDq56H9UfHq14jXtmy189zpyxaYdXCQ4qHvDtHW",
+   "reserveUsd": 60001,
+   "sizeUsd": 1000,
+   "modelUsd": 964.84,
+   "quoteUsd": 974.94,
+   "gapPts": -1.01
+  },
+  {
+   "symbol": "CoT",
+   "mint": "5kqi4kDq56H9UfHq14jXtmy189zpyxaYdXCQ4qHvDtHW",
+   "reserveUsd": 60001,
+   "sizeUsd": 10000,
+   "modelUsd": 7477.54,
+   "quoteUsd": 8495.04,
+   "gapPts": -10.17
+  },
+  {
+   "symbol": "CoT",
+   "mint": "5kqi4kDq56H9UfHq14jXtmy189zpyxaYdXCQ4qHvDtHW",
+   "reserveUsd": 60001,
+   "sizeUsd": 50000,
+   "modelUsd": 18694.01,
+   "quoteUsd": 27031.87,
+   "gapPts": -16.68
+  },
+  {
+   "symbol": "FIONA",
+   "mint": "B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump",
+   "reserveUsd": 66304,
+   "sizeUsd": 1000,
+   "modelUsd": 967.81,
+   "quoteUsd": 949.91,
+   "gapPts": 1.79
+  },
+  {
+   "symbol": "FIONA",
+   "mint": "B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump",
+   "reserveUsd": 66304,
+   "sizeUsd": 10000,
+   "modelUsd": 7659.56,
+   "quoteUsd": 7224.81,
+   "gapPts": 4.35
+  },
+  {
+   "symbol": "FIONA",
+   "mint": "B34nXKzCgsJb9ChLuSHPRpXLE3WFSWyeT8Cqkzzmpump",
+   "reserveUsd": 66304,
+   "sizeUsd": 50000,
+   "modelUsd": 19874.77,
+   "quoteUsd": 17499.63,
+   "gapPts": 4.75
+  },
+  {
+   "symbol": "Snowloop",
+   "mint": "6exBe7DWtZrpJvwELS6tHFkp42LXY5qisxVeCZBipump",
+   "reserveUsd": 6623,
+   "sizeUsd": 1000,
+   "modelUsd": 765.76,
+   "quoteUsd": 849.6,
+   "gapPts": -8.38
+  },
+  {
+   "symbol": "Snowloop",
+   "mint": "6exBe7DWtZrpJvwELS6tHFkp42LXY5qisxVeCZBipump",
+   "reserveUsd": 6623,
+   "sizeUsd": 10000,
+   "modelUsd": 2480.22,
+   "quoteUsd": 3898.03,
+   "gapPts": -14.18
+  },
+  {
+   "symbol": "NBR",
+   "mint": "CashYNgCcCReWwXJuzUzTtsQBpdkV11ciCd2cm3hpump",
+   "reserveUsd": 323409,
+   "sizeUsd": 1000,
+   "modelUsd": 990.87,
+   "quoteUsd": 988.82,
+   "gapPts": 0.2
+  },
+  {
+   "symbol": "NBR",
+   "mint": "CashYNgCcCReWwXJuzUzTtsQBpdkV11ciCd2cm3hpump",
+   "reserveUsd": 323409,
+   "sizeUsd": 10000,
+   "modelUsd": 9389.35,
+   "quoteUsd": 9621.63,
+   "gapPts": -2.32
+  },
+  {
+   "symbol": "NBR",
+   "mint": "CashYNgCcCReWwXJuzUzTtsQBpdkV11ciCd2cm3hpump",
+   "reserveUsd": 323409,
+   "sizeUsd": 50000,
+   "modelUsd": 38076.52,
+   "quoteUsd": 42949.59,
+   "gapPts": -9.75
+  },
+  {
+   "symbol": "FUNNY",
+   "mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+   "reserveUsd": 14893,
+   "sizeUsd": 1000,
+   "modelUsd": 878.96,
+   "quoteUsd": 924.51,
+   "gapPts": -4.55
+  },
+  {
+   "symbol": "FUNNY",
+   "mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+   "reserveUsd": 14893,
+   "sizeUsd": 10000,
+   "modelUsd": 4255.39,
+   "quoteUsd": 5965.75,
+   "gapPts": -17.1
+  },
+  {
+   "symbol": "CASH",
+   "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+   "reserveUsd": 1079596,
+   "sizeUsd": 1000,
+   "modelUsd": 995.16,
+   "quoteUsd": 1001.22,
+   "gapPts": -0.61
+  },
+  {
+   "symbol": "CASH",
+   "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+   "reserveUsd": 1079596,
+   "sizeUsd": 10000,
+   "modelUsd": 9788.66,
+   "quoteUsd": 10012.01,
+   "gapPts": -2.23
+  },
+  {
+   "symbol": "CASH",
+   "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+   "reserveUsd": 1079596,
+   "sizeUsd": 50000,
+   "modelUsd": 45623.98,
+   "quoteUsd": 50059.55,
+   "gapPts": -8.87
+  },
+  {
+   "symbol": "zk256",
+   "mint": "7CNpCDPpg7dZ7Nx5HGb3PcPp4bfsV9ZoFBBgxPrdpump",
+   "reserveUsd": 3105,
+   "sizeUsd": 1000,
+   "modelUsd": 606.38,
+   "quoteUsd": 689.76,
+   "gapPts": -8.34
+  },
+  {
+   "symbol": "Starknet",
+   "mint": "9RZYzE1pHxaQXU8dBbQiNWsQhX54eCMEeTW5Pq7UX7oP",
+   "reserveUsd": 60535,
+   "sizeUsd": 1000,
+   "modelUsd": 965.11,
+   "quoteUsd": 974.41,
+   "gapPts": -0.93
+  },
+  {
+   "symbol": "Starknet",
+   "mint": "9RZYzE1pHxaQXU8dBbQiNWsQhX54eCMEeTW5Pq7UX7oP",
+   "reserveUsd": 60535,
+   "sizeUsd": 10000,
+   "modelUsd": 7494.06,
+   "quoteUsd": 8503.45,
+   "gapPts": -10.09
+  },
+  {
+   "symbol": "Starknet",
+   "mint": "9RZYzE1pHxaQXU8dBbQiNWsQhX54eCMEeTW5Pq7UX7oP",
+   "reserveUsd": 60535,
+   "sizeUsd": 50000,
+   "modelUsd": 18797.61,
+   "quoteUsd": 27152.3,
+   "gapPts": -16.71
+  },
+  {
+   "symbol": "WBTC",
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "reserveUsd": 4799710,
+   "sizeUsd": 1000,
+   "modelUsd": 996.58,
+   "quoteUsd": 998.86,
+   "gapPts": -0.23
+  },
+  {
+   "symbol": "WBTC",
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "reserveUsd": 4799710,
+   "sizeUsd": 10000,
+   "modelUsd": 9928.63,
+   "quoteUsd": 9988.71,
+   "gapPts": -0.6
+  },
+  {
+   "symbol": "WBTC",
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "reserveUsd": 4799710,
+   "sizeUsd": 50000,
+   "modelUsd": 48832.59,
+   "quoteUsd": 49935.71,
+   "gapPts": -2.21
+  },
+  {
+   "symbol": "UOF",
+   "mint": "CLk7P9BrRGCv4AjJBui4JgQCbPvobgASN84eKuXJpump",
+   "reserveUsd": 117648,
+   "sizeUsd": 1000,
+   "modelUsd": 980.33,
+   "quoteUsd": 983.46,
+   "gapPts": -0.31
+  },
+  {
+   "symbol": "UOF",
+   "mint": "CLk7P9BrRGCv4AjJBui4JgQCbPvobgASN84eKuXJpump",
+   "reserveUsd": 117648,
+   "sizeUsd": 10000,
+   "modelUsd": 8521.38,
+   "quoteUsd": 9141.64,
+   "gapPts": -6.2
+  },
+  {
+   "symbol": "UOF",
+   "mint": "CLk7P9BrRGCv4AjJBui4JgQCbPvobgASN84eKuXJpump",
+   "reserveUsd": 117648,
+   "sizeUsd": 50000,
+   "modelUsd": 26946.04,
+   "quoteUsd": 34800.75,
+   "gapPts": -15.71
+  },
+  {
+   "symbol": "NBR",
+   "mint": "C5mYA6bUutpL6s9FpFsm9eoR8Z5Q4PTQWhHdGJNppump",
+   "reserveUsd": 88422,
+   "sizeUsd": 1000,
+   "modelUsd": 974.95,
+   "quoteUsd": 980.39,
+   "gapPts": -0.54
+  },
+  {
+   "symbol": "NBR",
+   "mint": "C5mYA6bUutpL6s9FpFsm9eoR8Z5Q4PTQWhHdGJNppump",
+   "reserveUsd": 88422,
+   "sizeUsd": 10000,
+   "modelUsd": 8130.89,
+   "quoteUsd": 8906.6,
+   "gapPts": -7.76
+  },
+  {
+   "symbol": "NBR",
+   "mint": "C5mYA6bUutpL6s9FpFsm9eoR8Z5Q4PTQWhHdGJNppump",
+   "reserveUsd": 88422,
+   "sizeUsd": 50000,
+   "modelUsd": 23393.41,
+   "quoteUsd": 31664.02,
+   "gapPts": -16.54
+  },
+  {
+   "symbol": "QOGE",
+   "mint": "99zdPc6Erpcmynt5PWryZiZ5zhkkSULYfKRY2ewTpump",
+   "reserveUsd": 36435,
+   "sizeUsd": 1000,
+   "modelUsd": 945.12,
+   "quoteUsd": 963.83,
+   "gapPts": -1.87
+  },
+  {
+   "symbol": "QOGE",
+   "mint": "99zdPc6Erpcmynt5PWryZiZ5zhkkSULYfKRY2ewTpump",
+   "reserveUsd": 36435,
+   "sizeUsd": 10000,
+   "modelUsd": 6436.71,
+   "quoteUsd": 7763.35,
+   "gapPts": -13.27
+  },
+  {
+   "symbol": "QOGE",
+   "mint": "99zdPc6Erpcmynt5PWryZiZ5zhkkSULYfKRY2ewTpump",
+   "reserveUsd": 36435,
+   "sizeUsd": 50000,
+   "modelUsd": 13312.36,
+   "quoteUsd": 20840.82,
+   "gapPts": -15.06
+  },
+  {
+   "symbol": "BIRB",
+   "mint": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+   "reserveUsd": 396807,
+   "sizeUsd": 1000,
+   "modelUsd": 992,
+   "quoteUsd": 996.73,
+   "gapPts": -0.47
+  },
+  {
+   "symbol": "BIRB",
+   "mint": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+   "reserveUsd": 396807,
+   "sizeUsd": 10000,
+   "modelUsd": 9491.6,
+   "quoteUsd": 9737.82,
+   "gapPts": -2.46
+  },
+  {
+   "symbol": "BIRB",
+   "mint": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+   "reserveUsd": 396807,
+   "sizeUsd": 50000,
+   "modelUsd": 39815.93,
+   "quoteUsd": 44487.83,
+   "gapPts": -9.34
+  },
+  {
+   "symbol": "NBR",
+   "mint": "DvrgSSu3GgyaVUDwbCMpZX7ftR9fS1MiEwM6mncpump",
+   "reserveUsd": 1808734,
+   "sizeUsd": 1000,
+   "modelUsd": 995.9,
+   "quoteUsd": 990.84,
+   "gapPts": 0.51
+  },
+  {
+   "symbol": "NBR",
+   "mint": "DvrgSSu3GgyaVUDwbCMpZX7ftR9fS1MiEwM6mncpump",
+   "reserveUsd": 1808734,
+   "sizeUsd": 10000,
+   "modelUsd": 9860.96,
+   "quoteUsd": 9857.14,
+   "gapPts": 0.04
+  },
+  {
+   "symbol": "NBR",
+   "mint": "DvrgSSu3GgyaVUDwbCMpZX7ftR9fS1MiEwM6mncpump",
+   "reserveUsd": 1808734,
+   "sizeUsd": 50000,
+   "modelUsd": 47238.32,
+   "quoteUsd": 48230.02,
+   "gapPts": -1.98
+  },
+  {
+   "symbol": "UGR",
+   "mint": "wS74KapwKzgAJKR3uTA4dCDAVAbK5u4VTTiecDppump",
+   "reserveUsd": 1435933,
+   "sizeUsd": 1000,
+   "modelUsd": 995.61,
+   "quoteUsd": 996.59,
+   "gapPts": -0.1
+  },
+  {
+   "symbol": "UGR",
+   "mint": "wS74KapwKzgAJKR3uTA4dCDAVAbK5u4VTTiecDppump",
+   "reserveUsd": 1435933,
+   "sizeUsd": 10000,
+   "modelUsd": 9833.04,
+   "quoteUsd": 9897.42,
+   "gapPts": -0.64
+  },
+  {
+   "symbol": "UGR",
+   "mint": "wS74KapwKzgAJKR3uTA4dCDAVAbK5u4VTTiecDppump",
+   "reserveUsd": 1435933,
+   "sizeUsd": 50000,
+   "modelUsd": 46604.41,
+   "quoteUsd": 48036.43,
+   "gapPts": -2.86
+  }
+ ]
+}

@@ -36,7 +36,7 @@ export async function TrapRadar() {
             <th className="px-4 py-3 font-semibold">Token</th>
             <th className="px-4 py-3 text-right font-semibold">Market cap</th>
             <th className="px-4 py-3 text-right font-semibold">Pool liquidity</th>
-            <th className="px-4 py-3 text-right font-semibold" title="Pool liquidity as a share of market cap">Liquidity covers</th>
+            <th className="px-4 py-3 text-right font-semibold" title="Pool liquidity as a share of market cap">Liquidity vs cap</th>
             <th className="px-4 py-3 text-right font-semibold" title="What a $10,000 sale loses to price impact">A $10K sale loses</th>
             <th className="px-4 py-3 text-right font-semibold">Exit</th>
           </tr>

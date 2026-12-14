@@ -4,6 +4,8 @@
 
 **Live:** https://exit-value-seven.vercel.app
 
+**Run it in 60 seconds:** `git clone https://github.com/lopeselio/exit-value && cd exit-value && npm install && cp .env.example .env.local`, paste a CoinGecko API key (the free Analyst key from hackathon registration works), then `npm run dev` and open http://localhost:3000. Details in [Run it locally](#run-it-locally).
+
 Wallets value every token at its last trade price. For long-tail tokens with thin pools, that number is fiction: selling pushes the price down as you go, and the bigger holders of the same token are waiting at the same exit. Exit Value takes any Solana wallet and shows:
 
 - **Exit value**: what each position would actually return if sold now, priced with **live Jupiter sell quotes** for the biggest positions and a pool-reserve model for the rest.
@@ -13,8 +15,10 @@ Wallets value every token at its last trade price. For long-tail tokens with thi
 - **Trap radar**: trending Solana tokens ranked by how little of their market cap their pools can pay out.
 - **Exit plan**: how to sell a position without crashing the price: chunk size, daily pace, days to exit.
 - **Back doors and fake exits**: delegate approvals, Token-2022 traps (permanent delegate, transfer fees, transfer hooks, pausable), address-poisoning look-alikes, and impostor tokens.
-- **Run my exit plan**: turns the plan into a Jupiter recurring sell order sized from live pool depth, signed in your own wallet.
+- **Run my exit plan**: turns the plan into a Jupiter recurring sell order sized to what the pools can absorb, signed in your own wallet. Token-2022 tokens (most new long-tail tokens), which recurring orders don't support, sell one safe chunk at a time through a Jupiter swap instead.
 - **Exit grade Blink**: paste a `/token/<mint>` link anywhere Blinks unfurl: grade, cost of a $10K sale, safe chunk, and a button to sell it.
+- **Replay a rug**: real pools drained in the last few days, rebuilt from CoinGecko liquidity events and price candles, showing when Drain watch would have warned you and how long you had to get out (USQR/SOL: 4h 22m).
+- **Tokenized stocks**: xStocks like TSLAx and NVDAx follow real share prices, but on Solana you sell into their pools. Market cap vs. Solana liquidity and live quotes for $10K and $100K sales.
 - **Exit price oracle** (Solana program): publishes what a token actually fetches at each sale size on-chain, so lending protocols can value long-tail collateral at its exit price instead of its last trade.
 - **Drain markets** (Solana program): bet SOL on whether a pool loses 10/25/50% of its liquidity within 1–24 hours, opened and settled from CoinGecko pool liquidity.
 
@@ -74,11 +78,23 @@ Exit Value's mascot is **Skip the skink**. Skinks survive predators by dropping 
 4. **Exit queue**: holders ahead of you sell into the pool first (x·y=k), then you sell into what's left.
 5. **Drain signals**: CoinGecko pool data and liquidity events are scored into steady / watch / draining.
 
+### How accurate is the model?
+
+We ran the pool model against live Jupiter quotes for $1K, $10K and $50K sales of 53 Solana tokens from CoinGecko's trending and top pools (147 sales, 14 Dec 2026; [`scripts/model-accuracy.mjs`](scripts/model-accuracy.mjs), results in [`docs/model-accuracy.json`](docs/model-accuracy.json)):
+
+| Sale size | Median gap to the live quote |
+|---|---|
+| $1K | 0.9 percentage points |
+| $10K | 6.4 points |
+| $50K | 12.5 points |
+
+The model is a floor: in **132 of 147 sales (90%) it predicts at or below what Jupiter actually returns**. It never flatters a position; it errs toward warning you. The gap grows with size because concentrated-liquidity pools are deeper near the price than their raw reserves suggest, which is why the biggest positions are always priced with a live quote.
+
 Concentrated-liquidity pools and multi-hop routes differ from a single x·y=k pool, which is why live quotes take priority. Treat everything else as an estimate, not a quote. The logic lives in [`src/lib/exit.ts`](src/lib/exit.ts) and [`src/lib/insights.ts`](src/lib/insights.ts).
 
 ## How the CoinGecko API is used
 
-All calls run on the server (the key never reaches the browser) and are cached for about a minute with Next.js `use cache`.
+Every number in the app has a **Sources** chip naming the endpoints behind it. All calls run on the server (the key never reaches the browser) and are cached for about a minute with Next.js `use cache`.
 
 | Endpoint | Used for |
 |---|---|
@@ -95,6 +111,11 @@ All calls run on the server (the key never reaches the browser) and are cached f
 | `GET /onchain/networks/solana/pools/{pool}/trades` | Who's heading for the exit: big sells and which holders are selling |
 | `GET /onchain/networks/solana/pools/{pool}?include_volume_breakdown=true` | Buy vs. sell volume for exit flow and exit plans |
 | `GET /onchain/simple/networks/solana/token_price/{mints}` | Valuing what a delegate or a transfer fee can take |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=15` | Replay a rug: price and volume through a drain |
+| `GET /onchain/networks/solana/pools/{pool}` | Replay a rug: pool name, creation time, liquidity now |
+| `GET /coins/markets?category=xstocks-ecosystem` | Tokenized stocks: prices and market caps |
+| `GET /coins/{id}` | Tokenized stocks: each stock token's Solana address |
+| `GET /onchain/networks/solana/tokens/multi/{mints}` | Tokenized stocks: Solana pool liquidity and decimals |
 
 Client: [`src/lib/coingecko.ts`](src/lib/coingecko.ts). The wallet, holder and liquidity-event endpoints need an Analyst plan or higher.
 

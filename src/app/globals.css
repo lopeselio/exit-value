@@ -112,3 +112,45 @@ body {
   outline: 3px solid var(--exit);
   outline-offset: 2px;
 }
+
+/* Type hierarchy: page title → section title (with an exit-green plate) → subtitle → body. */
+.page-title {
+  font-size: clamp(2.25rem, 4.2vw, 3.25rem);
+  line-height: 1.04;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+.page-sub {
+  margin-top: 0.875rem;
+  max-width: 62ch;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  color: #3f5047;
+}
+.section-title {
+  font-size: 1.875rem;
+  line-height: 1.12;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.section-title::before {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 6px;
+  margin-bottom: 14px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--exit) 70%, var(--sol-purple));
+}
+.section-sub {
+  margin-top: 0.5rem;
+  max-width: 64ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: #46564d;
+}
+.sub-title {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}

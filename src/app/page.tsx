@@ -17,7 +17,7 @@ const QUESTIONS = [
   {
     mood: "chill" as const,
     q: "What would I actually get?",
-    a: "Your biggest positions are priced with live Jupiter sell quotes for the whole balance. The rest are modeled from CoinGecko pool reserves.",
+    a: "Your biggest positions are priced with live Jupiter sell quotes for the whole balance. The rest are estimated from their CoinGecko pool liquidity.",
   },
   {
     mood: "nervous" as const,
@@ -78,7 +78,7 @@ export default function Home() {
         <div className="mx-auto max-w-6xl px-5 py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-3xl font-black tracking-tight">Trap radar</h2>
+              <h2 className="section-title font-display">Trap radar</h2>
               <p className="mt-2 max-w-2xl text-muted">
                 Trending Solana tokens, ranked by how little of their market cap their pools can actually pay out.
                 Updated every minute.
@@ -96,7 +96,7 @@ export default function Home() {
       </section>
 
       <section id="how" className="mx-auto max-w-6xl px-5 py-16">
-        <h2 className="font-display text-3xl font-black tracking-tight">Three questions your wallet app won&apos;t answer</h2>
+        <h2 className="section-title font-display">Three questions your wallet app won&apos;t answer</h2>
         <div className="mt-8 grid gap-10 md:grid-cols-3">
           {QUESTIONS.map((x) => (
             <div key={x.q}>
@@ -114,7 +114,7 @@ export default function Home() {
           <div className="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center">
             <Skip mood="chill" size={170} />
             <div>
-              <h2 className="font-display text-2xl font-black">Meet Skip</h2>
+              <h2 className="section-title font-display">Meet Skip</h2>
               <p className="mt-2 max-w-2xl leading-relaxed text-muted">
                 Skinks survive predators by dropping their tail and running. Skip lives in the long tail of Solana and
                 always knows where the exit is. Skip&apos;s mood follows your wallet: relaxed when the exits are wide open,

@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Drain markets: Exit Value" };
 export default function MarketsPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
-      <h1 className="font-display text-4xl font-black tracking-tight">Drain markets</h1>
-      <p className="mt-3 max-w-2xl text-lg text-muted">
+      <h1 className="page-title font-display">Drain markets</h1>
+      <p className="page-sub">
         Will this pool lose a quarter of its liquidity by tomorrow? Back drain or hold with SOL. Markets open at the pool&apos;s
         CoinGecko liquidity and settle against it: drain wins the moment the pool falls below the line, hold wins if it&apos;s
         still above at the deadline. Winners split the losing side.
@@ -30,8 +30,8 @@ export default function MarketsPage() {
       </Suspense>
 
       <section className="mt-14">
-        <h2 className="font-display text-2xl font-black tracking-tight">Open a market</h2>
-        <p className="mt-1 max-w-2xl text-muted">Trending Solana pools right now. Thin pools relative to market cap are the ones that drain.</p>
+        <h2 className="section-title font-display">Open a market</h2>
+        <p className="section-sub">Trending Solana pools right now. Thin pools relative to market cap are the ones that drain.</p>
         <Suspense fallback={<p className="mt-4 text-muted">Loading trending pools…</p>}>
           <OpenList />
         </Suspense>
@@ -64,7 +64,7 @@ async function Markets() {
   return (
     <>
       <section className="mt-10">
-        <h2 className="font-display text-2xl font-black tracking-tight">Open</h2>
+        <h2 className="section-title font-display">Open</h2>
         {open.length === 0 ? (
           <p className="mt-2 text-muted">No open markets. Open one on a trending pool below.</p>
         ) : (
@@ -79,7 +79,7 @@ async function Markets() {
       </section>
       {settled.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-2xl font-black tracking-tight">Settled</h2>
+          <h2 className="section-title font-display">Settled</h2>
           <div className="mt-4 grid gap-5 md:grid-cols-2">
             {settled.map((m) => (
               <div key={m.id} id={`market-${m.id}`}>

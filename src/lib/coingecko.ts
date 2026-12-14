@@ -390,3 +390,30 @@ export async function getPoolSnapshot(pool: string): Promise<PoolLive> {
   cacheLife("minutes");
   return getPoolLive(pool);
 }
+
+/** 15-minute USD candles for a pool, oldest first: [unix seconds, open, high, low, close, volume]. */
+export async function getPoolCandles(pool: string, limit = 300): Promise<number[][]> {
+  "use cache";
+  cacheLife("hours");
+  const r = await cg<{ data: { attributes: { ohlcv_list: number[][] } } }>(`/onchain/networks/solana/pools/${pool}/ohlcv/minute`, {
+    aggregate: 15,
+    limit,
+    currency: "usd",
+  });
+  return [...(r.data.attributes.ohlcv_list ?? [])].sort((a, b) => a[0] - b[0]);
+}
+
+/** Pool name, creation time and current liquidity, cached for replays. */
+export async function getPoolInfo(pool: string): Promise<{ name: string; createdAt: string; reserveUsd: number; dex: string }> {
+  "use cache";
+  cacheLife("hours");
+  const r = await cg<{ data: { attributes: { name: string; pool_created_at: string; reserve_in_usd: string | null }; relationships?: { dex?: { data?: { id: string } } } } }>(
+    `/onchain/networks/solana/pools/${pool}`,
+  );
+  return {
+    name: r.data.attributes.name,
+    createdAt: r.data.attributes.pool_created_at,
+    reserveUsd: Number(r.data.attributes.reserve_in_usd ?? 0),
+    dex: r.data.relationships?.dex?.data?.id ?? "",
+  };
+}

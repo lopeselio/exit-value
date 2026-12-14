@@ -22,10 +22,11 @@ function authority(): Keypair {
 
 /** Anchor program signed by the oracle authority (server only). Readers don't need the key. */
 function program(signer?: Keypair): Program<ExitValue> {
-  const kp = signer ?? Keypair.generate();
   const wallet = {
-    publicKey: kp.publicKey,
+    publicKey: signer?.publicKey ?? PublicKey.default,
     async signTransaction<T extends Transaction | VersionedTransaction>(tx: T): Promise<T> {
+      const kp = signer;
+      if (!kp) throw new Error("Read-only program can't sign");
       if (tx instanceof Transaction) tx.partialSign(kp);
       else tx.sign([kp]);
       return tx;
