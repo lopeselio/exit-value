@@ -1,13 +1,14 @@
 """Render the Exit Value demo from demo.html (window.seek(t) is a pure function of time).
 
   .venv/bin/python render.py probe 3 12 40         -> out/probe.png (contact sheet at those seconds)
+  .venv/bin/python render.py music                 -> music.wav (the original soundtrack in music.html, timed to timeline.js)
   .venv/bin/python render.py all                   -> out/Exit-Value-Demo.mp4 (+ -silent.mp4)
 
 Frames stream straight into ffmpeg in 4 parallel parts (never PNG folders), then concat.
 Music is optional: put one track at video/music.mp3 (or .m4a/.wav), or set EV_MUSIC=/path/to/track.
 If hand/intro.mov (or .mp4) exists, it plays first, full frame, with its own sound.
 """
-import http.server, json, os, re, socketserver, subprocess, sys, threading
+import base64, http.server, json, os, re, socketserver, subprocess, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -22,7 +23,8 @@ def find(*names):
 
 
 MUSIC = Path(os.environ["EV_MUSIC"]) if os.environ.get("EV_MUSIC") else find("music.mp3", "music.m4a", "music.wav")
-INTRO = find("hand/intro.mov", "hand/intro.mp4")
+# The composed founder note (intro/compose.py) if it has been made, otherwise the raw camera clip.
+INTRO = find("out/intro-founder.mp4", "hand/intro.mov", "hand/intro.mp4")
 
 
 def serve():
@@ -46,6 +48,20 @@ def grab(pg, t):
     pg.evaluate(f"window.seek({t})")
     pg.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
     return pg.screenshot(clip={"x": 0, "y": 0, "width": W, "height": H})
+
+
+def music():
+    """Render music.html (OfflineAudioContext) to music.wav, sized to the current timeline."""
+    httpd, port = serve()
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_page(); pg.goto(f"http://127.0.0.1:{port}/music.html")
+        pg.wait_for_function("typeof window.render === 'function'")
+        info = pg.evaluate("window.render()")
+        data = b"".join(base64.b64decode(pg.evaluate(f"window.chunk({i}, 3000000)")) for i in range(0, info["size"], 3_000_000))
+        b.close()
+    httpd.shutdown()
+    (ROOT / "music.wav").write_bytes(data)
+    print(f"music.wav {info['dur']:.1f} s, peak {info['peak']:.2f}")
 
 
 def ff(*a):
@@ -89,14 +105,30 @@ def all_parts(parts=4):
     (OUT / "parts.txt").write_text("".join(f"file 'part{i}.mp4'\n" for i in range(parts)))
     ff("-f", "concat", "-safe", "0", "-i", str(OUT / "parts.txt"), "-c", "copy", str(OUT / "Exit-Value-Demo-silent.mp4"))
     demo = OUT / "Exit-Value-Demo-silent.mp4"
-    # Sound for the demo part: the music bed at -20 LUFS if there is one, otherwise silence.
+    # Sound for the demo part: the voice-over at each shot's voT0 (if voice.json exists), the music underneath,
+    # ducked whenever the voice speaks, or silence if there's neither.
+    shots = json.loads(re.search(r"=\s*(\{.*\});", (ROOT / "timeline.js").read_text(), re.S).group(1))["shots"]
+    vmap = json.loads((ROOT / "voice.json").read_text()) if (ROOT / "voice.json").exists() else {}
+    cues = [(s["voT0"], vmap[s["vo"]]["file"]) for s in shots if s.get("vo") in vmap]
+    src, fc, n = ["-i", str(demo)], [], 1
+    if cues:
+        for i, (t, f) in enumerate(cues):
+            src += ["-i", f]; ms = int(t * 1000)
+            fc.append(f"[{n}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{i}]"); n += 1
+        fc.append("".join(f"[v{i}]" for i in range(len(cues))) + f"amix=inputs={len(cues)}:normalize=0,apad=whole_dur={DUR},atrim=0:{DUR},loudnorm=I=-16,asplit=2[voice][key]")
     if MUSIC:
-        fc = f"[1]aloop=loop=-1:size=2e9,atrim=0:{DUR},loudnorm=I=-20,afade=t=in:d=1.5,afade=t=out:st={DUR - 3}:d=3,aresample=48000[a]"
-        src = ["-i", str(demo), "-i", str(MUSIC)]
+        src += ["-i", str(MUSIC)]
+        fc.append(f"[{n}:a]aloop=loop=-1:size=2e9,atrim=0:{DUR},loudnorm=I={-26 if cues else -20},afade=t=in:d=1.5,afade=t=out:st={DUR - 3}:d=3,aresample=48000,aformat=channel_layouts=stereo[mus]")
+        if cues:
+            fc.append("[mus][key]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=500[duck]")
+            fc.append("[voice][duck]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]")
+        else:
+            fc.append("[mus]anull[a]")
+    elif cues:
+        fc.append("[voice]anull[a];[key]anullsink")
     else:
-        fc = f"anullsrc=r=48000:cl=stereo,atrim=0:{DUR}[a]"
-        src = ["-i", str(demo)]
-    ff(*src, "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(OUT / "demo-sound.mp4"))
+        fc.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{DUR}[a]")
+    ff(*src, "-filter_complex", ";".join(fc), "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(OUT / "demo-sound.mp4"))
     final = OUT / "Exit-Value-Demo.mp4"
     if INTRO:
         # Intro first: scaled into 1920x1080 (letterboxed if needed), 30 fps, its own voice, then the demo.
@@ -106,7 +138,7 @@ def all_parts(parts=4):
            "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(final))
     else:
         ff("-i", str(OUT / "demo-sound.mp4"), "-c", "copy", "-movflags", "+faststart", str(final))
-    print(final, "(music:", MUSIC or "none", "| intro:", INTRO or "none", ")")
+    print(final, "(voice lines:", len(cues), "| music:", MUSIC or "none", "| intro:", INTRO or "none", ")")
 
 
 if __name__ == "__main__":
@@ -115,3 +147,4 @@ if __name__ == "__main__":
     if m == "probe": probe([float(x) for x in sys.argv[2:]])
     elif m == "part": stream(int(sys.argv[2]), int(sys.argv[3]), OUT / sys.argv[4])
     elif m == "all": all_parts()
+    elif m == "music": music()

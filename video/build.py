@@ -2,8 +2,9 @@
 
   python3 build.py
 
-No voice yet: each shot lasts long enough to read its caption (WPS words a second) and to play its
-part of the screen recording at no more than MAXRATE x speed. Frame counts come from clips/<scene>/.
+Each shot lasts long enough for its voice-over (real lengths from voice.json once `node voice.mjs` has run,
+otherwise WPS words a second) and to play its part of the screen recording at no more than MAXRATE x speed.
+Frame counts come from clips/<scene>/.
 """
 import json, os
 
@@ -19,9 +20,12 @@ def frames(name):
 
 def main():
     shots = json.load(open(os.path.join(HERE, "script.json")))
+    vpath = os.path.join(HERE, "voice.json")
+    voice = json.load(open(vpath)) if os.path.exists(vpath) else {}
     t = LEAD
     for s in shots:
-        need, play = len(s["vo"].split()) / WPS, 0
+        v = voice.get(s["vo"])
+        need, play = (v["dur"] + 0.35 if v else len(s["vo"].split()) / WPS), 0
         for it in s["items"]:
             n = frames(it["clip"])
             a, b = int(it.get("from", 0) * n), int(it.get("to", 1) * n)

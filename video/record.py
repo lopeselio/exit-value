@@ -358,10 +358,16 @@ def stockexit(pg):
     pg.get_by_text("The way back").first.wait_for(timeout=90_000)
     wait(1.2)
     b = pg.get_by_text("The way back").first.bounding_box()
-    glide(pg, b["x"] + 160, b["y"] + 10, 1.0); wait(2.4)
+    glide(pg, b["x"] + 160, b["y"] + 10, 1.0); wait(2.0)
+    # Dry-run the real, unsigned swap against mainnet: the demo wallet holds the WIF and the SOL for fees.
+    click(pg, pg.get_by_role("button", name="Preview on mainnet"), 0.4)
+    pg.get_by_text("Simulated on mainnet").first.wait_for(timeout=60_000)
+    wait(0.8)
+    b = pg.get_by_text("Simulated on mainnet").first.bounding_box()
+    glide(pg, b["x"] + 220, b["y"] + 40, 1.0); wait(2.8)
     b = pg.get_by_role("button", name="Sign in Demo wallet").first.bounding_box()
     glide(pg, b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, 0.8)
-    wait(3.0)
+    wait(2.0)
 
 
 def drains(pg):

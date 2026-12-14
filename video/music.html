@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>Exit Value soundtrack</title></head>
+<body>
+<script src="timeline.js"></script>
+<script>
+/* An original soundtrack for the Exit Value demo, synthesised with OfflineAudioContext. No samples, no downloads.
+ *
+ * The story is getting out of a room before it fills: tense while the problem is laid out, moving once you act,
+ * sparse and heartbeat-like while pools drain, warm and resolved at the exit.
+ *   - Problem (intro → exit queue): A minor, a low pulse and a ticking muted pluck, Am(add9) – Fmaj7 – Dm9 – Esus4.
+ *   - Act (rescue → Blink): kick, soft clap, rolling 8th arpeggio, C – G/B – Am7 – Fmaj7.
+ *   - Drains (live drains, replay): pads thin out, a heartbeat kick, a riser into the replay.
+ *   - Exit (stocks → end): Cmaj9 – Fmaj9 – Am9 – G6, full and warm, a last chord that rings out.
+ * A soft swell and chime marks every shot change. render.py ducks it under the voice.
+ * render.py calls window.render(), then reads the 48 kHz stereo WAV with window.chunk(). */
+'use strict';
+const SR = 48000, BPM = 84, B = 60 / BPM, BAR = 4 * B;
+const TL = window.TIMELINE, DUR = TL.dur + 1.5;
+const T = Object.fromEntries(TL.shots.map((s) => [s.id, s.t0]));
+const at = (id, fallback) => (T[id] != null ? T[id] : fallback);
+const ACT = at('rescue', DUR * 0.3), DRAIN = at('drains', DUR * 0.6), EXIT = at('stocks', DUR * 0.8), END = at('end', DUR - 6);
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+
+// [chord tones, bass root] per section, two bars each
+const PROBLEM = [[[57, 60, 64, 71], 33], [[53, 57, 60, 64], 29], [[50, 53, 57, 60, 64], 26], [[52, 57, 59, 64], 28]];
+const MOVING = [[[48, 52, 55, 60, 64], 36], [[47, 50, 55, 62], 35], [[45, 48, 52, 55, 60], 33], [[41, 45, 48, 52, 57], 29]];
+const DRAINING = [[[45, 52, 60], 33], [[41, 48, 57], 29], [[43, 50, 59], 31], [[40, 47, 56], 28]];
+const HOME = [[[48, 52, 55, 59, 62], 36], [[41, 45, 48, 52, 55], 29], [[45, 48, 52, 55, 59], 33], [[43, 47, 50, 52, 55], 31]];
+
+async function build() {
+  const ctx = new OfflineAudioContext(2, Math.ceil(SR * DUR), SR), R = rng(11);
+  const master = ctx.createGain(); master.gain.value = 0.55;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.02; comp.release.value = 0.25;
+  master.connect(comp); comp.connect(ctx.destination);
+  master.gain.setValueAtTime(0.0001, 0); master.gain.linearRampToValueAtTime(0.55, 2.5);
+  master.gain.setValueAtTime(0.55, DUR - 5); master.gain.linearRampToValueAtTime(0.0001, DUR - 0.1);
+
+  const ir = ctx.createBuffer(2, SR * 4, SR);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / d.length, 2.8); }
+  const verb = ctx.createConvolver(); verb.buffer = ir; const vg = ctx.createGain(); vg.gain.value = 0.55; verb.connect(vg); vg.connect(master);
+  const out = (node, wet, pan = 0) => { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(master); const s = ctx.createGain(); s.gain.value = wet; p.connect(s); s.connect(verb); };
+  const noise = ctx.createBuffer(1, SR * 4, SR); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; }
+
+  function pad(t, dur, notes, level, bright) {
+    const g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.5;
+    f.frequency.setValueAtTime(bright * 0.7, t); f.frequency.linearRampToValueAtTime(bright, t + dur / 2); f.frequency.linearRampToValueAtTime(bright * 0.7, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(level, t + 1.4); g.gain.setValueAtTime(level, t + dur - 1); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.8);
+    f.connect(g); out(g, 0.7);
+    for (const m of notes) for (const det of [-6, 6]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det + (R() - 0.5) * 3; o.connect(f); o.start(t); o.stop(t + dur + 0.9); }
+  }
+  function sub(t, dur, m, level) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = mtof(m);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(level, t + 0.06); g.gain.setValueAtTime(level, t + dur - 0.15); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); out(g, 0.03); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function pulse(t, m) {   // the problem's low pulse: a sub note that swells on each beat
+    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = mtof(m);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(140, t); f.frequency.linearRampToValueAtTime(380, t + B * 0.5); f.frequency.linearRampToValueAtTime(140, t + B);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09, t + B * 0.45); g.gain.linearRampToValueAtTime(0.0001, t + B * 0.98);
+    o.connect(f); f.connect(g); out(g, 0.05); o.start(t); o.stop(t + B);
+  }
+  function pluck(t, m, v, pan, decay = 0.7, type = 'triangle') {
+    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(); o.type = type; o.frequency.value = mtof(m);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(500, t + decay * 0.5);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    o.connect(f); f.connect(g); out(g, 0.4, pan); o.start(t); o.stop(t + decay + 0.05);
+  }
+  function kick(t, v = 0.3) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.14);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g); out(g, 0.02); o.start(t); o.stop(t + 0.45);
+  }
+  function clap(t, v = 0.06) {
+    for (const d of [0, 0.012, 0.024]) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.9;
+      g.gain.setValueAtTime(v, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.16); s.connect(f); f.connect(g); out(g, 0.45, 0.1); s.start(t + d, R() * 3, 0.2); }
+  }
+  function hat(t, v) {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = 'highpass'; f.frequency.value = 8500;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045); s.connect(f); f.connect(g); out(g, 0.08, 0.3); s.start(t, R() * 3, 0.06);
+  }
+  function riser(t0, t1, v = 0.05) {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.Q.value = 2;
+    f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(6000, t1); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(v, t1 - 0.05); g.gain.linearRampToValueAtTime(0.0001, t1 + 0.1);
+    s.connect(f); f.connect(g); out(g, 0.5); s.start(t0); s.stop(t1 + 0.2);
+  }
+  function chime(t, notes = [76, 83]) {
+    notes.forEach((m, i) => { const d = i * 0.08, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = mtof(m);
+      g.gain.setValueAtTime(0.0001, t + d); g.gain.linearRampToValueAtTime(0.04, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 1.8); o.connect(g); out(g, 0.75, i ? 0.35 : -0.35); o.start(t + d); o.stop(t + d + 1.9); });
+  }
+
+  const section = (t) => (t < ACT ? 'problem' : t < DRAIN ? 'act' : t < EXIT ? 'drain' : 'exit');
+  const CHORDS = { problem: PROBLEM, act: MOVING, drain: DRAINING, exit: HOME };
+  const STEP = 2 * BAR;
+  for (let t = 0, i = 0; t < END + 2; t += STEP, i++) {
+    const sec = section(t + 0.01), [notes, root] = CHORDS[sec][i % 4];
+    const level = { problem: 0.035, act: 0.04, drain: 0.026, exit: 0.05 }[sec];
+    const bright = { problem: 900, act: 1500, drain: 700, exit: 2200 }[sec];
+    pad(t, STEP, notes, level, bright);
+    if (sec === 'problem') {
+      for (let k = 0; k < 8; k++) pulse(t + k * B, root);
+      for (let k = 0; k < 32; k++) if (k % 3 !== 2) pluck(t + k * B / 4, notes[notes.length - 1] + 12, k % 4 === 0 ? 0.03 : 0.016, k % 2 ? 0.4 : -0.4, 0.18, 'square');
+    }
+    if (sec === 'act' || sec === 'exit') {
+      sub(t, STEP, root, sec === 'exit' ? 0.15 : 0.13);
+      const arp = [0, 2, 1, 3, 4 % notes.length, 3, 2, 1];
+      for (let k = 0; k < 16; k++) pluck(t + k * B / 2, notes[arp[k % 8] % notes.length] + 12, k % 4 === 0 ? 0.055 : 0.03, k % 2 ? 0.35 : -0.35, 0.8);
+      for (let k = 0; k < 8; k++) { kick(t + k * B, k % 4 === 0 ? 0.3 : 0.22); if (k % 2) clap(t + k * B); hat(t + k * B + B / 2, 0.04); }
+      if (sec === 'exit') for (let k = 0; k < 4; k++) pluck(t + k * BAR / 2 + B * 0.75, notes[notes.length - 1] + 24, 0.025, 0.5, 1.4, 'sine');
+    }
+    if (sec === 'drain') {
+      sub(t, STEP, root, 0.1);
+      for (let k = 0; k < 8; k += 2) { kick(t + k * B, 0.26); kick(t + k * B + B * 0.38, 0.14); }   // heartbeat
+      for (let k = 0; k < 4; k++) pluck(t + k * BAR / 2, notes[k % notes.length] + 24, 0.022, k % 2 ? 0.5 : -0.5, 1.6, 'sine');
+    }
+  }
+  // the exit: one last chord that rings out under the end card
+  pad(END + 0.2, DUR - END - 0.5, [36, 48, 52, 55, 59, 62, 67], 0.05, 2600); sub(END + 0.2, DUR - END - 1, 36, 0.16); chime(END + 0.2, [72, 79, 84]);
+
+  riser(ACT - 2.4, ACT); riser(DRAIN - 2.4, DRAIN, 0.035); riser(EXIT - 3, EXIT, 0.06);
+  if (T.replay) riser(T.replay - 2, T.replay, 0.04);
+  for (const s of TL.shots.slice(1)) if (![ACT, DRAIN, EXIT, END].includes(s.t0)) chime(s.t0);
+  return ctx.startRendering();
+}
+
+let WAV = null;
+window.render = async () => {
+  const buf = await build(), n = buf.length, L = buf.getChannelData(0), Rr = buf.getChannelData(1);
+  let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(Rr[i]));
+  const k = peak > 0.95 ? 0.95 / peak : 1;
+  const bytes = new Uint8Array(44 + n * 4), dv = new DataView(bytes.buffer);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) bytes[o + i] = s.charCodeAt(i); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, SR, true); dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 4, true);
+  for (let i = 0, o = 44; i < n; i++, o += 4) { dv.setInt16(o, Math.max(-1, Math.min(1, L[i] * k)) * 32767, true); dv.setInt16(o + 2, Math.max(-1, Math.min(1, Rr[i] * k)) * 32767, true); }
+  WAV = bytes; return { size: bytes.length, peak: peak * k, dur: DUR };
+};
+window.chunk = (start, len) => { let s = ''; const end = Math.min(WAV.length, start + len); for (let i = start; i < end; i += 0x8000) s += String.fromCharCode.apply(null, WAV.subarray(i, Math.min(end, i + 0x8000))); return btoa(s); };
+</script>
+</body>
+</html>

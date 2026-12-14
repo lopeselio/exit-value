@@ -122,3 +122,42 @@ export async function getHoldingRaw(owner: string, mint: string): Promise<bigint
 export async function sendSignedTransaction(signedBase64: string): Promise<string> {
   return rpc<string>("sendTransaction", [signedBase64, { encoding: "base64", maxRetries: 5, preflightCommitment: "confirmed" }]);
 }
+
+export interface SwapPreview {
+  ok: boolean;
+  /** Why it would fail, in plain words, when ok is false. */
+  error?: string;
+  feeSol: number;
+  /** The wallet's token balances that the swap changes, before and after. */
+  changes: { mint: string; before: number; after: number }[];
+}
+
+/**
+ * Dry-run an unsigned transaction against current mainnet state with simulateTransaction: no signature, nothing
+ * sent. Returns whether it would go through and how it would change the owner's token balances.
+ */
+export async function simulateSwap(transaction: string, owner: string): Promise<SwapPreview> {
+  type Bal = { owner?: string; mint: string; uiTokenAmount: { uiAmount: number | null } };
+  const r = await rpc<{
+    value: { err: unknown; fee?: number | null; logs?: string[] | null; preTokenBalances?: Bal[] | null; postTokenBalances?: Bal[] | null };
+  }>("simulateTransaction", [transaction, { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" }]);
+  const v = r.value;
+  const mine = (b?: Bal[] | null) =>
+    new Map((b ?? []).filter((x) => x.owner === owner).map((x) => [x.mint, x.uiTokenAmount.uiAmount ?? 0] as const));
+  const pre = mine(v.preTokenBalances), post = mine(v.postTokenBalances);
+  const changes = [...new Set([...pre.keys(), ...post.keys()])]
+    .map((mint) => ({ mint, before: pre.get(mint) ?? 0, after: post.get(mint) ?? 0 }))
+    .filter((c) => c.before !== c.after);
+  let error: string | undefined;
+  if (v.err) {
+    const e = JSON.stringify(v.err);
+    error = /InvalidAccountForFee|AccountNotFound/.test(e)
+      ? "This wallet has no SOL to pay the network fee."
+      : /InsufficientFunds|insufficient/i.test(e + (v.logs ?? []).join(" "))
+        ? "Not enough balance for this swap."
+        : /0x1771|SlippageToleranceExceeded/.test(e + (v.logs ?? []).join(" "))
+          ? "The price moved past the 3% slippage cap. Get a fresh quote."
+          : `Solana would reject it: ${e}`;
+  }
+  return { ok: !v.err, error, feeSol: (v.fee ?? 5000) / 1e9, changes };
+}

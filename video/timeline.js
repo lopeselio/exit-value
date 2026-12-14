@@ -1,5 +1,5 @@
 window.TIMELINE = {
- "dur": 157.961,
+ "dur": 158.361,
  "shots": [
   {
    "id": "intro",
@@ -190,8 +190,8 @@ window.TIMELINE = {
    ],
    "subs": [
     "Swap each chunk straight into SPYx or NVDAx",
-    "Checks both legs: the way out and the way back",
-    "Signed in your own wallet"
+    "Checks the way out and the way back",
+    "Preview it on mainnet before you sign"
    ],
    "items": [
     {
@@ -202,7 +202,7 @@ window.TIMELINE = {
      "start": 0
     }
    ],
-   "vo": "Or exit into a tokenized stock. One Jupiter swap from WIF into SPYx, and Exit Value checks the way back too: what selling that SPYx on Solana would cost.",
+   "vo": "Or exit into a tokenized stock. One Jupiter swap from WIF into SPYx. Exit Value checks the way back too, and previews the real swap on mainnet before you sign.",
    "logos": [
     [
      "jupiter.png",
@@ -210,9 +210,9 @@ window.TIMELINE = {
     ]
    ],
    "voT0": 74.15151515151514,
-   "voT1": 85.75151515151514,
+   "voT1": 86.15151515151514,
    "t0": 73.852,
-   "t1": 86.052
+   "t1": 86.452
   },
   {
    "id": "blink",
@@ -235,10 +235,10 @@ window.TIMELINE = {
     }
    ],
    "vo": "The same report is a Solana Blink. Share it, and anyone can sell a safe chunk straight from the post.",
-   "voT0": 86.35151515151514,
-   "voT1": 102.56363636363636,
-   "t0": 86.052,
-   "t1": 102.864
+   "voT0": 86.75151515151514,
+   "voT1": 102.96363636363634,
+   "t0": 86.452,
+   "t1": 103.264
   },
   {
    "id": "drains",
@@ -261,10 +261,10 @@ window.TIMELINE = {
     }
    ],
    "vo": "Drain watch runs across the market too. These pools are having liquidity pulled right now, while there's still time to leave.",
-   "voT0": 103.16363636363636,
-   "voT1": 111.56363636363636,
-   "t0": 102.864,
-   "t1": 111.864
+   "voT0": 103.56363636363635,
+   "voT1": 111.96363636363635,
+   "t0": 103.264,
+   "t1": 112.264
   },
   {
    "id": "replay",
@@ -287,10 +287,10 @@ window.TIMELINE = {
     }
    ],
    "vo": "And here's why it matters. Replay a real rug from CoinGecko data: the first pull fires the warning, hours before the pool is empty.",
-   "voT0": 112.16363636363636,
-   "voT1": 121.76363636363635,
-   "t0": 111.864,
-   "t1": 122.064
+   "voT0": 112.56363636363635,
+   "voT1": 122.16363636363634,
+   "t0": 112.264,
+   "t1": 122.464
   },
   {
    "id": "stocks",
@@ -313,10 +313,10 @@ window.TIMELINE = {
     }
    ],
    "vo": "Tokenized stocks follow real share prices, but on Solana you sell into their pools, and most are far thinner than the market cap suggests.",
-   "voT0": 122.36363636363636,
-   "voT1": 131.96363636363637,
-   "t0": 122.064,
-   "t1": 132.264
+   "voT0": 122.76363636363635,
+   "voT1": 132.36363636363635,
+   "t0": 122.464,
+   "t1": 132.664
   },
   {
    "id": "oracle",
@@ -349,10 +349,10 @@ window.TIMELINE = {
     }
    ],
    "vo": "Then WIF's exit price goes on chain, to our Anchor program. Lenders can value collateral at what a liquidation would actually fetch, not the last trade.",
-   "voT0": 132.56363636363636,
-   "voT1": 151.26060606060605,
-   "t0": 132.264,
-   "t1": 151.561
+   "voT0": 132.96363636363634,
+   "voT1": 151.66060606060603,
+   "t0": 132.664,
+   "t1": 151.961
   },
   {
    "id": "end",
@@ -363,10 +363,10 @@ window.TIMELINE = {
    "items": [],
    "vo": "Exit Value. Know your exit before you need it.",
    "tail": 2.5,
-   "voT0": 151.86060606060607,
-   "voT1": 155.46060606060607,
-   "t0": 151.561,
-   "t1": 157.961
+   "voT0": 152.26060606060605,
+   "voT1": 155.86060606060605,
+   "t0": 151.961,
+   "t1": 158.361
   }
  ]
 };

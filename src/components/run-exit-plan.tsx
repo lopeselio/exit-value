@@ -243,6 +243,15 @@ type ChunkStep =
   | { s: "done"; built: Chunk; signature: string }
   | { s: "error"; message: string };
 
+interface Preview {
+  ok: boolean;
+  error?: string;
+  feeSol: number;
+  changes: { mint: string; before: number; after: number }[];
+}
+const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const units = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 4 });
+
 /**
  * Token-2022 tokens can't use Jupiter recurring orders, so the plan runs one chunk at a time:
  * a Jupiter swap for the largest sale under 2% impact, signed in the user's own wallet.
@@ -251,10 +260,12 @@ function SellChunk({ mint, symbol, usd, into }: { mint: string; symbol: string; 
   const wallets = useSolanaWallets({ signing: true });
   const [step, setStep] = useState<ChunkStep>({ s: "idle" });
   const [session, setSession] = useState<{ wallet: Wallet; account: WalletAccount } | null>(null);
+  const [preview, setPreview] = useState<Preview | "loading" | { failed: string } | null>(null);
   const button = "h-11 rounded-lg border border-edge bg-exit px-4 font-extrabold text-on-exit hover:bg-exit-deep disabled:opacity-60";
 
   async function build(w: Wallet) {
     setStep({ s: "building" });
+    setPreview(null);
     try {
       const account = session?.wallet === w ? session.account : await connectWallet(w);
       setSession({ wallet: w, account });
@@ -270,6 +281,24 @@ function SellChunk({ mint, symbol, usd, into }: { mint: string; symbol: string; 
       setStep({ s: "error", message: (e as Error).message || "Wallet connection was cancelled." });
     }
   }
+
+  /** Simulate the unsigned swap against mainnet right now: nothing is signed or sent. */
+  async function simulate(built: Chunk) {
+    if (!session) return;
+    setPreview("loading");
+    try {
+      const res = await fetch("/api/exit-order/simulate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ transaction: built.transaction, user: session.account.address }),
+      });
+      const json = await res.json();
+      setPreview(res.ok ? (json as Preview) : { failed: json.error ?? "Couldn't run the preview." });
+    } catch (e) {
+      setPreview({ failed: (e as Error).message });
+    }
+  }
+  const nameOf = (m: string) => (m === mint ? symbol : m === into?.mint ? into.symbol : m === USDC_MINT ? "USDC" : `${m.slice(0, 4)}…`);
 
   async function sign(built: Chunk) {
     if (!session) return;
@@ -343,11 +372,43 @@ function SellChunk({ mint, symbol, usd, into }: { mint: string; symbol: string; 
             </p>
           )}
           <p className="mt-1 text-sm text-muted">One swap through Jupiter. The quote holds for about a minute; slippage is capped at 3%.</p>
-          <div className="mt-3 flex gap-2">
+          {preview && (
+            <div className="mt-3 rounded-lg border border-edge bg-panel-2 p-3 text-sm" aria-live="polite">
+              {preview === "loading" ? (
+                <p className="text-muted">Simulating this swap on Solana mainnet…</p>
+              ) : "failed" in preview ? (
+                <p className="font-semibold text-trapped">{preview.failed}</p>
+              ) : (
+                <>
+                  <p className={preview.ok ? "font-semibold text-liquid" : "font-semibold text-trapped"}>
+                    {preview.ok ? "Simulated on mainnet: this swap would go through." : `Simulated on mainnet: it would fail. ${preview.error ?? ""}`}
+                  </p>
+                  {preview.ok && (
+                    <ul className="num mt-1.5 space-y-0.5">
+                      {preview.changes.map((c) => {
+                        const d = c.after - c.before;
+                        return (
+                          <li key={c.mint} className={d < 0 ? "text-ink" : "text-liquid"}>
+                            {d < 0 ? "−" : "+"}{units(Math.abs(d))} {nameOf(c.mint)}
+                          </li>
+                        );
+                      })}
+                      <li className="text-muted">Network fee {preview.feeSol.toFixed(6)} SOL</li>
+                    </ul>
+                  )}
+                  <p className="mt-1.5 text-xs text-muted">Run against live mainnet state just now. Nothing was signed or sent.</p>
+                </>
+              )}
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className={button} disabled={step.s === "signing"} onClick={() => sign(step.built)}>
               {step.s === "signing" ? `Waiting for ${session?.wallet.name}…` : `Sign in ${session?.wallet.name}`}
             </button>
-            <button type="button" className="h-11 rounded-lg border border-edge px-4 font-bold" onClick={() => setStep({ s: "idle" })}>
+            <button type="button" className="h-11 rounded-lg border border-edge px-4 font-bold hover:bg-panel-2 disabled:opacity-60" disabled={preview === "loading"} onClick={() => simulate(step.built)}>
+              Preview on mainnet
+            </button>
+            <button type="button" className="h-11 rounded-lg border border-edge px-4 font-bold" onClick={() => { setStep({ s: "idle" }); setPreview(null); }}>
               Cancel
             </button>
           </div>

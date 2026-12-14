@@ -150,8 +150,8 @@
   ],
   "subs": [
    "Swap each chunk straight into SPYx or NVDAx",
-   "Checks both legs: the way out and the way back",
-   "Signed in your own wallet"
+   "Checks the way out and the way back",
+   "Preview it on mainnet before you sign"
   ],
   "items": [
    {
@@ -160,7 +160,7 @@
     "tr": "push"
    }
   ],
-  "vo": "Or exit into a tokenized stock. One Jupiter swap from WIF into SPYx, and Exit Value checks the way back too: what selling that SPYx on Solana would cost.",
+  "vo": "Or exit into a tokenized stock. One Jupiter swap from WIF into SPYx. Exit Value checks the way back too, and previews the real swap on mainnet before you sign.",
   "logos": [
    [
     "jupiter.png",

@@ -7,3 +7,8 @@ out/
 live/
 clips/
 hand/
+intro/models/
+intro/*.png
+intro/audio.wav
+music.wav
+voice.json
