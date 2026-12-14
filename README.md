@@ -71,6 +71,26 @@ Exit Value's mascot is **Skip the skink**. Skinks survive predators by dropping 
 | Wallet connect | Phantom, Solflare, Backpack or any Wallet Standard wallet. Read-only: only the public address is used, nothing is signed. |
 | Share card | A per-wallet image card for X (`/wallet/{address}/opengraph-image`) |
 
+## For AI agents (MCP)
+
+Exit Value is also an MCP server, so trading agents can check the way out before they buy, size positions to what the pool can absorb, and exit safely. Point any MCP client (Claude, Cursor, Solana Agent Kit bots) at:
+
+```json
+{ "exit-value": { "url": "https://exit-value-seven.vercel.app/api/mcp" } }
+```
+
+| Tool | What it answers |
+|---|---|
+| `can_i_sell` | A token's exit grade, clean sale size, where a sale breaks, live quote ladder, warnings, and the loss for a given size |
+| `exit_value` | What a wallet would actually fetch if sold, position by position |
+| `rescue_plan` | Dump now vs. sell in chunks the pools can absorb, for every stuck position |
+| `drain_watch` | Pools having liquidity pulled right now, optionally for one token |
+| `list_stocks` | Tokenized stocks and their Solana liquidity |
+| `plan_exit` | An unsigned Jupiter swap for one safe chunk, into USDC or a stock, for the agent's wallet to sign |
+| `preview_transaction` | A mainnet simulation of that swap: would it go through, balance changes, fee |
+
+Nothing is signed or sent by the server. Set `EXIT_VALUE_MCP_KEY` to require a bearer token.
+
 ## How it works
 
 1. **Balances**: CoinGecko returns each token's balance, price, and `total_reserve_in_usd` (liquidity across all of its pools).
