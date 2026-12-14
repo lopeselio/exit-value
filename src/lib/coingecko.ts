@@ -417,3 +417,34 @@ export async function getPoolInfo(pool: string): Promise<{ name: string; created
     dex: r.data.relationships?.dex?.data?.id ?? "",
   };
 }
+
+export interface DexPool {
+  pool: string;
+  name: string;
+  dex: string;
+  mint: string;
+  reserveUsd: number;
+  createdAt: string;
+  priceChange24h: number;
+}
+
+/** A DEX's busiest Solana pools by 24h volume. */
+export async function getDexPools(dex: string, page = 1): Promise<DexPool[]> {
+  "use cache";
+  cacheLife("minutes");
+  const r = await cg<{
+    data: {
+      attributes: { address: string; name: string; reserve_in_usd: string | null; pool_created_at: string; price_change_percentage?: { h24?: string } };
+      relationships?: { base_token?: { data?: { id: string } } };
+    }[];
+  }>(`/onchain/networks/solana/dexes/${dex}/pools`, { sort: "h24_volume_usd_desc", page });
+  return (r.data ?? []).map(({ attributes: a, relationships: rel }) => ({
+    pool: a.address,
+    name: a.name,
+    dex,
+    mint: (rel?.base_token?.data?.id ?? "").replace(/^solana_/, ""),
+    reserveUsd: Number(a.reserve_in_usd ?? 0),
+    createdAt: a.pool_created_at,
+    priceChange24h: Number(a.price_change_percentage?.h24 ?? 0),
+  }));
+}

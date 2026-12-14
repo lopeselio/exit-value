@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ReplayPlayer } from "@/components/replay-player";
 import { Sources, SRC } from "@/components/sources";
 import { usd } from "@/lib/format";
+import { isSolanaAddress } from "@/lib/report";
 import { FEATURED, loadReplay, PULL_RULE, type Replay } from "@/lib/replay";
 
 export const metadata: Metadata = { title: "Replay a drained pool: Exit Value" };
@@ -39,7 +40,7 @@ export default function ReplayPage({ searchParams }: PageProps<"/replay">) {
 
 async function Featured({ searchParams }: { searchParams: PageProps<"/replay">["searchParams"] }) {
   const q = (await searchParams).pool;
-  const pool = typeof q === "string" && FEATURED.includes(q) ? q : FEATURED[0];
+  const pool = typeof q === "string" && isSolanaAddress(q) ? q : FEATURED[0];
   const r = await loadReplay(pool).catch(() => null);
   if (!r) return <p className="mt-10 font-bold text-trapped">Couldn&apos;t rebuild this pool from CoinGecko right now. Try again in a minute.</p>;
 

@@ -82,7 +82,15 @@ export function RunExitPlan({ mint, symbol, usd, token2022 }: { mint: string; sy
       {stock && (
         <p className={`mt-2 text-sm ${stock.cleanChunkUsd < usd ? "font-semibold text-thin" : "text-muted"}`}>
           {stock.symbol} has {fmt(stock.liquidityUsd)} of liquidity on Solana and sells back cleanly up to {fmt(stock.cleanChunkUsd)}.
-          {stock.cleanChunkUsd < usd ? " Swapping a big position in here trades one trap for another." : ""}
+          {stock.cleanChunkUsd < usd ? " Swapping a big position in here trades one trap for another." : ""}{" "}
+          <a
+            className="font-bold text-exit-deep underline"
+            target="_blank"
+            rel="noreferrer"
+            href={`https://dial.to/?action=solana-action:${encodeURIComponent(`https://exit-value-seven.vercel.app/api/actions/exit/${mint}?into=${stock.mint}`)}`}
+          >
+            Share as a Blink
+          </a>
         </p>
       )}
       {token2022 || stock ? (

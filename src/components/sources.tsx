@@ -37,6 +37,7 @@ export const SRC = {
   traders: ["CoinGecko /onchain/networks/solana/tokens/{mint}/top_traders", "Top traders' holdings and paper profit"] as [string, string],
   trades: ["CoinGecko /onchain/networks/solana/pools/{pool}/trades", "Recent buys and sells"] as [string, string],
   token: ["CoinGecko /onchain/networks/solana/tokens/{mint}", "Price, market cap, liquidity"] as [string, string],
+  dexPools: ["CoinGecko /onchain/networks/solana/dexes/{dex}/pools", "Busiest pools on each DEX by 24h volume"] as [string, string],
   stocks: ["CoinGecko /coins/markets?category=xstocks-ecosystem", "Tokenized stocks, prices and market caps"] as [string, string],
   platforms: ["CoinGecko /coins/{id}", "The token's Solana address"] as [string, string],
 };

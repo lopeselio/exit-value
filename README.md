@@ -16,9 +16,12 @@ Wallets value every token at its last trade price. For long-tail tokens with thi
 - **Exit plan**: how to sell a position without crashing the price: chunk size, daily pace, days to exit.
 - **Back doors and fake exits**: delegate approvals, Token-2022 traps (permanent delegate, transfer fees, transfer hooks, pausable), address-poisoning look-alikes, and impostor tokens.
 - **Run my exit plan**: turns the plan into a Jupiter recurring sell order sized to what the pools can absorb, signed in your own wallet. Token-2022 tokens (most new long-tail tokens), which recurring orders don't support, sell one safe chunk at a time through a Jupiter swap instead.
-- **Exit into stocks**: instead of USDC, swap each chunk straight into a tokenized stock (SPYx, NVDAx, …). Exit Value checks both legs: what you lose getting out, and what you'd lose selling the stock back on Solana later, and flags stocks whose pools are too thin to take your position.
+- **Exit into stocks**: instead of USDC, swap each chunk straight into a tokenized stock (SPYx, NVDAx, …), in the app or from a shareable Blink. Exit Value checks both legs: what you lose getting out, and what you'd lose selling the stock back on Solana later, and flags stocks whose pools are too thin to take your position.
 - **Exit grade Blink**: paste a `/token/<mint>` link anywhere Blinks unfurl: grade, cost of a $10K sale, safe chunk, and a button to sell it.
 - **Replay a rug**: real pools drained in the last few days, rebuilt from CoinGecko liquidity events and price candles, showing when Drain watch would have warned you and how long you had to get out (USQR/SOL: 4h 22m).
+- **Live drains**: the same rule run right now over the busiest PumpSwap and Meteora pools: which ones are having liquidity pulled while there's still time to leave, and which emptied in the last 24 hours. Each links to its replay.
+- **Rescue plan**: for a whole wallet, what selling every stuck position now returns versus leaving slowly in chunks the pools can absorb, and how much patience recovers.
+- **Holder exit alerts**: the top 40 holders of your tokens who sold in the last 24 hours, with a browser notification when another one starts selling.
 - **Tokenized stocks**: xStocks like TSLAx and NVDAx follow real share prices, but on Solana you sell into their pools. Market cap vs. Solana liquidity and live quotes for $10K and $100K sales.
 - **Exit price oracle** (Solana program): publishes what a token actually fetches at each sale size on-chain, so lending protocols can value long-tail collateral at its exit price instead of its last trade.
 - **Drain markets** (Solana program): bet SOL on whether a pool loses 10/25/50% of its liquidity within 1–24 hours, opened and settled from CoinGecko pool liquidity.
@@ -114,6 +117,7 @@ Every number in the app has a **Sources** chip naming the endpoints behind it. A
 | `GET /onchain/simple/networks/solana/token_price/{mints}` | Valuing what a delegate or a transfer fee can take |
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=15` | Replay a rug: price and volume through a drain |
 | `GET /onchain/networks/solana/pools/{pool}` | Replay a rug: pool name, creation time, liquidity now |
+| `GET /onchain/networks/solana/dexes/{dex}/pools` | Live drains: the busiest PumpSwap and Meteora DAMM v2 pools to scan |
 | `GET /coins/markets?category=xstocks-ecosystem` | Tokenized stocks: prices and market caps |
 | `GET /coins/{id}` | Tokenized stocks: each stock token's Solana address |
 | `GET /onchain/networks/solana/tokens/multi/{mints}` | Tokenized stocks: Solana pool liquidity and decimals |

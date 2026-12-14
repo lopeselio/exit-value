@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AddressForm } from "@/components/address-form";
 import { ConnectWallet } from "@/components/connect-wallet";
 import { DrainWatch } from "@/components/drain-watch";
+import { HolderAlerts } from "@/components/holder-alerts";
 import { Share } from "@/components/share";
 import { moodFor, Skip } from "@/components/skip";
 import { CoinGeckoError } from "@/lib/coingecko";
@@ -121,6 +122,11 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
           )}
         </p>
         <div className="flex flex-wrap gap-2">
+          {report.trappedUsd + positions.filter((p) => p.tier === "thin").length > 0 && (
+            <Link href={`/wallet/${address}/rescue`} className="inline-flex h-9 items-center rounded-md border-2 border-ink bg-exit px-3 text-sm font-extrabold text-white hover:bg-exit-deep">
+              Rescue plan
+            </Link>
+          )}
           <Share wallet={address} text={shareText} />
           <a href={`/api/wallet/${address}/csv`} className="inline-flex h-9 items-center rounded-md border border-line bg-panel px-3 text-sm font-semibold hover:bg-panel-2" download>
             Download CSV
@@ -260,6 +266,9 @@ async function InsightSections({ address, report }: { address: string; report: R
                 </div>
               );
             })}
+          </div>
+          <div className="mt-6">
+            <HolderAlerts wallet={address} />
           </div>
         </section>
       )}
