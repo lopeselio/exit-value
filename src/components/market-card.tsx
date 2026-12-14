@@ -3,7 +3,7 @@
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { connectWallet, signBase64, useSolanaWallets } from "@/lib/wallet-client";
+import { connectWallet, signOrSend, useSolanaWallets } from "@/lib/wallet-client";
 
 export interface MarketView {
   id: number;
@@ -73,7 +73,12 @@ export function MarketCard({ m }: { m: MarketView }) {
     const json = await res.json();
     if (!res.ok) throw new Error(json.error);
     setStatus({ kind: "busy", text: `Approve in ${w.name} (devnet)…` });
-    const signedTransaction = await signBase64(w, a, json.transaction, "solana:devnet");
+    const signed = await signOrSend(w, a, json.transaction, "solana:devnet");
+    if ("signature" in signed) {
+      setStatus({ kind: "ok", text: done, tx: signed.signature });
+      return router.refresh();
+    }
+    const signedTransaction = signed.signed;
     setStatus({ kind: "busy", text: "Sending to Solana devnet…" });
     const sent = await fetch("/api/markets/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ signedTransaction }) });
     const out = await sent.json();

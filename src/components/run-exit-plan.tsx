@@ -2,7 +2,7 @@
 
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
 import { useEffect, useState } from "react";
-import { connectWallet, signBase64, useSolanaWallets } from "@/lib/wallet-client";
+import { connectWallet, signOrSend, useSolanaWallets } from "@/lib/wallet-client";
 
 interface Built {
   requestId: string;
@@ -130,7 +130,10 @@ function RecurringPlan({ mint, usd }: { mint: string; usd: number }) {
     if (!session) return;
     setStep({ s: "signing", built });
     try {
-      const signedTransaction = await signBase64(session.wallet, session.account, built.transaction);
+      const out = await signOrSend(session.wallet, session.account, built.transaction);
+      // A phone wallet that only signs-and-sends has already submitted the order transaction itself.
+      if ("signature" in out) return setStep({ s: "done", built, signature: out.signature });
+      const signedTransaction = out.signed;
       const res = await fetch("/api/exit-order/execute", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -304,7 +307,9 @@ function SellChunk({ mint, symbol, usd, into }: { mint: string; symbol: string; 
     if (!session) return;
     setStep({ s: "signing", built });
     try {
-      const signedTransaction = await signBase64(session.wallet, session.account, built.transaction);
+      const out = await signOrSend(session.wallet, session.account, built.transaction);
+      if ("signature" in out) return setStep({ s: "done", built, signature: out.signature });
+      const signedTransaction = out.signed;
       const res = await fetch("/api/exit-order/send", {
         method: "POST",
         headers: { "content-type": "application/json" },

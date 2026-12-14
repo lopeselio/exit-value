@@ -11,7 +11,14 @@ type SignTxFeature = {
   ) => Promise<readonly { signedTransaction: Uint8Array }[]>;
 };
 
-export const canSign = (w: Wallet) => "solana:signTransaction" in w.features;
+type SignAndSendFeature = {
+  signAndSendTransaction: (
+    ...inputs: { account: WalletAccount; transaction: Uint8Array; chain: string }[]
+  ) => Promise<readonly { signature: Uint8Array }[]>;
+};
+
+/** Phone wallets reached through Mobile Wallet Adapter may only offer sign-and-send, so either counts. */
+export const canSign = (w: Wallet) => "solana:signTransaction" in w.features || "solana:signAndSendTransaction" in w.features;
 const isSolana = (w: Wallet) => w.chains.some((c) => c.startsWith("solana:")) && "standard:connect" in w.features;
 
 /** Solana wallets installed in this browser (Wallet Standard). */
@@ -47,4 +54,45 @@ export async function signBase64(w: Wallet, account: WalletAccount, txBase64: st
   if (!feature) throw new Error(`${w.name} can't sign transactions here.`);
   const [out] = await feature.signTransaction({ account, transaction: fromB64(txBase64), chain });
   return toB64(out.signedTransaction);
+}
+
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function base58(bytes: Uint8Array): string {
+  const digits = [0];
+  for (const byte of bytes) {
+    let carry = byte;
+    for (let i = 0; i < digits.length; i++) {
+      carry += digits[i] << 8;
+      digits[i] = carry % 58;
+      carry = (carry / 58) | 0;
+    }
+    while (carry) {
+      digits.push(carry % 58);
+      carry = (carry / 58) | 0;
+    }
+  }
+  let out = "";
+  for (const byte of bytes) {
+    if (byte !== 0) break;
+    out += "1";
+  }
+  for (let i = digits.length - 1; i >= 0; i--) out += B58[digits[i]];
+  return out;
+}
+
+/**
+ * Sign a base64 transaction if the wallet can sign without sending (then the app sends it, or hands it to Jupiter).
+ * Otherwise let the wallet sign and send it itself, which is all some Mobile Wallet Adapter wallets offer.
+ */
+export async function signOrSend(
+  w: Wallet,
+  account: WalletAccount,
+  txBase64: string,
+  chain = "solana:mainnet",
+): Promise<{ signed: string } | { signature: string }> {
+  if ("solana:signTransaction" in w.features) return { signed: await signBase64(w, account, txBase64, chain) };
+  const feature = w.features["solana:signAndSendTransaction"] as SignAndSendFeature | undefined;
+  if (!feature) throw new Error(`${w.name} can't sign transactions here.`);
+  const [out] = await feature.signAndSendTransaction({ account, transaction: fromB64(txBase64), chain });
+  return { signature: base58(out.signature) };
 }
