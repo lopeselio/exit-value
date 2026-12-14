@@ -52,7 +52,7 @@ async function Table() {
       <div className="mt-8 overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
           <thead>
-            <tr className="border-b-2 border-ink text-left">
+            <tr className="border-b-2 border-edge text-left">
               <th className="py-2 pr-3 font-bold">Stock</th>
               <th className="py-2 pr-3 text-right font-bold">Price</th>
               <th className="py-2 pr-3 text-right font-bold">Market cap</th>
@@ -96,7 +96,7 @@ function Row({ r }: { r: StockExit }) {
 
 function Stat({ k, v, tone = "" }: { k: string; v: string; tone?: string }) {
   return (
-    <div className="rounded-lg border-2 border-ink bg-panel p-4">
+    <div className="rounded-lg border border-edge bg-panel p-4">
       <dt className="text-sm text-muted">{k}</dt>
       <dd className={`num mt-1 text-2xl font-black ${tone}`}>{v}</dd>
     </div>

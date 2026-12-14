@@ -30,9 +30,9 @@ export default function TokenPage({ params, searchParams }: PageProps<"/token/[m
 }
 
 const GRADE_STYLE: Record<Grade, string> = {
-  A: "bg-exit text-white",
-  B: "bg-exit-deep text-white",
-  C: "bg-caution text-ink",
+  A: "bg-exit text-on-exit",
+  B: "bg-exit-deep text-on-exit",
+  C: "bg-caution text-[#1a1203]",
   D: "bg-[#E07B00] text-white",
   F: "bg-alarm text-white",
 };
@@ -45,8 +45,8 @@ const GRADE_WORDS: Record<Grade, string> = {
 };
 const SEV: Record<Severity, { mark: string; cls: string }> = {
   bad: { mark: "✕", cls: "bg-alarm text-white" },
-  warn: { mark: "!", cls: "bg-caution text-ink" },
-  ok: { mark: "✓", cls: "bg-exit text-white" },
+  warn: { mark: "!", cls: "bg-caution text-[#1a1203]" },
+  ok: { mark: "✓", cls: "bg-exit text-on-exit" },
 };
 
 async function TokenReportView({
@@ -84,7 +84,7 @@ async function TokenReportView({
           <div className="flex items-center gap-3">
             {t.image && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={t.image} alt="" width={44} height={44} className="rounded-full border-2 border-ink bg-panel" />
+              <img src={t.image} alt="" width={44} height={44} className="rounded-full border border-edge bg-panel" />
             )}
             <div>
               <h1 className="page-title font-display">{t.symbol}</h1>
@@ -97,7 +97,7 @@ async function TokenReportView({
             </div>
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-5">
-            <div className={`flex size-24 items-center justify-center rounded-2xl border-2 border-ink font-display text-6xl font-black ${GRADE_STYLE[t.grade]}`} aria-label={`Exit grade ${t.grade}`}>
+            <div className={`rank-glow flex size-24 items-center justify-center rounded-2xl border border-edge font-display text-6xl font-black ${GRADE_STYLE[t.grade]}`} aria-label={`Exit grade ${t.grade}`}>
               {t.grade}
             </div>
             <div>
@@ -135,9 +135,9 @@ async function TokenReportView({
             const loss = s.loss ?? 0;
             const tone = loss > 0.5 ? "bg-alarm" : loss > 0.1 ? "bg-caution" : "bg-exit";
             return (
-              <div key={s.sizeUsd} className="grid grid-cols-[6.5rem_1fr_9.5rem] items-center gap-4 sm:grid-cols-[7.5rem_1fr_13rem]">
+              <div key={s.sizeUsd} className="grid grid-cols-[7.5rem_1fr_9.5rem] items-center gap-4 whitespace-nowrap sm:grid-cols-[9.5rem_1fr_14rem]">
                 <span className="num font-extrabold">Sell ${s.sizeUsd.toLocaleString("en-US")}</span>
-                <div className="h-6 overflow-hidden rounded-md border-2 border-ink bg-panel" role="img" aria-label={`Keeps ${pct(1 - loss, 0)}`}>
+                <div className="h-6 overflow-hidden rounded-md border border-edge bg-panel" role="img" aria-label={`Keeps ${pct(1 - loss, 0)}`}>
                   <div className={`h-full ${tone}`} style={{ width: `${Math.max(1, (1 - loss) * 100)}%` }} />
                 </div>
                 <span className="num text-right">
@@ -186,11 +186,11 @@ async function TokenReportView({
                 <span className="num font-bold text-trapped">{usd(t.flow.sellUsd24h)}</span> sold.{" "}
                 {t.flow.sellUsd24h > t.flow.buyUsd24h ? "More is leaving than arriving." : "More is arriving than leaving."}
               </p>
-              <div className="mt-3 h-3 overflow-hidden rounded-full border-2 border-ink bg-alarm" role="img" aria-label="Buy share of 24h volume">
+              <div className="mt-3 h-3 overflow-hidden rounded-full border border-edge bg-alarm" role="img" aria-label="Buy share of 24h volume">
                 <div className="h-full bg-exit" style={{ width: `${(t.flow.buyUsd24h / Math.max(1, t.flow.buyUsd24h + t.flow.sellUsd24h)) * 100}%` }} />
               </div>
               {t.flow.holdersSelling.length > 0 && (
-                <p className="mt-4 rounded-lg border-2 border-ink bg-caution px-3 py-2 font-bold">
+                <p className="mt-4 rounded-lg border border-edge bg-caution px-3 py-2 font-bold text-[#1a1203]">
                   Top holders selling today:{" "}
                   {t.flow.holdersSelling.slice(0, 4).map((h) => `#${h.rank} (${usd(h.usd)})`).join(", ")}
                 </p>
@@ -234,7 +234,7 @@ async function TokenReportView({
         </div>
         <div>
           <h3 className="sub-title">Read it from your program</h3>
-          <pre className="mt-2 overflow-x-auto rounded-xl border-2 border-ink bg-ink p-4 text-[13px] leading-relaxed text-[#d8f5e6]">{`// Cargo.toml: exit_value = { features = ["cpi"] }
+          <pre className="mt-2 overflow-x-auto rounded-xl border border-edge bg-[#06080c] p-4 font-mono text-[13px] leading-relaxed text-[#cfeedd]">{`// Cargo.toml: exit_value = { features = ["cpi"] }
 use exit_value::ExitPrice;
 
 #[account(
@@ -281,7 +281,7 @@ require!(!exit_price.is_stale(now, 600), Stale);`}</pre>
           </p>
           <table className="mt-4 w-full text-sm">
             <thead>
-              <tr className="border-b-2 border-ink text-left text-muted">
+              <tr className="border-b-2 border-edge text-left text-muted">
                 <th className="py-2 font-semibold">Holder</th>
                 <th className="py-2 text-right font-semibold">Share</th>
                 <th className="py-2 text-right font-semibold">Value</th>
@@ -319,7 +319,7 @@ require!(!exit_price.is_stale(now, 600), Stale);`}</pre>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="border-b-2 border-ink text-left text-muted">
+                <tr className="border-b-2 border-edge text-left text-muted">
                   <th className="py-2 font-semibold">Pool</th>
                   <th className="py-2 font-semibold">DEX</th>
                   <th className="py-2 text-right font-semibold">Liquidity</th>

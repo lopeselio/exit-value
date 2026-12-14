@@ -64,7 +64,7 @@ export function HolderAlerts({ wallet }: { wallet: string }) {
   }
 
   return (
-    <div className="rounded-lg border-2 border-ink bg-panel p-5">
+    <div className="rounded-lg border border-edge bg-panel p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="sub-title">Top holders selling</h3>
@@ -74,7 +74,7 @@ export function HolderAlerts({ wallet }: { wallet: string }) {
           type="button"
           onClick={toggle}
           aria-pressed={live}
-          className={`h-9 rounded-md border-2 border-ink px-3 text-sm font-semibold ${live ? "bg-exit text-white" : "bg-panel hover:bg-panel-2"}`}
+          className={`h-9 rounded-md border border-edge px-3 text-sm font-semibold ${live ? "bg-exit text-on-exit" : "bg-panel hover:bg-panel-2"}`}
         >
           {live ? "● Alerting" : "Alert me when one sells"}
         </button>

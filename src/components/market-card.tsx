@@ -87,7 +87,7 @@ export function MarketCard({ m }: { m: MarketView }) {
   const claim = () => withWallet((w, a) => signAndSend(`/api/markets/${m.id}/claim`, {}, w, a, "Claimed."));
 
   return (
-    <article className="rounded-xl border-2 border-ink bg-panel p-5">
+    <article className="rounded-xl border border-edge bg-panel p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted">Market #{m.id}</p>
@@ -96,16 +96,16 @@ export function MarketCard({ m }: { m: MarketView }) {
           </h3>
         </div>
         {m.outcome === "open" ? (
-          <span className="shrink-0 rounded bg-ink px-2 py-0.5 text-sm font-bold text-white">{closed ? "Settling" : left(m.endTs, m.nowSec)}</span>
+          <span className="shrink-0 rounded bg-ink px-2 py-0.5 text-sm font-bold text-bg">{closed ? "Settling" : left(m.endTs, m.nowSec)}</span>
         ) : (
-          <span className={`shrink-0 rounded px-2 py-0.5 text-sm font-bold text-white ${m.outcome === "drained" ? "bg-alarm" : "bg-exit"}`}>
+          <span className={`shrink-0 rounded px-2 py-0.5 text-sm font-bold ${m.outcome === "drained" ? "bg-alarm text-white" : "bg-exit text-on-exit"}`}>
             {m.outcome === "drained" ? "Drained" : "Held"}
           </span>
         )}
       </div>
 
       <div className="mt-4">
-        <div className="relative h-5 rounded border-2 border-ink bg-bg">
+        <div className="relative h-5 rounded border border-edge bg-bg">
           <div className={`h-full ${now != null && now <= floor ? "bg-alarm" : "bg-exit"}`} style={{ width: `${fill * 100}%` }} />
           <div className="absolute inset-y-[-6px] w-0.5 bg-ink" style={{ left: `${line * 100}%` }} title="Drain line" />
         </div>
@@ -115,11 +115,11 @@ export function MarketCard({ m }: { m: MarketView }) {
         </p>
       </div>
 
-      <div className="mt-4 flex h-8 overflow-hidden rounded border-2 border-ink text-sm font-bold">
+      <div className="mt-4 flex h-8 overflow-hidden rounded border border-edge text-sm font-bold">
         <div className="flex items-center bg-alarm px-2 text-white" style={{ width: `${Math.max(15, yesShare * 100)}%` }}>
           Drain {Math.round(yesShare * 100)}%
         </div>
-        <div className="flex flex-1 items-center justify-end bg-exit px-2 text-white">Hold {100 - Math.round(yesShare * 100)}%</div>
+        <div className="flex flex-1 items-center justify-end bg-exit px-2 text-on-exit">Hold {100 - Math.round(yesShare * 100)}%</div>
       </div>
       <p className="num mt-1 text-sm text-muted">
         {sol(m.yesLamports)} on drain · {sol(m.noLamports)} on hold
@@ -133,19 +133,19 @@ export function MarketCard({ m }: { m: MarketView }) {
             inputMode="decimal"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="num h-10 w-24 rounded-lg border-2 border-ink/80 bg-bg px-2 font-bold outline-none focus:border-exit"
+            className="num h-10 w-24 rounded-lg border border-edge/80 bg-bg px-2 font-bold outline-none focus:border-exit"
           />
           <span className="text-sm text-muted">SOL</span>
-          <button type="button" onClick={() => bet("yes")} disabled={status.kind === "busy"} className="h-10 rounded-lg border-2 border-ink bg-alarm px-3 font-extrabold text-white disabled:opacity-60">
+          <button type="button" onClick={() => bet("yes")} disabled={status.kind === "busy"} className="h-10 rounded-lg border border-edge bg-alarm px-3 font-extrabold text-white disabled:opacity-60">
             Bet drain
           </button>
-          <button type="button" onClick={() => bet("no")} disabled={status.kind === "busy"} className="h-10 rounded-lg border-2 border-ink bg-exit px-3 font-extrabold text-white disabled:opacity-60">
+          <button type="button" onClick={() => bet("no")} disabled={status.kind === "busy"} className="h-10 rounded-lg border border-edge bg-exit px-3 font-extrabold text-on-exit disabled:opacity-60">
             Bet hold
           </button>
         </div>
       )}
       {m.outcome !== "open" && (
-        <button type="button" onClick={claim} disabled={status.kind === "busy"} className="mt-4 h-10 rounded-lg border-2 border-ink bg-ink px-3 font-extrabold text-white disabled:opacity-60">
+        <button type="button" onClick={claim} disabled={status.kind === "busy"} className="mt-4 h-10 rounded-lg border border-edge bg-ink px-3 font-extrabold text-bg disabled:opacity-60">
           Claim winnings
         </button>
       )}
@@ -153,7 +153,7 @@ export function MarketCard({ m }: { m: MarketView }) {
       {picking && (
         <div className="mt-3 flex flex-wrap gap-2">
           {wallets.map((w) => (
-            <button key={w.name} type="button" onClick={() => picking(w)} className="flex items-center gap-2 rounded-lg border-2 border-ink bg-bg px-3 py-1.5 text-sm font-bold">
+            <button key={w.name} type="button" onClick={() => picking(w)} className="flex items-center gap-2 rounded-lg border border-edge bg-bg px-3 py-1.5 text-sm font-bold">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={w.icon} alt="" width={16} height={16} />
               {w.name}

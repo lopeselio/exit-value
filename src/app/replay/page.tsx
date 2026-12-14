@@ -138,7 +138,7 @@ async function Playbook() {
 
 function Stat({ k, v, tone = "" }: { k: string; v: string; tone?: string }) {
   return (
-    <div className="rounded-lg border-2 border-ink bg-panel p-3">
+    <div className="rounded-lg border border-edge bg-panel p-3">
       <dt className="text-sm text-muted">{k}</dt>
       <dd className={`num mt-1 text-lg font-extrabold ${tone}`}>{v}</dd>
     </div>

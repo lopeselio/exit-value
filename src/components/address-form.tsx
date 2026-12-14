@@ -35,9 +35,9 @@ export function AddressForm({ initial = "" }: { initial?: string; compact?: bool
           placeholder="Paste a Solana wallet address"
           spellCheck={false}
           autoComplete="off"
-          className="num h-12 min-w-0 flex-1 rounded-lg border-2 border-ink/80 bg-panel px-3 text-[15px] outline-none placeholder:text-muted focus:border-exit"
+          className="num h-12 min-w-0 flex-1 rounded-lg border border-edge/80 bg-panel px-3 text-[15px] outline-none placeholder:text-muted focus:border-exit"
         />
-        <button type="submit" className="h-12 rounded-lg bg-ink px-5 text-[15px] font-extrabold text-panel hover:bg-exit-deep">
+        <button type="submit" className="h-12 rounded-lg bg-ink px-5 text-[15px] font-extrabold text-bg hover:bg-exit-deep">
           Check exits
         </button>
       </div>

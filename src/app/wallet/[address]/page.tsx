@@ -31,9 +31,9 @@ const BG: Record<Tier, string> = { liquid: "bg-liquid", thin: "bg-thin", trapped
 const tierOf = (h: number): Tier => (h >= 0.5 ? "trapped" : h >= 0.05 ? "thin" : "liquid");
 
 const GRADE_STYLE: Record<WalletGrade, string> = {
-  A: "bg-exit text-white",
-  B: "bg-exit-deep text-white",
-  C: "bg-caution text-ink",
+  A: "bg-exit text-on-exit",
+  B: "bg-exit-deep text-on-exit",
+  C: "bg-caution text-[#1a1203]",
   D: "bg-[#E07B00] text-white",
   F: "bg-alarm text-white",
 };
@@ -87,7 +87,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
             {short(address)} on Solscan ↗
           </a>
           <div className="mt-3 flex items-center gap-4">
-            <div className={`flex size-16 shrink-0 items-center justify-center rounded-xl border-2 border-ink font-display text-4xl font-black ${GRADE_STYLE[grade]}`} aria-label={`Exit grade ${grade}`} title="Exit grade: how much of the displayed value survives a sale">
+            <div className={`flex size-16 shrink-0 items-center justify-center rank-glow rounded-xl border border-edge font-display text-4xl font-black ${GRADE_STYLE[grade]}`} aria-label={`Exit grade ${grade}`} title="Exit grade: how much of the displayed value survives a sale">
               {grade}
             </div>
             <h1 className="font-display text-3xl font-black tracking-tight sm:text-[40px] sm:leading-[1.05]">
@@ -109,7 +109,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
         <Stat label="Exit value" value={usd(exitTotal)} hint="If sold now, after slippage and fees" highlight sources={[SRC.jupiter, SRC.reserves]} />
         <Stat label="Lost on the way out" value={`−${pct(haircut)}`} hint={`${usd(markTotal - exitTotal)} disappears on the way out`} tone={tierOf(haircut)} sources={[SRC.balances, SRC.jupiter, SRC.reserves]} />
       </section>
-      <HaircutBar positions={positions} total={markTotal} />
+      <HaircutBar positions={positions} total={markTotal} exit={exitTotal} />
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
           {trapped.length > 0 ? (
@@ -123,7 +123,7 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
         </p>
         <div className="flex flex-wrap gap-2">
           {report.trappedUsd + positions.filter((p) => p.tier === "thin").length > 0 && (
-            <Link href={`/wallet/${address}/rescue`} className="inline-flex h-9 items-center rounded-md border-2 border-ink bg-exit px-3 text-sm font-extrabold text-white hover:bg-exit-deep">
+            <Link href={`/wallet/${address}/rescue`} className="inline-flex h-9 items-center rounded-md border border-edge bg-exit px-3 text-sm font-extrabold text-on-exit hover:bg-exit-deep">
               Rescue plan
             </Link>
           )}
@@ -338,7 +338,7 @@ async function InsightSections({ address, report }: { address: string; report: R
             title="Dead bags"
             sub="Tokens worth less than $1 each. They clutter your wallet, and each one keeps a token account open that locks up a little SOL rent."
           />
-          <div className="overflow-hidden rounded-lg border-2 border-ink bg-panel">
+          <div className="overflow-hidden rounded-lg border border-edge bg-panel">
             <div className="caution-tape h-2" />
             <div className="grid gap-6 p-5 md:grid-cols-[auto_1fr] md:items-center">
               <div>
@@ -411,13 +411,13 @@ async function SafetySection({ address }: { address: string }) {
         ) : (
           <>
             {poisoned.length > 0 && (
-              <p className="mb-3 rounded-lg border-2 border-ink bg-alarm px-3 py-2 font-bold text-white">
+              <p className="mb-3 rounded-lg border border-edge bg-alarm px-3 py-2 font-bold text-white">
                 You sent funds to {poisoned.length} look-alike address{poisoned.length > 1 ? "es" : ""}. Check these payments.
               </p>
             )}
             <ul className="space-y-2">
               {s.fakeExits.slice(0, 6).map((f) => (
-                <li key={f.lookalike} className="rounded-lg border-2 border-ink bg-panel p-4 text-sm">
+                <li key={f.lookalike} className="rounded-lg border border-edge bg-panel p-4 text-sm">
                   <p className="num">
                     <span className="font-bold text-trapped">{f.lookalike.slice(0, 6)}…{f.lookalike.slice(-6)}</span>{" "}
                     <span className="text-muted">imitates</span>{" "}
@@ -484,7 +484,7 @@ function Stat({ label, value, hint, highlight, tone, sources }: { label: string;
   );
 }
 
-function HaircutBar({ positions, total }: { positions: Position[]; total: number }) {
+function HaircutBar({ positions, total, exit }: { positions: Position[]; total: number; exit: number }) {
   if (total <= 0) return null;
   const by = (t: Tier) => positions.filter((p) => p.tier === t).reduce((s, p) => s + p.markUsd, 0);
   const parts: [Tier, string, number][] = [
@@ -493,15 +493,23 @@ function HaircutBar({ positions, total }: { positions: Position[]; total: number
     ["trapped", "Trapped (>50%)", by("trapped")],
   ];
   return (
-    <div className="mt-5">
-      <div className="flex h-2 overflow-hidden rounded-full bg-line" role="img" aria-label="Share of displayed value by liquidity tier">
-        {parts.map(([t, , v]) => (v > 0 ? <div key={t} className={BG[t]} style={{ width: `${(v / total) * 100}%` }} /> : null))}
+    <div className="pane mt-5 p-4">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="font-bold">Exit health</span>
+        <span className="num">
+          <span className="font-bold text-exit">{usd(exit)}</span>
+          <span className="text-muted"> / {usd(total)} · {pct(exit / total, 0)} survives a sale</span>
+        </span>
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+      <div className="hp-track mt-2" role="img" aria-label={`Exit health: ${pct(exit / total, 0)} of the displayed value survives a sale`}>
+        <div className="hp-fill" style={{ width: `${Math.max(1, Math.min(100, (exit / total) * 100))}%` }} />
+        <div className="hp-ticks" />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
         {parts.map(([t, label, v]) => (
           <span key={t} className="flex items-center gap-1.5">
             <span className={`inline-block size-2 rounded-full ${BG[t]}`} />
-            {label} <span className="num text-ink/80">{pct(v / total, 0)}</span>
+            {label} <span className="num text-muted-strong">{pct(v / total, 0)}</span>
           </span>
         ))}
       </div>
@@ -568,7 +576,7 @@ function Skeleton() {
 
 function backDoor(b: BackDoor, i: number) {
   return (
-    <li key={`${b.kind}-${b.mint}-${i}`} className="rounded-lg border-2 border-ink bg-panel p-4">
+    <li key={`${b.kind}-${b.mint}-${i}`} className="rounded-lg border border-edge bg-panel p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-bold">
           <Link href={`/token/${b.mint}`} className="hover:text-exit-deep">{b.symbol}</Link>{" "}

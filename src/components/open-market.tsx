@@ -35,7 +35,7 @@ export function OpenMarket({ pool }: { pool: string }) {
     router.refresh();
   }
 
-  const select = "h-9 rounded-lg border-2 border-ink/80 bg-bg px-2 text-sm font-bold";
+  const select = "h-9 rounded-lg border border-edge/80 bg-bg px-2 text-sm font-bold";
   return (
     <div className="flex flex-wrap items-center gap-2">
       <label className="sr-only" htmlFor={`t-${pool}`}>Drain threshold</label>
@@ -50,7 +50,7 @@ export function OpenMarket({ pool }: { pool: string }) {
           <option key={v} value={v}>within {l}</option>
         ))}
       </select>
-      <button type="button" onClick={open} disabled={state.busy} className="h-9 rounded-lg border-2 border-ink bg-ink px-3 text-sm font-extrabold text-white disabled:opacity-60">
+      <button type="button" onClick={open} disabled={state.busy} className="h-9 rounded-lg border border-edge bg-ink px-3 text-sm font-extrabold text-bg disabled:opacity-60">
         {state.busy ? "Opening on-chain…" : "Open market"}
       </button>
       {state.error && <span className="text-sm font-bold text-trapped">{state.error}</span>}

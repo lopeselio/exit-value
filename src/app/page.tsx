@@ -66,7 +66,7 @@ export default function Home() {
         <div className="flex flex-col items-center gap-6 lg:items-end">
           <ExitSign />
           <div className="flex items-end gap-3 lg:mr-8">
-            <p className="mb-6 max-w-[14rem] rounded-xl border-2 border-ink bg-panel px-3 py-2 text-sm font-semibold">
+            <p className="mb-6 max-w-[14rem] rounded-xl border border-edge bg-panel px-3 py-2 text-sm font-semibold">
               Skinks drop their tail to escape. Know your exit before you need it.
             </p>
             <Skip mood="escaping" size={190} />
@@ -74,7 +74,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="radar" className="border-y-2 border-ink bg-panel">
+      <section id="radar" className="border-y-2 border-edge bg-panel">
         <div className="mx-auto max-w-6xl px-5 py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -87,7 +87,7 @@ export default function Home() {
             <Skip mood="nervous" size={120} />
           </div>
           <div className="mt-6">
-            <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-ink/90" />}>
+            <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-panel-2" />}>
               <TrapRadar />
             </Suspense>
           </div>
@@ -109,7 +109,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto mb-20 max-w-6xl px-5">
-        <div className="overflow-hidden rounded-xl border-2 border-ink bg-panel">
+        <div className="overflow-hidden rounded-xl border border-edge bg-panel">
           <div className="caution-tape h-3" />
           <div className="grid gap-6 p-6 md:grid-cols-[auto_1fr] md:items-center">
             <Skip mood="chill" size={170} />

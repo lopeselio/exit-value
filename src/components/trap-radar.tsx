@@ -24,15 +24,15 @@ export async function TrapRadar() {
 
   const STATUS = {
     trap: { text: "Trap", cls: "bg-alarm text-white" },
-    narrow: { text: "Narrow", cls: "bg-caution text-ink" },
-    open: { text: "Open", cls: "bg-exit text-white" },
+    narrow: { text: "Narrow", cls: "bg-caution text-[#1a1203]" },
+    open: { text: "Open", cls: "bg-exit text-on-exit" },
   } as const;
 
   return (
-    <div className="overflow-x-auto rounded-xl border-2 border-ink bg-ink text-panel">
+    <div className="overflow-x-auto pane">
       <table className="w-full min-w-[720px] text-[15px]">
         <thead>
-          <tr className="border-b border-white/15 text-left text-sm text-white/60">
+          <tr className="border-b border-edge text-left text-sm text-muted">
             <th className="px-4 py-3 font-semibold">Token</th>
             <th className="px-4 py-3 text-right font-semibold">Market cap</th>
             <th className="px-4 py-3 text-right font-semibold">Pool liquidity</th>
@@ -43,20 +43,20 @@ export async function TrapRadar() {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.token} className="border-b border-white/10 last:border-0">
+            <tr key={r.token} className="border-b border-line last:border-0">
               <td className="px-4 py-3">
                 <Link href={`/token/${r.token}`} className="flex items-center gap-2.5 font-extrabold hover:text-sol-green">
                   {r.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={r.image} alt="" width={22} height={22} className="rounded-full bg-white/10" />
+                    <img src={r.image} alt="" width={22} height={22} className="rounded-full bg-panel-2" />
                   ) : (
-                    <span className="inline-block size-[22px] rounded-full bg-white/10" />
+                    <span className="inline-block size-[22px] rounded-full bg-panel-2" />
                   )}
                   {r.symbol}
                 </Link>
               </td>
               <td className="num px-4 py-3 text-right">{usd(r.fdvUsd)}</td>
-              <td className="num px-4 py-3 text-right text-white/70">{usd(r.reserveUsd)}</td>
+              <td className="num px-4 py-3 text-right text-muted-strong">{usd(r.reserveUsd)}</td>
               <td className="num px-4 py-3 text-right">{pct(r.ratio)}</td>
               <td className="num px-4 py-3 text-right">{pct(r.loss10k)}</td>
               <td className="px-4 py-3 text-right">

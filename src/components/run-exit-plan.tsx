@@ -63,7 +63,7 @@ export function RunExitPlan({ mint, symbol, usd, token2022 }: { mint: string; sy
         <select
           value={into}
           onChange={(e) => setInto(e.target.value)}
-          className="h-10 rounded-lg border-2 border-ink bg-bg px-3 font-semibold"
+          className="h-10 rounded-lg border border-edge bg-bg px-3 font-semibold"
         >
           <option value="">USDC</option>
           {stocks && stocks.length > 0 && (
@@ -144,7 +144,7 @@ function RecurringPlan({ mint, usd }: { mint: string; usd: number }) {
     }
   }
 
-  const button = "h-11 rounded-lg border-2 border-ink bg-exit px-4 font-extrabold text-white hover:bg-exit-deep disabled:opacity-60";
+  const button = "h-11 rounded-lg border border-edge bg-exit px-4 font-extrabold text-on-exit hover:bg-exit-deep disabled:opacity-60";
 
   return (
     <div className="mt-4">
@@ -169,7 +169,7 @@ function RecurringPlan({ mint, usd }: { mint: string; usd: number }) {
           ) : (
             <div className="mt-2 flex flex-wrap gap-2">
               {wallets.map((w) => (
-                <button key={w.name} type="button" onClick={() => build(w)} className="flex items-center gap-2 rounded-lg border-2 border-ink bg-bg px-3 py-2 text-sm font-bold hover:bg-panel-2">
+                <button key={w.name} type="button" onClick={() => build(w)} className="flex items-center gap-2 rounded-lg border border-edge bg-bg px-3 py-2 text-sm font-bold hover:bg-panel-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={w.icon} alt="" width={18} height={18} className="rounded" />
                   {w.name}
@@ -197,7 +197,7 @@ function RecurringPlan({ mint, usd }: { mint: string; usd: number }) {
             <button type="button" className={button} disabled={step.s === "signing"} onClick={() => sign(step.built)}>
               {step.s === "signing" ? `Waiting for ${session?.wallet.name}…` : `Sign in ${session?.wallet.name}`}
             </button>
-            <button type="button" className="h-11 rounded-lg border-2 border-ink px-4 font-bold" onClick={() => setStep({ s: "idle" })}>
+            <button type="button" className="h-11 rounded-lg border border-edge px-4 font-bold" onClick={() => setStep({ s: "idle" })}>
               Cancel
             </button>
           </div>
@@ -205,7 +205,7 @@ function RecurringPlan({ mint, usd }: { mint: string; usd: number }) {
       )}
 
       {step.s === "done" && (
-        <div className="rounded-lg border-2 border-ink bg-exit/10 p-3">
+        <div className="rounded-lg border border-edge bg-exit/10 p-3">
           <p className="font-bold text-exit-deep">Exit order is live.</p>
           <p className="mt-1 text-sm">
             <a className="underline" href={`https://solscan.io/tx/${step.signature}`} target="_blank" rel="noreferrer">View transaction</a>
@@ -251,7 +251,7 @@ function SellChunk({ mint, symbol, usd, into }: { mint: string; symbol: string; 
   const wallets = useSolanaWallets({ signing: true });
   const [step, setStep] = useState<ChunkStep>({ s: "idle" });
   const [session, setSession] = useState<{ wallet: Wallet; account: WalletAccount } | null>(null);
-  const button = "h-11 rounded-lg border-2 border-ink bg-exit px-4 font-extrabold text-white hover:bg-exit-deep disabled:opacity-60";
+  const button = "h-11 rounded-lg border border-edge bg-exit px-4 font-extrabold text-on-exit hover:bg-exit-deep disabled:opacity-60";
 
   async function build(w: Wallet) {
     setStep({ s: "building" });
@@ -312,7 +312,7 @@ function SellChunk({ mint, symbol, usd, into }: { mint: string; symbol: string; 
           ) : (
             <div className="mt-2 flex flex-wrap gap-2">
               {wallets.map((w) => (
-                <button key={w.name} type="button" onClick={() => build(w)} className="flex items-center gap-2 rounded-lg border-2 border-ink bg-bg px-3 py-2 text-sm font-bold hover:bg-panel-2">
+                <button key={w.name} type="button" onClick={() => build(w)} className="flex items-center gap-2 rounded-lg border border-edge bg-bg px-3 py-2 text-sm font-bold hover:bg-panel-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={w.icon} alt="" width={18} height={18} className="rounded" />
                   {w.name}
@@ -347,7 +347,7 @@ function SellChunk({ mint, symbol, usd, into }: { mint: string; symbol: string; 
             <button type="button" className={button} disabled={step.s === "signing"} onClick={() => sign(step.built)}>
               {step.s === "signing" ? `Waiting for ${session?.wallet.name}…` : `Sign in ${session?.wallet.name}`}
             </button>
-            <button type="button" className="h-11 rounded-lg border-2 border-ink px-4 font-bold" onClick={() => setStep({ s: "idle" })}>
+            <button type="button" className="h-11 rounded-lg border border-edge px-4 font-bold" onClick={() => setStep({ s: "idle" })}>
               Cancel
             </button>
           </div>
@@ -355,7 +355,7 @@ function SellChunk({ mint, symbol, usd, into }: { mint: string; symbol: string; 
       )}
 
       {step.s === "done" && (
-        <div className="rounded-lg border-2 border-ink bg-exit/10 p-3">
+        <div className="rounded-lg border border-edge bg-exit/10 p-3">
           <p className="font-bold text-exit-deep">{step.built.into ? `Swapped into ${step.built.into.symbol}.` : "Chunk sold."} Next one at the pace above.</p>
           <p className="mt-1 text-sm">
             <a className="underline" href={`https://solscan.io/tx/${step.signature}`} target="_blank" rel="noreferrer">View transaction</a>

@@ -34,7 +34,7 @@ export function ExitPlanner({
   const oneShotLoss = size > 0 && depthUsd > 0 ? 1 - (depthUsd / 2) / (depthUsd / 2 + size) : 0;
 
   return (
-    <div className="rounded-xl border-2 border-ink bg-panel p-5">
+    <div className="rounded-xl border border-edge bg-panel p-5">
       <label htmlFor="plan-size" className="font-bold">
         I want to sell
       </label>
@@ -45,7 +45,7 @@ export function ExitPlanner({
           inputMode="decimal"
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
-          className="num h-12 w-44 rounded-lg border-2 border-ink/80 bg-bg px-3 text-xl font-extrabold outline-none focus:border-exit"
+          className="num h-12 w-44 rounded-lg border border-edge/80 bg-bg px-3 text-xl font-extrabold outline-none focus:border-exit"
         />
         <span className="text-muted">of {symbol}</span>
       </div>

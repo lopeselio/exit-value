@@ -19,7 +19,7 @@ export default function MarketsPage() {
         CoinGecko liquidity and settle against it: drain wins the moment the pool falls below the line, hold wins if it&apos;s
         still above at the deadline. Winners split the losing side.
       </p>
-      <p className="mt-3 max-w-2xl rounded-lg border-2 border-ink bg-caution/30 px-3 py-2 text-sm">
+      <p className="mt-3 max-w-2xl rounded-lg border border-edge bg-caution/30 px-3 py-2 text-sm">
         Runs on Solana devnet with free test SOL. Switch your wallet to devnet and get SOL from{" "}
         <a className="font-bold underline" href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>.{" "}
         <a className="font-bold underline" href={explorer("address", PROGRAM_ID.toBase58())} target="_blank" rel="noreferrer">Program</a>
@@ -97,7 +97,7 @@ async function OpenList() {
   const pools = (await getTrendingSolanaPools().catch(() => [])).filter((p) => p.reserveUsd >= 1_000).slice(0, 8);
   if (pools.length === 0) return <p className="mt-4 text-muted">Trending pools are unavailable right now.</p>;
   return (
-    <ul className="mt-4 divide-y divide-line rounded-xl border-2 border-ink bg-panel">
+    <ul className="mt-4 divide-y divide-line rounded-xl border border-edge bg-panel">
       {pools.map((p) => (
         <li key={p.pool} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>

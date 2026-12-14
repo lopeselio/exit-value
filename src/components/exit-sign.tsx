@@ -30,7 +30,7 @@ export function Pictogram({ size = 48, color = "#fff", className = "" }: { size?
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <span className="relative inline-flex h-8 w-11 items-center justify-center overflow-hidden rounded-[5px] bg-exit ring-2 ring-ink">
+      <span className="relative inline-flex h-8 w-11 items-center justify-center overflow-hidden rounded-[5px] bg-sign ring-1 ring-edge">
         <Pictogram size={34} />
         <span className="sol-stripe absolute inset-x-0 bottom-0 h-[3px]" />
       </span>

@@ -121,7 +121,7 @@ export function DrainWatch({ wallet, current }: { wallet: string; current: Snap[
           type="button"
           onClick={toggle}
           aria-pressed={live}
-          className={`h-9 rounded-md px-3 text-sm font-semibold ${live ? "border-2 border-ink bg-exit text-white" : "border-2 border-ink bg-panel text-ink hover:bg-panel-2"}`}
+          className={`h-9 rounded-md px-3 text-sm font-semibold ${live ? "border border-edge bg-exit text-on-exit" : "border border-edge bg-panel text-ink hover:bg-panel-2"}`}
         >
           {live ? "● Watching live" : "Watch live + notify me"}
         </button>

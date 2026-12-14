@@ -58,12 +58,12 @@ export function ConnectWallet() {
       <button
         type="button"
         onClick={() => (wallets.length === 1 ? connect(wallets[0]) : setOpen((o) => !o))}
-        className="h-12 whitespace-nowrap rounded-lg border-2 border-ink bg-exit px-4 text-[15px] font-extrabold text-white hover:bg-exit-deep"
+        className="h-12 whitespace-nowrap rounded-lg border border-edge bg-exit px-4 text-[15px] font-extrabold text-on-exit hover:bg-exit-deep"
       >
         {busy ? `Connecting ${busy}…` : wallets.length === 1 ? `Connect ${wallets[0].name}` : "Connect wallet"}
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border-2 border-ink bg-panel p-2 shadow-xl">
+        <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-edge bg-panel p-2 shadow-xl">
           {wallets.length === 0 ? (
             <p className="p-2 text-xs leading-relaxed text-muted">
               No Solana wallet found in this browser. Install{" "}

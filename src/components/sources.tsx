@@ -4,14 +4,14 @@ export function Sources({ items, align = "left" }: { items: [api: string, what: 
     <span className="group relative inline-flex align-middle">
       <button
         type="button"
-        className="rounded-full border border-line bg-panel px-2 py-0.5 text-[11px] font-bold text-muted hover:border-ink hover:text-ink focus-visible:border-ink focus-visible:text-ink focus-visible:outline-none"
+        className="rounded-full border border-line bg-panel px-2 py-0.5 text-[11px] font-bold text-muted hover:border-edge hover:text-ink focus-visible:border-edge focus-visible:text-ink focus-visible:outline-none"
         aria-label="Data sources"
       >
         Sources
       </button>
       <span
         role="tooltip"
-        className={`invisible absolute top-full z-20 mt-2 w-80 rounded-lg border-2 border-ink bg-panel p-3 text-left text-xs font-normal text-ink opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 ${align === "right" ? "right-0" : "left-0"}`}
+        className={`invisible absolute top-full z-20 mt-2 w-80 rounded-lg border border-edge bg-panel p-3 text-left text-xs font-normal text-ink opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 ${align === "right" ? "right-0" : "left-0"}`}
       >
         {items.map(([api, what]) => (
           <span key={api} className="block py-1">

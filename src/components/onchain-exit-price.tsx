@@ -32,7 +32,7 @@ export function OnchainExitPrice({ mint, symbol, initial, pda }: { mint: string;
   }
 
   return (
-    <div className="rounded-xl border-2 border-ink bg-panel p-5">
+    <div className="rounded-xl border border-edge bg-panel p-5">
       {e ? (
         <>
           <p className="text-sm text-muted">
@@ -70,7 +70,7 @@ export function OnchainExitPrice({ mint, symbol, initial, pda }: { mint: string;
         <p className="text-muted">No exit price for {symbol} on-chain yet.</p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={publish} disabled={state.busy} className="h-10 rounded-lg border-2 border-ink bg-ink px-4 font-extrabold text-white disabled:opacity-60">
+        <button type="button" onClick={publish} disabled={state.busy} className="h-10 rounded-lg border border-edge bg-ink px-4 font-extrabold text-bg disabled:opacity-60">
           {state.busy ? "Publishing…" : e ? "Refresh on-chain" : "Publish to Solana"}
         </button>
         <a className="text-sm font-bold underline" href={`https://explorer.solana.com/address/${pda}?cluster=devnet`} target="_blank" rel="noreferrer">

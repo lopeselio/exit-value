@@ -85,7 +85,7 @@ export function ReplayPlayer({ r }: { r: ReplayView }) {
   }[status];
 
   return (
-    <div className="rounded-xl border-2 border-ink bg-panel p-4">
+    <div className="rounded-xl border border-edge bg-panel p-4">
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -93,7 +93,7 @@ export function ReplayPlayer({ r }: { r: ReplayView }) {
             if (now >= t1) setNow(t0);
             setPlaying((p) => !p);
           }}
-          className="h-10 rounded-lg border-2 border-ink bg-ink px-4 text-sm font-extrabold text-white"
+          className="h-10 rounded-lg border border-edge bg-ink px-4 text-sm font-extrabold text-bg"
         >
           {playing ? "Pause" : now >= t1 ? "Replay" : "Play"}
         </button>
