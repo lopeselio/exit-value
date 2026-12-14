@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono, Overpass } from "next/font/google";
 import { Logo } from "@/components/exit-sign";
+import { MobileWallet } from "@/components/mobile-wallet";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
+        <MobileWallet />
         <header className="sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-md">
           <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3" aria-label="Main">
             <Link href="/" aria-label="Exit Value home">
