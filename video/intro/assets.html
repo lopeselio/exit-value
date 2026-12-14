@@ -20,8 +20,15 @@ html,body{margin:0;background:transparent;font-family:Geist,system-ui,sans-serif
 .lt .b{background:#13161b;padding:14px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px;font-size:24px;font-weight:600}
 .lt .b small{font-size:20px;color:#858d9b;font-weight:500}
 .pill{display:inline-flex;align-items:center;gap:12px;background:#13161b;border:1px solid #232832;border-radius:999px;padding:12px 22px 12px 14px;font-size:26px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.pill i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#9945ff,#14f195)}
-.pill.cg i{border-radius:50%;background:#8dc63f}
+.pill img{height:30px;width:auto;display:block}
+.logos{display:flex;align-items:center;gap:26px;margin-top:22px}
+.logos img{height:46px;width:auto;display:block}
+.sol{display:flex;align-items:center;gap:12px;font-size:34px;font-weight:700;letter-spacing:-.02em}
+.sol img{height:30px}
+.lockup{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:46px}
+.lockup img{height:64px;width:auto}
+.lockup .sol{font-size:48px;gap:16px}.lockup .sol img{height:42px}
+.lockup span.x{font-size:40px;color:#858d9b;font-weight:500}
 </style></head><body><div id="stage"></div>
 <script>
 const q = new URLSearchParams(location.search).get("a");
@@ -49,11 +56,13 @@ const A = {
   built: `<div class="card"><div class="k">What I built</div><div class="h">Exit Value.<br>Priced on the way out.</div>
     <div class="chips"><span>Exit value</span><span>Rescue plan</span><span>Exit into stocks</span><span>Live drains</span><span>Rug replay</span></div></div>`,
   stack: `<div class="card"><div class="k">Built on</div><div class="h">CoinGecko data.<br>Solana rails.</div>
-    <div class="chips"><span class="cg">CoinGecko onchain API</span><span class="sol">Jupiter</span><span class="sol">Blinks</span><span class="sol">Anchor program</span></div></div>`,
+    <div class="logos"><img src="logos/coingecko-api-lockup.svg" alt="CoinGecko API"><div class="sol"><img src="logos/solana.svg" alt="">Solana</div></div>
+    <div class="chips"><span class="sol">Jupiter</span><span class="sol">Blinks</span><span class="sol">Anchor program</span></div></div>`,
   name: `<div class="lt"><div class="a"><b>Elio Lopes</b><span>Founder, Exit Value</span></div><div class="b">@ElioCodes on X<small>github.com/lopeselio</small></div></div>`,
-  tag: `<div class="pill cg"><i></i>Data by CoinGecko API</div>`,
-  badge: `<div class="pill"><i></i>Built on Solana</div>`,
-  final: `<div style="text-align:center;font-weight:700;letter-spacing:-.04em;line-height:1.02;color:#fff;font-size:120px;text-shadow:0 10px 40px rgba(0,0,0,.6)">Know your exit<br><span style="color:#2ee59d">before you need it.</span></div>`,
+  tag: `<div class="pill"><img src="logos/coingecko-symbol.svg" alt="">Data by CoinGecko API</div>`,
+  badge: `<div class="pill"><img src="logos/solana.svg" alt="">Built on Solana</div>`,
+  final: `<div style="text-align:center;font-weight:700;letter-spacing:-.04em;line-height:1.02;color:#fff;font-size:120px;text-shadow:0 10px 40px rgba(0,0,0,.6)">Know your exit<br><span style="color:#2ee59d">before you need it.</span>
+    <div class="lockup" style="letter-spacing:0;text-shadow:none"><span class="x">Data by</span><img src="logos/coingecko-api-lockup.svg" alt="CoinGecko API"><span class="x">on</span><div class="sol"><img src="logos/solana.svg" alt="">Solana</div></div></div>`,
 };
 const m = q.match(/^skip(\d)([oc])$/);
 document.getElementById("stage").innerHTML = m ? skip(+m[1], m[2] === "o") : A[q];
