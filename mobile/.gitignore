@@ -1,0 +1,15 @@
+build/
+app/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.idsig
+.gradle/
+gradle*
+settings.gradle
+build.gradle
+local.properties
+manifest-checksum.txt
+store-files/
+.test-keystore-pass
