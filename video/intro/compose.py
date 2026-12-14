@@ -134,7 +134,14 @@ vals = dict(l.split("=", 1) for l in probe("-select_streams", "v", "-show_entrie
 sw, sh = int(vals["width"]), int(vals["height"])
 if abs(int(float(vals.get("rotation", 0)))) in (90, 270):
     sw, sh = sh, sw
-dec = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-i", SRC, "-vf", f"fps={FPS}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
+# Portrait phone footage: keep the top part (head and shoulders) so you fill the frame and the desk drops out.
+# --top=0.62 sets how much of the height to keep.
+vf = f"fps={FPS}"
+if sh > sw:
+    keep = float(opts.get("top", 0.62))
+    sh = int(sh * keep) // 2 * 2
+    vf = f"crop={sw}:{sh}:0:0,{vf}"
+dec = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-i", SRC, "-vf", vf, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
 n = int(DUR * FPS)
 enc = subprocess.Popen(
     ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
@@ -143,8 +150,9 @@ enc = subprocess.Popen(
     stdin=subprocess.PIPE,
 )
 
-mask_s = face_s = hand_s = None
+mask_s = face_s = hand_s = fade = None
 last_hand_t = -9.0
+side_left, card_y = True, None
 i = 0
 while True:
     buf = dec.stdout.read(sw * sh * 3)
@@ -159,6 +167,9 @@ while True:
     m = cv2.GaussianBlur(seg.segment_for_video(img, ts).confidence_masks[0].numpy_view().astype(np.float32), (0, 0), 2.2)
     mask_s = m if mask_s is None else mask_s * 0.45 + m * 0.55
     alpha = np.clip((mask_s - 0.35) / 0.4, 0, 1)
+    if fade is None or fade.shape[0] != alpha.shape[0]:
+        fade = np.clip((alpha.shape[0] - np.arange(alpha.shape[0])) / (alpha.shape[0] * 0.12), 0, 1)[:, None]
+    alpha = alpha * fade
     k = H / fh
     pw = int(fw * k)
     person = cv2.resize(fr, (pw, H))
@@ -207,12 +218,18 @@ while True:
         if s <= 0:
             continue
         c = cards[key]
-        if hand_s and t - last_hand_t < 0.6:
-            tx, ty = hand_s[0] - c.shape[1] / 2, hand_s[1] - c.shape[0] - 30
-        else:   # no hand in view: park beside you
-            tx, ty = W - c.shape[1] - 90, H * 0.26
+        # Beside your head, on the side of your raised hand, at the hand's height; never over Skip.
+        fx, fy, fsz = face_s if face_s else (W / 2, H * 0.3, 200)
+        half = fsz * 1.15
+        left = hand_s[0] < fx if (hand_s and t - last_hand_t < 0.6) else side_left
+        side_left = left
+        tx = fx - half - 50 - c.shape[1] if left else fx + half + 50
+        hy = hand_s[1] if (hand_s and t - last_hand_t < 0.6) else fy + fsz
+        ty = hy - c.shape[0] * 0.6
         tx = min(max(tx, 30), W - c.shape[1] - 30)
-        ty = min(max(ty, 40), H - c.shape[0] - 150) + 8 * np.sin(t * 2.4)
+        ty = min(max(ty, 110), H - c.shape[0] - 150) + 8 * np.sin(t * 2.4)
+        card_y = ty if card_y is None else card_y * 0.85 + ty * 0.15   # glide, don't jump
+        ty = card_y
         cs = scaled(c, s)
         paste(frame, cs, tx + (c.shape[1] - cs.shape[1]) / 2, ty + (c.shape[0] - cs.shape[0]) / 2)
 
