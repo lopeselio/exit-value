@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Overpass, Overpass_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Overpass } from "next/font/google";
 import { Logo } from "@/components/exit-sign";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
 const overpass = Overpass({ variable: "--font-overpass", subsets: ["latin"], weight: ["400", "600", "800", "900"] });
-const overpassMono = Overpass_Mono({ variable: "--font-overpass-mono", subsets: ["latin"], weight: ["400", "600", "700"] });
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://exit-value-seven.vercel.app"),
@@ -17,17 +18,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${overpass.variable} ${overpassMono.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${overpass.variable} ${geist.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
-        <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
-          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-2.5" aria-label="Main">
+        <header className="sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-md">
+          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3" aria-label="Main">
             <Link href="/" aria-label="Exit Value home">
               <Logo />
             </Link>
-            <div className="flex items-center gap-1 overflow-x-auto text-[13px] font-semibold text-muted-strong">
+            <div className="flex items-center gap-0.5 overflow-x-auto text-sm font-medium text-muted">
               {[
                 ["/#radar", "Trap radar"],
                 ["/drains", "Live drains"],
@@ -35,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 ["/stocks", "Stocks"],
                 ["/markets", "Drain markets"],
               ].map(([href, label]) => (
-                <Link key={href} href={href} className="whitespace-nowrap rounded-md px-2.5 py-1.5 hover:bg-panel-2 hover:text-ink">
+                <Link key={href} href={href} className="whitespace-nowrap rounded-full px-3 py-1.5 transition-colors hover:bg-panel-2 hover:text-ink">
                   {label}
                 </Link>
               ))}

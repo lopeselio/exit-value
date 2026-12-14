@@ -34,7 +34,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         <Pictogram size={34} />
         <span className="sol-stripe absolute inset-x-0 bottom-0 h-[3px]" />
       </span>
-      {!compact && <span className="font-display text-[19px] font-black leading-none tracking-tight text-ink">Exit Value</span>}
+      {!compact && <span className="font-sign text-[18px] font-black leading-none tracking-tight text-ink">Exit Value</span>}
     </span>
   );
 }
@@ -51,7 +51,7 @@ export function ExitSign({ label = "EXIT", className = "" }: { label?: string; c
         <span className="block w-[84px] sm:w-[150px]">
           <Pictogram size={150} className="h-auto w-full" />
         </span>
-        <span className="font-display text-[52px] font-black leading-none tracking-tight text-white sm:text-[88px]">{label}</span>
+        <span className="font-sign text-[52px] font-[900] leading-none tracking-tight text-white sm:text-[88px]">{label}</span>
         <svg viewBox="0 0 60 60" className="size-10 sm:size-16" aria-hidden="true">
           <path d="M8 30 H46 M30 12 L48 30 L30 48" stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

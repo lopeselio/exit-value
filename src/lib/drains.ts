@@ -74,7 +74,7 @@ function assess(p: DexPool, events: { kind: "add" | "remove"; volumeUsd: number;
 
 export async function scanDrains(): Promise<DrainScan> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours"); // ~80 CoinGecko calls per scan, so refresh at most hourly
   const lists = await Promise.all(DEXES.flatMap((d) => Array.from({ length: PAGES }, (_, i) => getDexPools(d, i + 1).catch(() => []))));
   const seen = new Set<string>();
   const pools = lists.flat().filter((p) => !seen.has(p.pool) && seen.add(p.pool));

@@ -25,7 +25,7 @@ export function ThemeToggle() {
           /* storage unavailable */
         }
       }}
-      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-edge bg-panel px-2.5 text-xs font-bold text-muted-strong hover:text-ink"
+      className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-full border border-edge bg-panel px-3 text-xs font-medium text-muted hover:text-ink"
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
     >

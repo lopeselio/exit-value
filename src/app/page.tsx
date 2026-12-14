@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { scanDrains } from "@/lib/drains";
 import { Suspense } from "react";
 import { AddressForm } from "@/components/address-form";
 import { ConnectWallet } from "@/components/connect-wallet";
@@ -36,10 +37,10 @@ export default function Home() {
     <>
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-14 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
         <div>
-          <h1 className="font-display text-[44px] font-black leading-[0.98] tracking-[-0.02em] sm:text-[64px]">
+          <h1 className="text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">
             What&apos;s your wallet worth on the way out?
           </h1>
-          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted">
+          <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-muted">
             Wallets price every token at its last trade. Sell a long-tail bag into a thin pool and the price slides
             under you. Exit Value shows what you&apos;d really walk away with.
           </p>
@@ -54,7 +55,7 @@ export default function Home() {
             Or try a real wallet:{" "}
             {SAMPLES.map((s, i) => (
               <span key={s.address}>
-                <Link href={`/wallet/${s.address}`} className="num font-semibold text-ink underline decoration-exit decoration-2 underline-offset-4 hover:text-exit-deep">
+                <Link href={`/wallet/${s.address}`} className="num font-medium text-ink underline decoration-exit/60 underline-offset-4 hover:text-exit">
                   {short(s.address)}
                 </Link>{" "}
                 ({s.note}){i < SAMPLES.length - 1 ? ", " : "."}
@@ -64,9 +65,14 @@ export default function Home() {
           <p className="mt-2 text-sm text-muted">Read-only. Connecting shares your public address and never asks you to sign.</p>
         </div>
         <div className="flex flex-col items-center gap-6 lg:items-end">
-          <ExitSign />
+          <div className="relative">
+            <ExitSign />
+            <Suspense fallback={null}>
+              <HeroChips />
+            </Suspense>
+          </div>
           <div className="flex items-end gap-3 lg:mr-8">
-            <p className="mb-6 max-w-[14rem] rounded-xl border border-edge bg-panel px-3 py-2 text-sm font-semibold">
+            <p className="mb-6 max-w-[14rem] rounded-2xl border border-edge bg-panel px-3.5 py-2.5 text-sm text-muted-strong">
               Skinks drop their tail to escape. Know your exit before you need it.
             </p>
             <Skip mood="escaping" size={190} />
@@ -74,14 +80,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="radar" className="border-y-2 border-edge bg-panel">
+      <section id="radar" className="border-y border-line bg-panel/50">
         <div className="mx-auto max-w-6xl px-5 py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="section-title font-display">Trap radar</h2>
               <p className="mt-2 max-w-2xl text-muted">
                 Trending Solana tokens, ranked by how little of their market cap their pools can actually pay out.
-                Updated every minute.
+                Updated hourly.
               </p>
             </div>
             <Skip mood="nervous" size={120} />
@@ -127,3 +133,28 @@ export default function Home() {
     </>
   );
 }
+
+/** Live figures floating around the sign: what's draining right now and the latest replayed rug. */
+async function HeroChips() {
+  const s = await scanDrains().catch(() => null);
+  const draining = s?.drains.filter((d) => d.status === "draining") ?? [];
+  const top = draining[0];
+  const chip = "num absolute hidden items-center gap-2 whitespace-nowrap rounded-full border border-edge bg-panel/95 px-3 py-1.5 text-xs shadow-xl backdrop-blur sm:inline-flex";
+  return (
+    <>
+      {draining.length > 0 && (
+        <Link href="/drains" className={`${chip} -left-6 -top-4 hover:border-exit`}>
+          <span className="size-1.5 rounded-full bg-thin" />
+          {draining.length} pools draining now
+        </Link>
+      )}
+      {top && (
+        <Link href={`/replay?pool=${top.pool}`} className={`${chip} -bottom-4 right-6 hover:border-exit`}>
+          <span className="font-sans font-medium">{top.name}</span>
+          <span className="text-trapped">−{Math.round(Math.min(top.pulledPct, 1) * 100)}% liquidity</span>
+        </Link>
+      )}
+    </>
+  );
+}
+

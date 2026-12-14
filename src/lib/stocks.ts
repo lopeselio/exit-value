@@ -40,7 +40,7 @@ async function solanaMint(id: string): Promise<string | null> {
  */
 export async function loadStockExits(limit = 16): Promise<StockExit[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const coins = await cg<{ id: string; symbol: string; name: string; image: string; current_price: number; market_cap: number }[]>(
     `/coins/markets?vs_currency=usd&category=xstocks-ecosystem&order=market_cap_desc&per_page=${limit}`,
   );

@@ -64,7 +64,7 @@ interface PnlResponse {
 /** Top holdings by USD value (one page of up to 100), Solana only. */
 export async function getSolanaBalances(wallet: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<BalancesResponse>(`/onchain/wallets/${wallet}/balances`, {
     networks: "solana",
     sort: "value_usd_desc",
@@ -77,7 +77,7 @@ export async function getSolanaBalances(wallet: string) {
 /** Per-token PnL. Failure here should not break the page, so callers may catch. */
 export async function getSolanaPnl(wallet: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<PnlResponse>(`/onchain/wallets/${wallet}/pnl`, {
     networks: "solana",
     sort: "unrealized_pnl_usd_desc",
@@ -97,7 +97,7 @@ export interface Holder {
 /** Top holders of a token (Solana max 40). Analyst+. */
 export async function getTopHolders(token: string, n = 20): Promise<Holder[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<{ data: { attributes: { holders: Holder[] } } }>(
     `/onchain/networks/solana/tokens/${token}/top_holders`,
     { holders: n },
@@ -129,7 +129,7 @@ interface PoolResource {
 /** A token's top pools on Solana, most liquid first. */
 export async function getTokenPools(token: string): Promise<PoolSummary[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<{ data: PoolResource[] }>(`/onchain/networks/solana/tokens/${token}/pools`, { page: 1 });
   return (r.data ?? []).map(({ attributes: a, relationships }) => ({
     address: a.address,
@@ -160,7 +160,7 @@ export interface LiquidityEvent {
  */
 export async function getLiquidityEvents(pool: string): Promise<LiquidityEvent[] | null> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   try {
     const r = await cg<{ data: { attributes: Record<string, string> }[] }>(
       `/onchain/networks/solana/pools/${pool}/liquidity_events`,
@@ -191,7 +191,7 @@ export interface TokenInfo {
 
 export async function getTokenInfo(token: string): Promise<TokenInfo> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<{ data: { attributes: TokenInfo } }>(`/onchain/networks/solana/tokens/${token}/info`);
   return r.data.attributes;
 }
@@ -209,7 +209,7 @@ export interface TokenMarket {
 
 export async function getTokenMarket(token: string): Promise<TokenMarket> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<{ data: { attributes: TokenMarket } }>(`/onchain/networks/solana/tokens/${token}`);
   return r.data.attributes;
 }
@@ -227,7 +227,7 @@ export interface Trader {
 /** Biggest current holders among traders, with their PnL (tokens created after Sep 2023). */
 export async function getTopTraders(token: string): Promise<Trader[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<{ data: { attributes: { traders: Trader[] } } }>(
     `/onchain/networks/solana/tokens/${token}/top_traders`,
     { traders: 20, sort: "token_balance_desc" },
@@ -249,7 +249,7 @@ export interface TrendingPool {
 
 export async function getTrendingSolanaPools(): Promise<TrendingPool[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<{
     data: { attributes: { address: string; name: string; reserve_in_usd: string | null; fdv_usd: string | null; market_cap_usd: string | null; price_change_percentage: Record<string, string | null>; pool_created_at: string | null }; relationships: { base_token: { data: { id: string } } } }[];
     included?: { id: string; attributes: { address: string; symbol: string; image_url: string | null } }[];
@@ -274,7 +274,7 @@ export async function getTrendingSolanaPools(): Promise<TrendingPool[]> {
 /** The wallet's least valuable holdings: dust and dead tokens. */
 export async function getDustBalances(wallet: string) {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<BalancesResponse>(`/onchain/wallets/${wallet}/balances`, {
     networks: "solana",
     sort: "value_usd_asc",
@@ -298,7 +298,7 @@ export interface Transfer {
 /** Token transfers in and out of a wallet over the last 30 days (up to 600). Native SOL isn't included yet. */
 export async function getWalletTransfers(wallet: string): Promise<Transfer[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const to = Math.floor(Date.now() / 1000);
   const from = to - 30 * 24 * 3600;
   const out: Transfer[] = [];
@@ -327,7 +327,7 @@ export interface PoolTrade {
 /** The last 24h of trades in a pool (up to 300), optionally above a size. */
 export async function getPoolTrades(pool: string, minUsd = 0): Promise<PoolTrade[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<{ data: { attributes: PoolTrade }[] }>(`/onchain/networks/solana/pools/${pool}/trades`, {
     trade_volume_in_usd_greater_than: minUsd,
   });
@@ -337,7 +337,7 @@ export async function getPoolTrades(pool: string, minUsd = 0): Promise<PoolTrade
 /** 24h buy and sell volume for a pool. */
 export async function getPoolFlow(pool: string): Promise<{ buyUsd24h: number; sellUsd24h: number }> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<{ data: { attributes: { buy_volume_usd?: Record<string, string>; sell_volume_usd?: Record<string, string> } } }>(
     `/onchain/networks/solana/pools/${pool}`,
     { include_volume_breakdown: "true" },
@@ -351,7 +351,7 @@ export async function getPoolFlow(pool: string): Promise<{ buyUsd24h: number; se
 /** USD prices for up to 100 Solana mints. */
 export async function getTokenPrices(mints: string[]): Promise<Record<string, number>> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   if (mints.length === 0) return {};
   const r = await cg<{ data: { attributes: { token_prices: Record<string, string | null> } } }>(
     `/onchain/simple/networks/solana/token_price/${mints.slice(0, 100).join(",")}`,
@@ -387,7 +387,7 @@ export async function getPoolLive(pool: string): Promise<PoolLive> {
 /** Cached view of a pool for display (name and liquidity, refreshed every few minutes). */
 export async function getPoolSnapshot(pool: string): Promise<PoolLive> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   return getPoolLive(pool);
 }
 
@@ -431,7 +431,7 @@ export interface DexPool {
 /** A DEX's busiest Solana pools by 24h volume. */
 export async function getDexPools(dex: string, page = 1): Promise<DexPool[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("hours");
   const r = await cg<{
     data: {
       attributes: { address: string; name: string; reserve_in_usd: string | null; pool_created_at: string; price_change_percentage?: { h24?: string } };

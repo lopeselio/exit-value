@@ -4,14 +4,18 @@ export function Sources({ items, align = "left" }: { items: [api: string, what: 
     <span className="group relative inline-flex align-middle">
       <button
         type="button"
-        className="rounded-full border border-line bg-panel px-2 py-0.5 text-[11px] font-bold text-muted hover:border-edge hover:text-ink focus-visible:border-edge focus-visible:text-ink focus-visible:outline-none"
+        className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-medium text-muted hover:bg-panel-2 hover:text-ink focus-visible:bg-panel-2 focus-visible:text-ink focus-visible:outline-none"
         aria-label="Data sources"
       >
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M8 7.2v3.6M8 5.1v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
         Sources
       </button>
       <span
         role="tooltip"
-        className={`invisible absolute top-full z-20 mt-2 w-80 rounded-lg border border-edge bg-panel p-3 text-left text-xs font-normal text-ink opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 ${align === "right" ? "right-0" : "left-0"}`}
+        className={`invisible absolute top-full z-20 mt-2 w-80 rounded-xl border border-edge bg-panel p-3 text-left text-xs font-normal text-ink opacity-0 shadow-2xl transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 ${align === "right" ? "right-0" : "left-0"}`}
       >
         {items.map(([api, what]) => (
           <span key={api} className="block py-1">

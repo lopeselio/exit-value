@@ -132,7 +132,7 @@ export function DrainWatch({ wallet, current }: { wallet: string; current: Snap[
       {live && (
         <div className="mt-4 border-t border-line pt-4">
           <p className="text-sm text-muted">
-            Checking every minute while this tab is open{lastPoll ? ` · updated ${new Date(lastPoll).toLocaleTimeString()}` : "…"}. You&apos;ll get
+            Checking while this tab is open{lastPoll ? ` · updated ${new Date(lastPoll).toLocaleTimeString()}` : "…"}. You&apos;ll get
             a notification if a pool loses 10%+ of its liquidity or a position slips a tier.
           </p>
           <ChangeList changes={liveChanges} empty="Nothing has moved since you started watching." />

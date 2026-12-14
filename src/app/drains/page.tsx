@@ -25,7 +25,7 @@ export default function DrainsPage() {
       </Suspense>
       <p className="mt-8 max-w-3xl text-sm text-muted">
         Pool sizes 24 hours ago are estimated as liquidity now plus what was withdrawn since; swaps also move reserves. A pull
-        is a fact from the chain, not a verdict: teams rebalance and migrate pools too. Data by CoinGecko API, refreshed every few minutes.
+        is a fact from the chain, not a verdict: teams rebalance and migrate pools too. Data by CoinGecko API, refreshed hourly.
       </p>
     </div>
   );
