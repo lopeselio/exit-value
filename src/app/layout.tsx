@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono, Overpass } from "next/font/google";
 import { Logo } from "@/components/exit-sign";
@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   description:
     "Wallets price long-tail tokens at the last trade. Exit Value shows what you'd actually get if you sold, who's ahead of you in the exit queue, and which pools are draining.",
 };
+
+export const viewport: Viewport = { themeColor: "#0b0d10", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
