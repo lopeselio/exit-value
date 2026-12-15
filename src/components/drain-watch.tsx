@@ -35,6 +35,7 @@ const ago = (ms: number) => {
   return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
 };
 
+const usdShort = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${Math.round(n)}`);
 const pctFmt = (x: number) => `${x > 0 ? "+" : ""}${(x * 100).toFixed(1)}%`;
 
 export function DrainWatch({ wallet, current }: { wallet: string; current: Snap[] }) {
@@ -104,6 +105,20 @@ export function DrainWatch({ wallet, current }: { wallet: string; current: Snap[
   async function toggle() {
     if (!live && "Notification" in window && Notification.permission === "default") {
       await Notification.requestPermission();
+    }
+    // Confirm with what's being watched, so you know alerts work before anything moves.
+    if (!live && "Notification" in window && Notification.permission === "granted") {
+      const held = current.filter((c) => c.markUsd >= 1 && c.reserveUsd > 0);
+      // Your biggest position in the worst tier, ignoring dust.
+      const worth = held.filter((c) => c.markUsd >= 50);
+      const thinnest = [...(worth.length ? worth : held)].sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.markUsd - a.markUsd)[0];
+      new Notification("Drain watch is on", {
+        body:
+          `Watching the pools behind ${held.length} of your positions.` +
+          (thinnest ? ` Thinnest: ${thinnest.symbol}, ${thinnest.tier}, ${usdShort(thinnest.reserveUsd)} in its pools.` : "") +
+          " You'll be pinged if one loses 10%+ of its liquidity.",
+        icon: "/icon.svg",
+      });
     }
     setLive((l) => !l);
   }
