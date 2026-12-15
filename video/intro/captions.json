@@ -1,0 +1,8 @@
+[
+ [0.10, 3.85, "Your wallet prices every memecoin at its last trade."],
+ [3.90, 6.55, "Try to sell, and the thin pool eats a third of it."],
+ [6.58, 7.98, "So I built Exit Value."],
+ [8.03, 11.35, "It prices your wallet on the way out and plans the exit."],
+ [11.40, 14.55, "It runs on CoinGecko's on-chain data and Solana:"],
+ [14.58, 17.95, "Jupiter, Blinks and our own Anchor program."]
+]
