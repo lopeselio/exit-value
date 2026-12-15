@@ -1,6 +1,7 @@
 """Time every shot of script.json and write timeline.js.
 
-  python3 build.py
+  python3 build.py                              # script.json
+  EV_SCRIPT=script-part2.json python3 build.py  # another cut
 
 Each shot lasts long enough for its voice-over (real lengths from voice.json once `node voice.mjs` has run,
 otherwise WPS words a second) and to play its part of the screen recording at no more than MAXRATE x speed (or the item's own "rate").
@@ -19,7 +20,7 @@ def frames(name):
 
 
 def main():
-    shots = json.load(open(os.path.join(HERE, "script.json")))
+    shots = json.load(open(os.path.join(HERE, os.environ.get("EV_SCRIPT", "script.json"))))
     vpath = os.path.join(HERE, "voice.json")
     voice = json.load(open(vpath)) if os.path.exists(vpath) else {}
     t = LEAD

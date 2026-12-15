@@ -24,7 +24,9 @@ def find(*names):
 
 MUSIC = Path(os.environ["EV_MUSIC"]) if os.environ.get("EV_MUSIC") else find("music.mp3", "music.m4a", "music.wav")
 # The composed founder note (intro/compose.py) if it has been made, otherwise the raw camera clip.
-INTRO = find("out/intro-full.mp4", "out/intro-founder.mp4", "hand/intro.mov", "hand/intro.mp4")
+# EV_INTRO=none renders a cut without the opening; EV_OUT names the file (default Exit-Value-Demo).
+INTRO = None if os.environ.get("EV_INTRO") == "none" else find("out/intro-full.mp4", "out/intro-founder.mp4", "hand/intro.mov", "hand/intro.mp4")
+NAME = os.environ.get("EV_OUT", "Exit-Value-Demo")
 
 
 def serve():
@@ -129,7 +131,7 @@ def all_parts(parts=4):
     else:
         fc.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{DUR}[a]")
     ff(*src, "-filter_complex", ";".join(fc), "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(OUT / "demo-sound.mp4"))
-    final = OUT / "Exit-Value-Demo.mp4"
+    final = OUT / f"{NAME}.mp4"
     if INTRO:
         # Intro first: scaled into 1920x1080 (letterboxed if needed), 30 fps, its own voice, then the demo.
         v = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0b0d10,fps=30,format=yuv420p,setsar=1"
