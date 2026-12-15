@@ -78,11 +78,17 @@ export async function scanDrains(): Promise<DrainScan> {
   const lists = await Promise.all(DEXES.flatMap((d) => Array.from({ length: PAGES }, (_, i) => getDexPools(d, i + 1).catch(() => []))));
   const seen = new Set<string>();
   const pools = lists.flat().filter((p) => !seen.has(p.pool) && seen.add(p.pool));
+  // No pools means CoinGecko failed: throw so an empty scan is never cached as "nothing draining".
+  if (pools.length === 0) throw new Error("No pools from CoinGecko");
   const now = Math.floor(Date.now() / 1000);
   const found = await mapLimit(pools, 8, async (p) => {
     const ev = await getLiquidityEvents(p.pool).catch(() => null);
     return ev ? assess(p, ev, now) : null;
   });
+  if (found.every((d) => d === null) && pools.length > 0) {
+    const anyRead = await getLiquidityEvents(pools[0].pool).then(() => true, () => false);
+    if (!anyRead) throw new Error("Liquidity events unavailable from CoinGecko");
+  }
   const drains = found
     .filter((d): d is Drain => d != null)
     .sort((a, b) =>
