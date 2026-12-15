@@ -107,6 +107,46 @@ Exit Value is also an MCP server, so trading agents can check the way out before
 
 Nothing is signed or sent by the server. Set `EXIT_VALUE_MCP_KEY` to require a bearer token.
 
+## System design
+
+Each diagram shows one module's data flow, step by step, with a colour key at the bottom: CoinGecko API, Jupiter and other Solana protocols, Solana onchain, Exit Value itself, and what you get. The diagrams are generated from [`scripts/diagrams/flows.json`](scripts/diagrams/flows.json) by [`scripts/diagrams/render.py`](scripts/diagrams/render.py).
+
+**Architecture.** One Next.js server on Vercel, reached from the web app, AI agents (MCP) and Blinks. API keys never leave the server.
+
+![How Exit Value fits together](docs/diagrams/architecture.gif)
+
+**Exit value.** Wallet balances bring each token's total pool liquidity. The biggest positions are priced with a live Jupiter quote for the whole balance, and the rest with a constant-product pool model.
+
+![Exit value data flow](docs/diagrams/exit-value.gif)
+
+**Exit queue and rescue plan.** Top holders who hold more than you sell first; you sell into what's left. The rescue plan compares dumping now with chunks under 2% impact, paced to 20% of daily buy volume, and runs as a Jupiter recurring order signed in your wallet.
+
+![Exit queue and rescue plan data flow](docs/diagrams/exit-queue.gif)
+
+**Drain watch, live drains and alerts.** One drain rule (liquidity pulled, sellers piling in, price dropping) runs on the pools behind your positions, on the busiest pools right now, and on past rugs. Alerts arrive as browser notifications.
+
+![Drain watch data flow](docs/diagrams/drains.gif)
+
+**Loans and LP positions.** Kamino and Jupiter Lend loans, and Meteora and Orca LP positions, are broken into legs and each leg is priced at its full size with a Jupiter quote.
+
+![Loans and LP positions data flow](docs/diagrams/defi.gif)
+
+**Token exit check and trap radar.** CoinGecko token data, Solana RPC (Token-2022 extensions, delegates) and a Jupiter quote ladder feed the exit safety checks and the A–F grade, which also powers the Blink and Trap radar.
+
+![Token exit check data flow](docs/diagrams/token-check.gif)
+
+**Exit into stocks.** Each safe chunk can swap straight into a tokenized stock. Both legs are priced first, and the exact unsigned swap is simulated on mainnet before you sign.
+
+![Exit into stocks data flow](docs/diagrams/stocks.gif)
+
+**On Solana.** The `exit_value` program publishes exit prices other programs can read, and runs drain markets opened and settled from CoinGecko pool liquidity.
+
+![Exit price oracle and drain markets](docs/diagrams/onchain.gif)
+
+**MCP server.** AI agents get the same engine as tools. `plan_exit` returns an unsigned swap and `preview_transaction` simulates it; the agent's own wallet signs.
+
+![MCP server data flow](docs/diagrams/mcp.gif)
+
 ## How it works
 
 1. **Balances**: CoinGecko returns each token's balance, price, and `total_reserve_in_usd` (liquidity across all of its pools).
