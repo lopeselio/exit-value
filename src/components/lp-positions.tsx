@@ -47,7 +47,8 @@ export function LpPositions({ positions, sources }: { positions: LpPosition[]; s
                   <td className="num py-3 pr-3 text-muted">
                     {p.legs.filter((l) => l.amount > 0).map((l) => (
                       <span key={l.mint} className="block">
-                        {amount(l.amount)} {l.symbol}: {usd(l.markUsd)} → <span className={l.exitUsd < l.markUsd * 0.9 ? "text-trapped" : "text-ink"}>{usd(l.exitUsd)}</span>
+                        {amount(l.amount)} {l.symbol}: {usd(l.markUsd)} →{" "}
+                        <span className={l.exitUsd < l.markUsd * 0.9 ? "text-trapped" : "text-ink"}>{l.how === "none" && l.markUsd > 0 ? "no route" : usd(l.exitUsd)}</span>
                       </span>
                     ))}
                     {p.feesUsd > 0.5 && <span className="block">Unclaimed fees: {usd(p.feesUsd)}</span>}

@@ -3,7 +3,7 @@ import { Sources } from "@/components/sources";
 import { amount, pct, usd } from "@/lib/format";
 import type { Loan } from "@/lib/kamino";
 
-const QUOTED = { quote: "live Jupiter quote", model: "CoinGecko pool model", stable: "stablecoin", none: "no way out found" } as const;
+const QUOTED = { quote: "live Jupiter quote", model: "CoinGecko pool model", stable: "stablecoin", none: "Jupiter quote: no route for selling it all at once" } as const;
 
 function Row({ k, v, tone = "" }: { k: string; v: string; tone?: string }) {
   return (
@@ -68,7 +68,7 @@ export function Loans({ loans, sources }: { loans: Loan[]; sources: [string, str
                 )}{" "}
                 {main && (
                   <span className="text-muted">
-                    {amount(main.amount)} {main.symbol} priced with a {QUOTED[main.how]}.
+                    {main.how === "none" ? `${amount(main.amount)} ${main.symbol}: ${QUOTED.none}.` : `${amount(main.amount)} ${main.symbol} priced with a ${QUOTED[main.how]}.`}
                   </span>
                 )}
               </p>

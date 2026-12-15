@@ -34,6 +34,8 @@ export async function valueLeg(mint: string, amount: number, fallback: { symbol?
   if (STABLES.has(mint)) return { ...base, exitUsd: markUsd, how: "stable" };
   const q = markUsd >= 1 ? await quoteSellToUsdc(mint, raw(amount, decimals)) : null;
   if (q?.ok) return { ...base, exitUsd: Math.min(q.outUsd, markUsd), how: "quote" };
+  // No route at this size means there's no way to sell it all at once, as everywhere else in Exit Value.
+  if (q && q.reason === "no-route") return { ...base, exitUsd: 0, how: "none" };
   const reserve = Number(m?.total_reserve_in_usd ?? 0);
   return { ...base, exitUsd: reserve > 0 ? exitValue(markUsd, reserve) : 0, how: reserve > 0 ? "model" : "none" };
 }
