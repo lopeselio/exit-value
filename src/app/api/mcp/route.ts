@@ -1,6 +1,7 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { buildChunk, ChunkError } from "@/lib/chunk";
+import { loadDefi } from "@/lib/defi";
 import { scanDrains } from "@/lib/drains";
 import { exitValue } from "@/lib/exit";
 import { isSolanaAddress, loadReport } from "@/lib/report";
@@ -36,6 +37,57 @@ async function run<T>(fn: () => Promise<T>) {
 
 const handler = createMcpHandler(
   (server) => {
+    server.registerTool(
+      "defi_positions",
+      {
+        title: "Loans and liquidity positions at exit value",
+        description:
+          "A Solana wallet's lending loans and liquidity positions, valued at what the tokens inside would really sell for. Loans: collateral at the protocol's oracle price vs. sold now, loan-to-value both ways, and liquidation headroom at exit value (negative means past the liquidation line once the collateral has to be sold). Liquidity positions: on paper vs. withdrawn and sold.",
+        inputSchema: z.object({ wallet: address.describe("Wallet address") }),
+        annotations: READ,
+      },
+      ({ wallet }) =>
+        run(async () => {
+          const d = await loadDefi(wallet);
+          const atRisk = d.loans.filter((l) => l.bufferAtExit <= 0).length;
+          const lpPaper = d.lps.reduce((s, p) => s + p.markUsd, 0), lpExit = d.lps.reduce((s, p) => s + p.exitUsd, 0);
+          return ok(
+            [
+              d.loans.length ? `${d.loans.length} loan(s)${atRisk ? `, ${atRisk} past the liquidation line at exit value` : ""}.` : "No loans found.",
+              d.lps.length ? `${d.lps.length} liquidity position(s): $${Math.round(lpPaper).toLocaleString("en-US")} on paper, about $${Math.round(lpExit).toLocaleString("en-US")} if withdrawn and sold.` : "No liquidity positions found.",
+              d.unavailable.length ? `Couldn't read: ${d.unavailable.join(", ")}.` : "",
+            ].filter(Boolean).join(" "),
+            {
+              wallet,
+              loans: d.loans.map((l) => ({
+                protocol: l.protocol,
+                kind: l.kind,
+                obligation: l.obligation,
+                collateral: l.collateral.map((c) => ({ mint: c.mint, symbol: c.symbol, amount: c.amount, atOracleUsd: round(c.markUsd, 0), ifSoldUsd: round(c.exitUsd, 0), priced: c.how })),
+                debt: l.debt.map((x) => ({ mint: x.mint, symbol: x.symbol, amount: x.amount, usd: round(x.usd, 0) })),
+                ltvPct: pct(l.ltvAtPrice),
+                ltvAtExitPct: pct(l.ltvAtExit),
+                liquidationLtvPct: pct(l.liquidationLtv),
+                headroomPct: pct(l.bufferAtPrice),
+                headroomAtExitPct: pct(l.bufferAtExit),
+                keepAfterRepayUsd: round(l.netAtExit, 0),
+              })),
+              liquidity: d.lps.map((p) => ({
+                protocol: p.protocol,
+                position: p.id,
+                pool: p.pool,
+                name: p.name,
+                inRange: p.inRange,
+                tokens: p.legs.map((l) => ({ mint: l.mint, symbol: l.symbol, amount: l.amount, onPaperUsd: round(l.markUsd, 0), ifSoldUsd: round(l.exitUsd, 0) })),
+                onPaperUsd: round(p.markUsd, 0),
+                ifWithdrawnAndSoldUsd: round(p.exitUsd, 0),
+              })),
+              unavailable: d.unavailable,
+            },
+          );
+        }),
+    );
+
     server.registerTool(
       "can_i_sell",
       {
