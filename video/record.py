@@ -41,6 +41,31 @@ CURSOR = """
 })();
 """
 
+# Browser notifications are drawn by the OS, outside the page, so the screencast can't see them. This shows each one the
+# app sends, with the app's own title and text, as a macOS-style banner in the corner of the page.
+NOTIFY = """
+(() => {
+  const show = (title, opts) => {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;top:14px;right:14px;width:356px;z-index:2147483646;border-radius:16px;padding:12px 14px;display:flex;gap:11px;'
+      + 'background:rgba(246,246,248,.94);backdrop-filter:blur(20px);box-shadow:0 10px 34px rgba(0,0,0,.45);color:#111;'
+      + 'font:13px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;transform:translateX(400px);transition:transform .45s cubic-bezier(.2,.9,.3,1.15)';
+    const icon = (opts && opts.icon) || '/icon.svg';
+    box.innerHTML = `<img src="${icon}" style="width:36px;height:36px;border-radius:9px;background:#0b0d10;flex:none">`
+      + `<div style="min-width:0"><div style="display:flex;justify-content:space-between;color:#555;font-size:11.5px"><span>Google Chrome · exit-value-seven.vercel.app</span><span>now</span></div>`
+      + `<div style="font-weight:700;margin-top:1px"></div><div style="color:#222"></div></div>`;
+    box.querySelectorAll('div > div')[1].textContent = title;
+    box.querySelectorAll('div > div')[2].textContent = (opts && opts.body) || '';
+    document.documentElement.appendChild(box);
+    requestAnimationFrame(() => requestAnimationFrame(() => (box.style.transform = 'translateX(0)')));
+    setTimeout(() => { box.style.transform = 'translateX(400px)'; setTimeout(() => box.remove(), 600); }, 6500);
+  };
+  class N { constructor(t, o) { show(t, o); } static get permission() { return 'granted'; } static requestPermission() { return Promise.resolve('granted'); } }
+  N.prototype.close = () => {};
+  window.Notification = N;
+})();
+"""
+
 ICON = "data:image/svg+xml;base64," + base64.b64encode(
     b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0f2a1f"/><path d="M9 11h14v10H9z" fill="none" stroke="#14f195" stroke-width="2.5"/><circle cx="19" cy="16" r="2" fill="#14f195"/></svg>'
 ).decode()
@@ -313,22 +338,45 @@ def oracle(pg):
 
 
 def markets(pg):
+    """Claim a settled market the demo wallet won, open a new market on a trending pool, then bet on it. All devnet."""
     pg.goto(URL + "/markets"); pg.locator(f"#market-{MARKET}").wait_for(timeout=120_000); wait(2.5)
     yield
-    wait(1.8)
+    wait(1.4)
     card = pg.locator(f"#market-{MARKET}")
     y = card.evaluate("(e) => e.getBoundingClientRect().top")
-    scroll(pg, y - 70, 1.4); wait(1.6)
-    click(pg, card.locator(f"#amt-{MARKET}"), 0.2)
+    scroll(pg, y - 70, 1.4); wait(1.4)
+    if card.get_by_role("button", name="Claim winnings").count():
+        click(pg, card.get_by_role("button", name="Claim winnings"), 0.4)
+        pick = pg.get_by_role("button", name="Demo wallet")
+        if pick.count():
+            click(pg, pick, 0.3)
+        try:
+            card.get_by_text(re.compile(r"^(Claimed\.|.*claimed.*)$", re.I)).first.wait_for(timeout=60_000)
+        except Exception:
+            print("  (claim did not confirm in time)")
+        wait(2.4)
+    scroll_to(pg, "Open a market", 70, 1.6); wait(1.2)
+    row = pg.locator("div", has=pg.get_by_role("button", name="Open market")).filter(has_text="liquidity").last
+    first = pg.get_by_role("button", name="Open market").first
+    sel = pg.locator("select[id^='d-']").first
+    glide_to = sel.bounding_box(); glide(pg, glide_to["x"] + 60, glide_to["y"] + 18, 0.8)
+    sel.select_option("3600"); wait(0.8)
+    click(pg, first, 0.3)
+    pg.wait_for_url(re.compile(r"#market-\d+$"), timeout=90_000)
+    mid = pg.url.rsplit("-", 1)[1]
+    new = pg.locator(f"#market-{mid}")
+    new.wait_for(timeout=60_000); wait(1.2)
+    y = new.evaluate("(e) => e.getBoundingClientRect().top")
+    scroll(pg, y - 70, 1.2); wait(1.6)
+    click(pg, new.locator(f"#amt-{mid}"), 0.2)
     pg.keyboard.press("Meta+A"); pg.keyboard.press("Backspace")
-    pg.keyboard.type("0.005", delay=120)
-    wait(0.6)
-    click(pg, card.get_by_role("button", name="Bet hold"), 0.4)
+    pg.keyboard.type("0.005", delay=120); wait(0.5)
+    click(pg, new.get_by_role("button", name="Bet drain"), 0.4)
     pick = pg.get_by_role("button", name="Demo wallet")
     if pick.count():
         click(pg, pick, 0.3)
     try:
-        pg.get_by_text("View on explorer").first.wait_for(timeout=60_000)
+        new.get_by_text("View on explorer").first.wait_for(timeout=60_000)
     except Exception:
         print("  (bet did not confirm in time)")
     wait(3.5)
@@ -441,7 +489,61 @@ def lp(pg):
     scroll_to(pg, "Can I sell?", 60, 1.4); wait(1.0)
     glide(pg, 1050, 420, 1.2); wait(2.6)
 
-SCENES = {f.__name__: f for f in [connect, wallet, queue, rescue, loans, lp, token, plan, stockexit, blink, drains, replay, stocks, oracle, markets]}
+
+ALERT_WALLET = "J2iegTG1JetVeYjpCmdeh2tTCMANB1ZDRiGCf24SmgHH"  # sample wallet on the landing page; top holders sold today
+
+
+def landing_alerts(pg):
+    pg.goto(URL + "/"); pg.get_by_role("button", name="Notify me when a pool starts draining").wait_for(timeout=120_000); wait(2.5)
+    yield
+    wait(1.6)
+    glide(pg, 980, 180, 1.0); wait(1.2)           # the live "pools draining now" chips
+    click(pg, pg.get_by_role("button", name="Notify me when a pool starts draining"), 0.3)
+    pg.get_by_text("draining right now").first.wait_for(timeout=60_000)
+    wait(3.4)
+    box = pg.get_by_text("draining right now").first.bounding_box()
+    glide(pg, box["x"] + 120, box["y"] + 20, 1.0); wait(3.0)
+
+
+def radar(pg):
+    pg.goto(URL + "/"); pg.locator("#radar").wait_for(timeout=120_000)
+    pg.locator("#radar table, #radar ul, #radar li").first.wait_for(timeout=240_000); wait(2.0)
+    scroll_to(pg, "Trap radar", 70, 0.05); wait(1.0)
+    yield
+    wait(1.8)
+    glide(pg, 420, 330, 1.0); wait(1.2)
+    glide(pg, 1000, 420, 1.4); wait(1.4)
+    scroll(pg, 300, 1.6); wait(2.4)
+
+
+def backdoors(pg):
+    warm(f"/wallet/{ALERT_WALLET}", 400)
+    pg.goto(URL + f"/wallet/{ALERT_WALLET}"); pg.get_by_text("Fake exits").first.wait_for(timeout=400_000); wait(2.0)
+    scroll_to(pg, "Back doors", 70, 0.05); wait(1.0)
+    yield
+    wait(1.6)
+    item = pg.get_by_text("transfer fee").first.bounding_box()
+    glide(pg, item["x"] + 60, item["y"] + 10, 1.0); wait(2.4)
+    f = pg.get_by_text("Fake exits").first.bounding_box()
+    glide(pg, f["x"] + 120, f["y"] + 70, 1.2); wait(2.6)
+
+
+def alerts(pg):
+    pg.goto(URL + f"/wallet/{ALERT_WALLET}"); pg.get_by_text("Top holders selling").first.wait_for(timeout=400_000)
+    pg.get_by_text(re.compile(r"^sold \$")).first.wait_for(timeout=240_000); wait(1.5)
+    scroll_to(pg, "Top holders selling", 70, 0.05); wait(1.0)
+    yield
+    wait(1.4)
+    first = pg.get_by_text(re.compile(r"^sold \$")).first.bounding_box()
+    glide(pg, first["x"] + 40, first["y"] + 8, 1.0); wait(1.4)
+    click(pg, pg.get_by_role("button", name="Alert me when one sells"), 0.3)
+    wait(4.2)
+    scroll_to(pg, "Since your last check", 120, 1.4); wait(0.8)
+    click(pg, pg.get_by_role("button", name="Watch live + notify me"), 0.3)
+    wait(4.6)
+
+SCENES = {f.__name__: f for f in [connect, wallet, queue, rescue, loans, lp, token, plan, stockexit, blink, drains, replay, stocks, oracle, markets,
+                                  landing_alerts, radar, backdoors, alerts]}
 WALLETS = json.loads((ROOT / "wallets.json").read_text())
 JOURNEY = WALLETS["journey"][0]
 SELL = 1008657       # the wallet's $WIF balance in USD, as the exit-queue link passes it
@@ -453,6 +555,8 @@ def run(name):
         b = p.chromium.launch(headless=True, args=["--force-color-profile=srgb"])
         c = b.new_context(viewport=VIEW, device_scale_factor=2, color_scheme="dark")
         c.add_init_script(CURSOR)
+        if name in ("landing_alerts", "alerts"):
+            c.add_init_script(NOTIFY)
         if name in ("connect", "plan", "stockexit"):
             addr, key = WALLETS["journey"]
             c.add_init_script(wallet_script(addr, key, "solana:mainnet", False))
