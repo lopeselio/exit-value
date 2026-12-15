@@ -35,6 +35,10 @@
   .subs { margin-top: 30px; display: grid; gap: 14px; }
   .sub { display: flex; gap: 14px; align-items: baseline; font-weight: 600; font-size: 27px; line-height: 1.25; color: var(--ink2); }
   .sub i { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--exit); transform: translateY(-3px); }
+  .code { margin-top: 16px; display: grid; gap: 6px; padding: 14px 18px; border-radius: 14px; background: #0e1712; border: 1.5px solid #1f5133; }
+  .code .repo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: var(--ink); }
+  .code .repo img { height: 22px; filter: invert(1); }
+  .code .path { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-size: 19px; color: var(--exit-hi); }
   .logos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
   .logos span { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 18px; border-radius: 12px; background: #f2f4ee; }
   .logos img { height: 28px; display: block; }
@@ -65,6 +69,7 @@
   #end .sign b { font-weight: 900; font-size: 110px; letter-spacing: 2px; color: #fff; line-height: 1; transform: translateY(8px); }
   #end .tag { font-weight: 900; font-size: 84px; letter-spacing: -2px; line-height: 1; margin-top: 10px; }
   #end .url { height: 64px; border-radius: 32px; border: 1.5px solid #1f5133; background: #0e2418; color: var(--exit-hi); display: flex; align-items: center; padding: 0 30px; font-weight: 700; font-size: 30px; }
+  #end .note { height: 58px; border-radius: 29px; background: var(--exit); color: #06170e; display: flex; align-items: center; padding: 0 30px; font-weight: 800; font-size: 30px; }
   #end .built { font-weight: 600; font-size: 24px; color: var(--ink2); }
   #stack { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 1300px; }
   #stack span { display: flex; align-items: center; gap: 9px; height: 50px; padding: 0 18px; border-radius: 12px; background: #f2f4ee; font-weight: 700; font-size: 20px; color: #0f2a1f; }
@@ -91,6 +96,7 @@
   <div id="end">
     <div class="sign"><img src="assets/exit-value.svg" alt="" /><b>EXIT VALUE</b></div>
     <div class="tag">Know your exit before you need it.</div>
+    <div class="note" id="endnote" hidden></div>
     <div class="url">exit-value-seven.vercel.app</div>
     <div class="built">Open source at github.com/lopeselio/exit-value</div>
     <div class="built">Data by CoinGecko API · Sells routed by Jupiter · Built on Solana</div>
@@ -134,12 +140,15 @@ const URLS = {
   rescue: ["exit-value-seven.vercel.app", "/wallet/5z7g…7efg2/rescue"], stockexit: ["exit-value-seven.vercel.app", "/token/EKpQ…zcjm#exit-plan"],
   loans: ["exit-value-seven.vercel.app", "/wallet/kF1w…KsWL"], lp: ["exit-value-seven.vercel.app", "/wallet/78qv…VwcG"],
   agent: ["exit-value-seven.vercel.app", "/api/mcp  (MCP)"],
+  landing_alerts: ["exit-value-seven.vercel.app", ""], radar: ["exit-value-seven.vercel.app", "/#radar"],
+  backdoors: ["exit-value-seven.vercel.app", "/wallet/J2ie…mgHH"], alerts: ["exit-value-seven.vercel.app", "/wallet/J2ie…mgHH"],
   drains: ["exit-value-seven.vercel.app", "/drains"], replay: ["exit-value-seven.vercel.app", "/replay"], stocks: ["exit-value-seven.vercel.app", "/stocks"],
 };
 
 const SHOTS = TL.shots.filter((s) => !s.end);
 const ENDSHOT = TL.shots.find((s) => s.end);
 const END = ENDSHOT ? ENDSHOT.t0 : DUR;
+if (ENDSHOT && ENDSHOT.note) { const n = document.getElementById("endnote"); n.textContent = ENDSHOT.note; n.hidden = false; }
 const at = (sh, f) => sh.t0 + f * (sh.t1 - sh.t0);
 const ITEMS = TL.shots.flatMap((sh) => sh.items.map((it) => ({ ...it, t: at(sh, it.f), shot: sh })));
 ITEMS.forEach((it, i) => (it.tEnd = ITEMS[i + 1] ? ITEMS[i + 1].t : END));
@@ -170,6 +179,13 @@ const shotEls = SHOTS.map((sh, n) => {
   if (sh.logos) {
     const d = document.createElement("div"); d.className = "logos";
     d.innerHTML = sh.logos.map(([src, label]) => `<span><img src="assets/${src}" alt="" /><b>${label}</b></span>`).join("");
+    subs.appendChild(d); subEls.push(d);
+  }
+  if (sh.code) {
+    // Where this module lives in the open-source repo.
+    const d = document.createElement("div"); d.className = "code";
+    d.innerHTML = `<div class="repo"><img src="assets/github.svg" alt="" />github.com/lopeselio/exit-value</div>` +
+      [].concat(sh.code).map((c) => `<div class="path">${c}</div>`).join("");
     subs.appendChild(d); subEls.push(d);
   }
   box.appendChild(subs);
