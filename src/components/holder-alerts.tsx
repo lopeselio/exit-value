@@ -60,6 +60,16 @@ export function HolderAlerts({ wallet }: { wallet: string }) {
 
   async function toggle() {
     if (!live && "Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+    // Confirm with the latest sell, so you see what an alert looks like before the next one.
+    if (!live && "Notification" in window && Notification.permission === "granted") {
+      const s = sells?.[0];
+      new Notification(s ? `${s.symbol}: holder #${s.rank} sold ${money(s.soldUsd)} ${when(s.lastAt)}` : "Holder alerts are on", {
+        body: s
+          ? `${short(s.holder)} still holds ${(s.holderPct * 100).toFixed(1)}% of supply, ahead of you in the exit queue. You'll be pinged when another top holder sells.`
+          : "None of the top 40 holders of your tokens sold in the last 24 hours. You'll be pinged when one does.",
+        icon: "/icon.svg",
+      });
+    }
     setLive((l) => !l);
   }
 
