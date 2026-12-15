@@ -60,3 +60,14 @@ export async function quoteLadder(mint: string, priceUsd: number, decimals: numb
   }
   return steps;
 }
+
+/** Live quote for selling `sizeUsd` worth (at the displayed price) of a token: the share lost, 1 for no route, null if unavailable. */
+export async function lossForSale(mint: string, priceUsd: number, decimals: number, sizeUsd: number): Promise<number | null> {
+  if (!(sizeUsd > 0) || !(priceUsd > 0)) return null;
+  const d = Math.min(decimals, 12);
+  const raw = BigInt(Math.floor((sizeUsd / priceUsd) * 10 ** d)) * 10n ** BigInt(Math.max(0, decimals - d));
+  if (raw <= 0n) return null;
+  const q = await quoteSellToUsdc(mint, raw.toString());
+  if (q.ok) return Math.max(0, 1 - q.outUsd / sizeUsd);
+  return q.reason === "no-route" ? 1 : null;
+}

@@ -9,7 +9,7 @@ import { PublicKey } from "@solana/web3.js";
 import { Skip } from "@/components/skip";
 import { CoinGeckoError, unavailable } from "@/lib/coingecko";
 import { pct, short, usd } from "@/lib/format";
-import { quoteSellToUsdc } from "@/lib/jupiter";
+import { lossForSale } from "@/lib/jupiter";
 import { isSolanaAddress } from "@/lib/report";
 import { loadTokenReport, type Grade, type Severity } from "@/lib/token";
 
@@ -78,14 +78,8 @@ async function TokenReportView({
   const mood = t.grade === "A" || t.grade === "B" ? "chill" : t.grade === "F" ? "escaping" : "nervous";
 
   // A live quote for the exact amount asked about (from a wallet, loan or LP link), so the plan matches it.
-  let exact: { sizeUsd: number; loss: number } | null = null;
-  if (sell > 0 && t.priceUsd > 0) {
-    const d = Math.min(t.decimals, 12);
-    const raw = BigInt(Math.floor((sell / t.priceUsd) * 10 ** d)) * 10n ** BigInt(Math.max(0, t.decimals - d));
-    const q = raw > 0n ? await quoteSellToUsdc(t.address, raw.toString()) : null;
-    if (q?.ok) exact = { sizeUsd: sell, loss: Math.max(0, 1 - q.outUsd / sell) };
-    else if (q?.reason === "no-route") exact = { sizeUsd: sell, loss: 1 };
-  }
+  const exactLoss = sell > 0 ? await lossForSale(t.address, t.priceUsd, t.decimals, sell) : null;
+  const exact = exactLoss != null ? { sizeUsd: sell, loss: exactLoss } : null;
 
   return (
     <div>
