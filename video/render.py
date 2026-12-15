@@ -24,7 +24,7 @@ def find(*names):
 
 MUSIC = Path(os.environ["EV_MUSIC"]) if os.environ.get("EV_MUSIC") else find("music.mp3", "music.m4a", "music.wav")
 # The composed founder note (intro/compose.py) if it has been made, otherwise the raw camera clip.
-INTRO = find("out/intro-founder.mp4", "hand/intro.mov", "hand/intro.mp4")
+INTRO = find("out/intro-full.mp4", "out/intro-founder.mp4", "hand/intro.mov", "hand/intro.mp4")
 
 
 def serve():
