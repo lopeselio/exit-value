@@ -22,6 +22,8 @@ Wallets value every token at its last trade price. For long-tail tokens with thi
 - **Replay a rug**: real pools drained in the last few days, rebuilt from CoinGecko liquidity events and price candles, showing when Drain watch would have warned you and how long you had to get out (USQR/SOL: 4h 22m).
 - **Live drains**: the same rule run right now over the busiest PumpSwap and Meteora pools: which ones are having liquidity pulled while there's still time to leave, and which emptied in the last 24 hours. Each links to its replay.
 - **Rescue plan**: for a whole wallet, what selling every stuck position now returns versus leaving slowly in chunks the pools can absorb, and how much patience recovers.
+- **Loans at exit value** (Kamino, Jupiter Lend): each loan's collateral valued at what it would really sell for, with loan-to-value and liquidation headroom recomputed at that value. A loan that looks safe at the oracle price can already be past its liquidation line once the collateral has to be sold. Each links to an unwind plan.
+- **Liquidity positions at exit value** (Meteora DLMM and DAMM v2, Orca Whirlpools): what each LP position would fetch if withdrawn and both sides sold, out-of-range positions flagged, and permanently locked liquidity counted as nothing.
 - **Holder exit alerts**: the top 40 holders of your tokens who sold in the last 24 hours, with a browser notification when another one starts selling.
 - **Tokenized stocks**: xStocks like TSLAx and NVDAx follow real share prices, but on Solana you sell into their pools. Market cap vs. Solana liquidity and live quotes for $10K and $100K sales.
 - **Exit price oracle** (Solana program): publishes what a token actually fetches at each sale size on-chain, so lending protocols can value long-tail collateral at its exit price instead of its last trade.
@@ -85,6 +87,7 @@ Exit Value is also an MCP server, so trading agents can check the way out before
 | `exit_value` | What a wallet would actually fetch if sold, position by position |
 | `rescue_plan` | Dump now vs. sell in chunks the pools can absorb, for every stuck position |
 | `drain_watch` | Pools having liquidity pulled right now, optionally for one token |
+| `defi_positions` | A wallet's Kamino and Jupiter Lend loans and Meteora and Orca LP positions at exit value, with liquidation headroom at exit value |
 | `list_stocks` | Tokenized stocks and their Solana liquidity |
 | `plan_exit` | An unsigned Jupiter swap for one safe chunk, into USDC or a stock, for the agent's wallet to sign |
 | `preview_transaction` | A mainnet simulation of that swap: would it go through, balance changes, fee |
@@ -149,6 +152,7 @@ Client: [`src/lib/coingecko.ts`](src/lib/coingecko.ts). The wallet, holder and l
 
 - Reads Solana on-chain state for any wallet: SPL and native SOL balances, PnL, holder rankings, and the Solana DEX pools (Raydium, Orca, Meteora, PumpSwap, …) those tokens trade in, via CoinGecko's on-chain Solana data.
 - Gets live Solana swap routes from Jupiter to price real exits.
+- Reads Solana DeFi positions: Kamino loans (Kamino API), Jupiter Lend borrow vaults (Jupiter lend API), Meteora DLMM and DAMM v2 positions (Meteora data APIs), and Orca Whirlpool positions (position NFTs found through Solana RPC, amounts from Orca's API).
 - Reads token accounts and Token-2022 mint extensions directly from Solana RPC (`getTokenAccountsByOwner`, `getMultipleAccounts`) to find delegate approvals, permanent delegates, transfer fees, transfer hooks and pausable mints.
 - Connects Solana wallets through the Wallet Standard (Phantom, Solflare, Backpack) to look up your own address, and to sign exit orders, Blink sells, bets and claims.
 - **Writes to Solana**: Jupiter recurring sell orders and swaps (mainnet), Solana Actions/Blinks, and the `exit_value` Anchor program ([`onchain/`](onchain/programs/exit_value/src/lib.rs)) on devnet: program `4VVbgPDsGKLfTuDCjfLnrphNmq2XUPy2jPZZ85NnVNxZ`.
