@@ -44,4 +44,6 @@ export const SRC = {
   dexPools: ["CoinGecko /onchain/networks/solana/dexes/{dex}/pools", "Busiest pools on each DEX by 24h volume"] as [string, string],
   stocks: ["CoinGecko /coins/markets?category=xstocks-ecosystem", "Tokenized stocks, prices and market caps"] as [string, string],
   platforms: ["CoinGecko /coins/{id}", "The token's Solana address"] as [string, string],
+  kamino: ["Kamino /portfolio/{address}", "The wallet's Kamino loans: collateral, debt, liquidation LTV"] as [string, string],
+  meteora: ["Meteora DLMM and DAMM v2 data APIs", "The wallet's liquidity positions and the tokens inside them"] as [string, string],
 };
