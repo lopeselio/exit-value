@@ -256,7 +256,9 @@ async function InsightSections({ address, report }: { address: string; report: R
                   </p>
                   <p className="mt-3 border-t border-line pt-3 text-sm">
                     <span className="font-bold">Exit plan:</span>{" "}
-                    {q.plan.days === Infinity
+                    {q.exitUsd <= 0
+                      ? "no sell route right now, so there are no clean chunks to plan."
+                      : q.plan.days === Infinity
                       ? "no buyers in the last 24h to sell into."
                       : `${q.plan.chunks} chunks of ${usd(Math.min(q.plan.chunkUsd, q.markUsd))}, about ${q.plan.days < 1 ? "under a day" : `${Math.ceil(q.plan.days)} days`} at ${usd(q.plan.perDayUsd)}/day.`}{" "}
                     <Link href={`/token/${q.address}?sell=${Math.round(q.markUsd)}#exit-plan`} className="font-bold text-exit-deep underline">
