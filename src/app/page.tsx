@@ -3,6 +3,7 @@ import { scanDrains } from "@/lib/drains";
 import { Suspense } from "react";
 import { AddressForm } from "@/components/address-form";
 import { ConnectWallet } from "@/components/connect-wallet";
+import { DrainAlerts } from "@/components/drain-alerts";
 import { ExitSign } from "@/components/exit-sign";
 import { Skip } from "@/components/skip";
 import { TrapRadar } from "@/components/trap-radar";
@@ -77,6 +78,7 @@ export default function Home() {
             </p>
             <Skip mood="escaping" size={190} />
           </div>
+          <DrainAlerts />
         </div>
       </section>
 
