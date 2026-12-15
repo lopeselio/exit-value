@@ -11,8 +11,8 @@ Edit freely before pasting. Numbers were true when written (14 Dec 2026); re-che
 **Links**
 - Live app: https://exit-value-seven.vercel.app
 - Code: https://github.com/lopeselio/exit-value
-- Demo video: <paste link>
-- X post: <paste link>
+- Demo video: https://x.com/ElioCodes/status/2132771087633023396
+- X post: https://x.com/ElioCodes/status/2132771087633023396
 
 **Description**
 
