@@ -1,6 +1,7 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { buildChunk, ChunkError } from "@/lib/chunk";
+import { lossForSale } from "@/lib/jupiter";
 import { loadDefi } from "@/lib/defi";
 import { scanDrains } from "@/lib/drains";
 import { exitValue } from "@/lib/exit";
@@ -100,10 +101,17 @@ const handler = createMcpHandler(
       ({ token, usd }) =>
         run(async () => {
           const t = await loadTokenReport(token);
-          const lossAt = usd ? 1 - exitValue(usd, t.depthUsd) / usd : null;
+          // A live quote for the exact size; the pool model only if the quote service is down.
+          const quoted = usd ? await lossForSale(t.address, t.priceUsd, t.decimals, usd) : null;
+          const lossAt = usd ? (quoted ?? 1 - exitValue(usd, t.depthUsd) / usd) : null;
+          const lossText =
+            lossAt == null
+              ? ""
+              : lossAt >= 1
+                ? " Jupiter has no route for a sale that size: it can't be sold all at once."
+                : ` Selling $${usd!.toLocaleString("en-US")} at once would lose about ${pct(lossAt)}% (${quoted != null ? "live Jupiter quote" : "pool model"}).`;
           const summary =
-            `${t.symbol} exit grade ${t.grade} (${t.score}/100). Sells cleanly up to about $${Math.round(t.clean2pct).toLocaleString("en-US")}.` +
-            (usd ? ` Selling $${usd.toLocaleString("en-US")} would lose about ${pct(lossAt)}%.` : "");
+            `${t.symbol} exit grade ${t.grade} (${t.score}/100). Sells cleanly up to about $${Math.round(t.clean2pct).toLocaleString("en-US")}.` + lossText;
           return ok(summary, {
             token: t.address,
             symbol: t.symbol,
@@ -115,6 +123,7 @@ const handler = createMcpHandler(
             cleanSellUsd: round(t.clean2pct, 0),
             breaksAtUsd: t.breakUsd,
             estimatedLossPct: pct(lossAt),
+            lossSource: usd ? (quoted != null ? "jupiter-quote" : "pool-model") : null,
             ladder: t.ladder.map((s) => ({ sellUsd: s.sizeUsd, getUsd: s.outUsd == null ? null : round(s.outUsd, 0), lossPct: pct(s.loss) })),
             warnings: t.checks.filter((c) => c.severity !== "ok").map((c) => `${c.label}: ${c.detail}`),
             token2022: t.token2022,
