@@ -4,6 +4,8 @@
 
 **Live:** https://exit-value-seven.vercel.app
 
+**Demo video:** https://x.com/ElioCodes/status/2132771087633023396 (under 3 minutes; Part 2 on alerts, traps and drain markets is in the thread)
+
 **Run it in 60 seconds:** `git clone https://github.com/lopeselio/exit-value && cd exit-value && npm install && cp .env.example .env.local`, paste a CoinGecko API key (the free Analyst key from hackathon registration works), then `npm run dev` and open http://localhost:3000. Details in [Run it locally](#run-it-locally).
 
 Wallets value every token at its last trade price. For long-tail tokens with thin pools, that number is fiction: selling pushes the price down as you go, and the bigger holders of the same token are waiting at the same exit. Exit Value takes any Solana wallet and shows:
@@ -32,6 +34,17 @@ Wallets value every token at its last trade price. For long-tail tokens with thi
 > Example: a real wallet shows **$801K** on paper. Sold today: **$520K** (−35%). If the two bigger holders of its largest token exit first, that position keeps 18% of its displayed value.
 
 Built for **Long Tail: a CoinGecko API Hackathon on Solana**, Trading & Financial Markets track.
+
+Everything in this repo was built during the hackathon, starting 11 Dec 2026 (first commit). It is not an extension of an earlier project.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Home page: paste a wallet, with live drain alerts](docs/screenshots/home-drain-alerts.jpg) | ![A wallet's biggest positions priced with live Jupiter sell quotes](docs/screenshots/wallet-live-routes.jpg) |
+| **Home:** paste or connect a wallet; turn on drain alerts | **Live sell routes:** each big position priced with a Jupiter quote for the whole balance |
+| ![A Kamino loan valued at exit price, past its liquidation line](docs/screenshots/loan-at-exit-value.jpg) | ![Replay of a drained pool, showing when Drain watch would have warned](docs/screenshots/replay-a-rug.jpg) |
+| **Loans at exit value:** a loan that looks safe at the oracle price is past its liquidation line at exit value | **Replay a rug:** USQR/SOL would have been flagged 4h 22m before the pool was emptied |
 
 ## Brand
 
