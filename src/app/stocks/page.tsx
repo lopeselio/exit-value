@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Sources, SRC } from "@/components/sources";
 import { pct, usd } from "@/lib/format";
 import { loadStockExits, type StockExit } from "@/lib/stocks";
+import { unavailable } from "@/lib/coingecko";
 
 export const metadata: Metadata = { title: "Tokenized stocks: can you sell them on Solana? Exit Value" };
 
@@ -31,7 +32,7 @@ const loss = (l: number | null) => (l == null ? "—" : l >= 0.999 ? "No route" 
 
 async function Table() {
   const rows = await loadStockExits().catch(() => null);
-  if (!rows || rows.length === 0) return <p className="mt-10 font-bold text-trapped">Tokenized stock data is unavailable right now. Try again in a minute.</p>;
+  if (!rows || rows.length === 0) return <p className="mt-10 font-bold text-trapped">{unavailable("Tokenized stock data couldn't load.")}</p>;
 
   const cap = rows.reduce((s, r) => s + r.marketCapUsd, 0);
   const liq = rows.reduce((s, r) => s + r.liquidityUsd, 0);

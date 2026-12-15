@@ -5,6 +5,7 @@ import { Sources, SRC } from "@/components/sources";
 import { pct, short, usd } from "@/lib/format";
 import { scanDrains } from "@/lib/drains";
 import { PULL_RULE } from "@/lib/replay";
+import { unavailable } from "@/lib/coingecko";
 
 export const metadata: Metadata = { title: "Pools being drained right now: Exit Value" };
 
@@ -38,7 +39,7 @@ function ago(sec: number) {
 
 async function Scan() {
   const s = await scanDrains().catch(() => null);
-  if (!s) return <p className="mt-10 font-bold text-trapped">Couldn&apos;t scan pools right now. Try again in a minute.</p>;
+  if (!s) return <p className="mt-10 font-bold text-trapped">{unavailable("Couldn't scan pools right now.")}</p>;
   const draining = s.drains.filter((d) => d.status === "draining");
   const emptied = s.drains.filter((d) => d.status === "emptied");
   const now = s.scannedAt;

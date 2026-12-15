@@ -6,6 +6,7 @@ import { Sources, SRC } from "@/components/sources";
 import { pct, short, usd } from "@/lib/format";
 import { isSolanaAddress } from "@/lib/report";
 import { loadRescue } from "@/lib/rescue";
+import { unavailable } from "@/lib/coingecko";
 
 export const metadata: Metadata = { title: "Rescue plan: Exit Value" };
 
@@ -46,7 +47,7 @@ async function Plan({ params }: { params: Promise<{ address: string }> }) {
       Back to the full report for {short(address)}
     </Link>
   );
-  if (!r) return <p className="mt-10 font-bold text-trapped">Couldn&apos;t load this wallet right now. Try again in a minute.</p>;
+  if (!r) return <p className="mt-10 font-bold text-trapped">{unavailable("Couldn't load this wallet.")}</p>;
   if (r.rows.length === 0)
     return (
       <p className="mt-10 rounded-lg border border-line bg-panel p-4">

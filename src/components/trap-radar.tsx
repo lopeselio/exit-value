@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getTrendingSolanaPools } from "@/lib/coingecko";
+import { getTrendingSolanaPools, unavailable } from "@/lib/coingecko";
 import { exitValue, STABLES } from "@/lib/exit";
 import { pct, usd } from "@/lib/format";
 import { WSOL } from "@/lib/jupiter";
@@ -20,7 +20,7 @@ export async function TrapRadar() {
     .sort((a, b) => a.ratio - b.ratio)
     .slice(0, 10);
 
-  if (rows.length === 0) return <p className="text-sm text-muted">The radar is offline for a moment. Try again in a minute.</p>;
+  if (rows.length === 0) return <p className="text-sm text-muted">{unavailable("The radar couldn't load.")}</p>;
 
   const STATUS = {
     trap: { text: "Trap", cls: "bg-alarm text-white" },

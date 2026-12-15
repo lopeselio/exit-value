@@ -7,7 +7,7 @@ import { OnchainExitPrice } from "@/components/onchain-exit-price";
 import { pda, readExitPrice } from "@/lib/onchain/program";
 import { PublicKey } from "@solana/web3.js";
 import { Skip } from "@/components/skip";
-import { CoinGeckoError } from "@/lib/coingecko";
+import { CoinGeckoError, unavailable } from "@/lib/coingecko";
 import { pct, short, usd } from "@/lib/format";
 import { isSolanaAddress } from "@/lib/report";
 import { loadTokenReport, type Grade, type Severity } from "@/lib/token";
@@ -68,7 +68,7 @@ async function TokenReportView({
       <div className="flex items-center gap-5">
         <Skip mood="nervous" size={150} />
         <p className="text-trapped">
-          {e instanceof CoinGeckoError && e.status === 404 ? "CoinGecko has no Solana token at this address. Check the mint and try again." : "Couldn't load this token right now. Try again in a minute."}
+          {e instanceof CoinGeckoError && e.status === 404 ? "CoinGecko has no Solana token at this address. Check the mint and try again." : unavailable("Couldn't load this token.")}
         </p>
       </div>
     );

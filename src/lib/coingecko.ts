@@ -9,6 +9,18 @@ export class CoinGeckoError extends Error {
   }
 }
 
+/** When CoinGecko last said this app's monthly credits are used up (0 = not seen in this server instance). */
+let creditsOutAt = 0;
+const CREDITS_OUT = "CoinGecko data is unavailable right now: this app's monthly CoinGecko API credits are used up.";
+
+/**
+ * What to tell the user when data couldn't load: the real reason if the credits are used up, otherwise a retry hint.
+ * Pages that catch CoinGecko failures use this instead of a fixed "try again" line.
+ */
+export function unavailable(what: string): string {
+  return Date.now() - creditsOutAt < 60 * 60 * 1000 ? `${what} ${CREDITS_OUT}` : `${what} Try again in a minute.`;
+}
+
 async function cg<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
   const key = process.env.COINGECKO_API_KEY;
   if (!key) throw new CoinGeckoError(500, "COINGECKO_API_KEY is not set");
@@ -21,7 +33,8 @@ async function cg<T>(path: string, params: Record<string, string | number> = {})
     // Out of monthly credits (error_code 10006) also comes back as an error status; say so instead of "try again".
     const body = await res.text().catch(() => "");
     if (/credit limit|10006/i.test(body)) {
-      throw new CoinGeckoError(res.status, "CoinGecko data is unavailable right now: this app's monthly CoinGecko API credits are used up.");
+      creditsOutAt = Date.now();
+      throw new CoinGeckoError(res.status, CREDITS_OUT);
     }
     const msg =
       res.status === 429 ? "Rate limited by CoinGecko, try again in a minute" :
