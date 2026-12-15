@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Replays a real agent session against the live Exit Value MCP server (transcript.json), frame by frame. -->
+<style>
+html,body{margin:0;width:1280px;height:800px;overflow:hidden;background:#0b0d10;color:#eef1f5;
+  font-family:"SF Mono",Menlo,ui-monospace,monospace;font-size:17px;line-height:1.5}
+#win{position:absolute;inset:28px;border:1px solid #232832;border-radius:14px;background:#13161b;overflow:hidden}
+#bar{height:46px;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid #232832;background:#1a1e25;
+  font-family:Geist,system-ui,sans-serif;font-size:15px;color:#aeb5c1}
+#bar .dots{display:flex;gap:8px}#bar .dots i{width:12px;height:12px;border-radius:50%;background:#2c323d;display:block}
+#bar b{color:#eef1f5;font-weight:600}
+#bar .mcp{margin-left:auto;display:flex;align-items:center;gap:8px}
+#bar .mcp i{width:8px;height:8px;border-radius:50%;background:#2ee59d;display:block}
+#log{position:absolute;left:0;right:0;top:46px;bottom:44px;padding:22px 28px;overflow:hidden}
+#inner{position:absolute;left:28px;right:28px;top:22px}
+.p{color:#eef1f5;white-space:pre-wrap}.p:before{content:"> ";color:#2ee59d;font-weight:700}
+.tool{margin-top:18px;color:#eef1f5}.tool .dot{color:#2ee59d}.tool .name{font-weight:700}.tool .arg{color:#858d9b}
+.res{margin-left:24px;color:#aeb5c1}.res .k{color:#858d9b}
+.sum{margin-left:24px;color:#eef1f5}
+.red{color:#f2545b;font-weight:700}.amber{color:#f2b447}
+.ans{margin-top:20px;white-space:pre-wrap;color:#eef1f5}
+.ans p{margin:0 0 10px}
+.spin{color:#858d9b}
+.cursor{display:inline-block;width:9px;height:19px;background:#2ee59d;vertical-align:-3px;margin-left:2px}
+#foot{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+  border-top:1px solid #232832;font-family:Geist,system-ui,sans-serif;font-size:14px;color:#858d9b}
+</style>
+</head>
+<body>
+<div id="win">
+  <div id="bar"><span class="dots"><i></i><i></i><i></i></span><b>Claude</b><span>trading agent</span>
+    <span class="mcp"><i></i>exit-value MCP: exit-value-seven.vercel.app/api/mcp</span></div>
+  <div id="log"><div id="inner"></div></div>
+  <div id="foot"><span>Read-only tools. Agents plan and preview; they never sign.</span><span>Data by CoinGecko API</span></div>
+</div>
+<script>
+const T = window.TRANSCRIPT;
+const short = (a) => a.length > 20 ? a.slice(0, 4) + "…" + a.slice(-4) : a;
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// Colour the numbers that matter: losses and over-the-line ratios in red.
+const tint = (s) => esc(s)
+  .replace(/(125\.7%|-?53\.5%|past the liquidation line[^.]*|grade F)/g, '<span class="red">$1</span>')
+  .replace(/(\$584K|\$583,961|\$150k short|\$31,220|\$31k)/g, '<span class="amber">$1</span>');
+
+// Timeline (seconds): prompt typing, each tool call (spinner then result), then the answer typing.
+const CPS_PROMPT = 38, CPS_ANSWER = 150, SPIN = 1.1, HOLD = 1.6;
+const plan = []; let t = 0.4;
+plan.push({ kind: "prompt", t0: t, t1: t + T.prompt.length / CPS_PROMPT }); t = plan.at(-1).t1 + 0.7;
+for (const s of T.steps) { plan.push({ kind: "tool", s, t0: t, t1: t + SPIN }); t += SPIN + HOLD + 0.6 * s.detail.length; }
+plan.push({ kind: "answer", t0: t, t1: t + T.answer.length / CPS_ANSWER }); t = plan.at(-1).t1 + 2.2;
+window.DUR = t;
+
+window.render = (now) => {
+  let h = "";
+  for (const p of plan) {
+    if (now < p.t0) break;
+    if (p.kind === "prompt") {
+      const n = Math.min(T.prompt.length, Math.floor((now - p.t0) * CPS_PROMPT));
+      h += `<div class="p">${esc(T.prompt.slice(0, n))}${now < p.t1 + 0.4 ? '<span class="cursor"></span>' : ""}</div>`;
+    } else if (p.kind === "tool") {
+      const s = p.s, args = Object.entries(s.input).map(([k, v]) => `${k}: ${typeof v === "number" ? v.toLocaleString("en-US") : short(String(v))}`).join(", ");
+      h += `<div class="tool"><span class="dot">●</span> <span class="name">${s.tool}</span><span class="arg">(${esc(args)})</span></div>`;
+      if (now < p.t1) h += `<div class="res spin">${"⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[Math.floor(now * 12) % 10]} calling exit-value…</div>`;
+      else {
+        h += `<div class="sum">⎿ ${tint(s.summary)}</div>`;
+        s.detail.forEach((d, i) => { if (now >= p.t1 + 0.5 + 0.6 * i) h += `<div class="res">&nbsp;&nbsp;${tint(d)}</div>`; });
+      }
+    } else {
+      const n = Math.min(T.answer.length, Math.floor((now - p.t0) * CPS_ANSWER));
+      const shown = T.answer.slice(0, n).split("\n").map((l) => `<p>${tint(l)}</p>`).join("");
+      h += `<div class="ans">${shown}${n < T.answer.length ? '<span class="cursor"></span>' : ""}</div>`;
+    }
+  }
+  const inner = document.getElementById("inner");
+  inner.innerHTML = h;
+  // Keep the newest lines in view, like a terminal.
+  const room = document.getElementById("log").clientHeight - 44;
+  inner.style.top = Math.min(22, room - inner.scrollHeight + 22) + "px";
+};
+</script>
+</body>
+</html>

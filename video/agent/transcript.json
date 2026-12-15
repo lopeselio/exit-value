@@ -1,0 +1,31 @@
+{
+ "prompt": "I hold a Jupiter Lend loan in wallet 952CPMi457PGjKimCrxUBUzKVGr21ik2HXgedHsSxNry. Is it actually safe, and what should I do first?",
+ "server": "https://exit-value-seven.vercel.app/api/mcp",
+ "steps": [
+  {
+   "tool": "defi_positions",
+   "input": {
+    "wallet": "952CPMi457PGjKimCrxUBUzKVGr21ik2HXgedHsSxNry"
+   },
+   "summary": "2 loan(s), 1 past the liquidation line at exit value. 1 liquidity position(s): $208 on paper, about $207 if withdrawn and sold.",
+   "detail": [
+    "Jupiter Lend Multiply: 6.93M JUP against $734K USDC",
+    "loan-to-value 58.4% at the oracle price, 125.7% at exit value (liquidation at 70%)",
+    "collateral $1.26M on paper, $584K if sold (live Jupiter quote)"
+   ]
+  },
+  {
+   "tool": "can_i_sell",
+   "input": {
+    "token": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "usd": 1257835
+   },
+   "summary": "JUP exit grade F (35/100). Sells cleanly up to about $31,220. Selling $1,257,835 at once would lose about 53.5% (live Jupiter quote).",
+   "detail": [
+    "$250K at once: -2.9%",
+    "$1.26M at once: -53.5% (live Jupiter quote)"
+   ]
+  }
+ ],
+ "answer": "No. Your JUP Multiply loan looks safe on paper but isn't. Its LTV is 58.4% against the 70% liquidation line at the oracle price, but if the 6.93M JUP were actually sold it would fetch about $584k against $734k of USDC debt. That's 125.7% LTV, about $150k short.\nJUP's liquidity can't take this size. It sells cleanly only up to about $31k, loses 2.9% at $250k and about 53.5% at full size, and only 0.5% of its market cap sits in pools. A 17% JUP price drop would trigger a liquidation into that thin market.\nYour INF loan is fine: about 67% LTV even at exit value against an 80% line, with about $46k left after repaying.\nDo this first: repay USDC on the JUP loan from outside funds. Don't dump JUP to do it. If you have to sell, do it in chunks of $31k or less and use the proceeds to cut the debt."
+}
