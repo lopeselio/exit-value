@@ -8,6 +8,7 @@ behind others. A drawn cursor follows the mouse and rings every click. Two demo 
 through Wallet Standard: a read-only mainnet wallet that holds $WIF (the exit-plan scene stops at the
 review, before anything is signed), and a devnet key (.demo-devnet.json) that really signs drain bets.
 """
+import re
 import base64, json, subprocess, sys, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -86,6 +87,7 @@ class Rec:
             f.unlink()
         self.frames = []
         self.gap, self.paused = 0.0, None
+        self.page = page
         self.cdp = page.context.new_cdp_session(page)
         self.cdp.on("Page.screencastFrame", self.on_frame)
 
@@ -134,7 +136,9 @@ class Rec:
 # ---------------------------------------------------------------- helpers
 
 def wait(s):
-    time.sleep(s)
+    # Sleep through Playwright so screencast frames keep arriving (time.sleep blocks them, freezing animations).
+    if REC and not REC[0].page.is_closed(): REC[0].page.wait_for_timeout(s * 1000)
+    else: time.sleep(s)
 
 
 def scroll(pg, dy, dur=1.2):
@@ -176,9 +180,9 @@ def click(pg, locator, pause=0.5, glide_s=0.6):
     loc.scroll_into_view_if_needed()
     box = loc.bounding_box()
     glide(pg, box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, glide_s)
-    time.sleep(0.15)
-    pg.mouse.down(); time.sleep(0.06); pg.mouse.up()
-    time.sleep(pause)
+    wait(0.15)
+    pg.mouse.down(); wait(0.06); pg.mouse.up()
+    wait(pause)
 
 
 def warm(path, timeout=180):
@@ -381,11 +385,11 @@ def drains(pg):
 
 
 def replay(pg):
-    pg.goto(URL + "/replay"); pg.get_by_role("button", name="Play", exact=True).first.wait_for(timeout=240_000); wait(2.5)
+    pg.goto(URL + "/replay"); pg.get_by_role("button", name=re.compile(r"^(Play|Replay)$")).first.wait_for(timeout=240_000); wait(2.5)
     yield
     wait(2.0)
     scroll_to(pg, "Drain watch would fire", 40, 1.2); wait(1.4)
-    click(pg, pg.get_by_role("button", name="Play", exact=True), 0.2)
+    click(pg, pg.get_by_role("button", name=re.compile(r"^(Play|Replay)$")), 0.2)
     glide(pg, 900, 520, 1.5)
     wait(14.5)
 
@@ -399,10 +403,48 @@ def stocks(pg):
     glide(pg, 1100, 420, 1.2); wait(3.0)
 
 
-SCENES = {f.__name__: f for f in [connect, wallet, queue, rescue, token, plan, stockexit, blink, drains, replay, stocks, oracle, markets]}
+
+LOAN_WALLET = "kF1wgCvviUHFZro6DP9UUnER2eP2J2c2DkQbrbiKsWL"  # public wallet with a BONK loan on Kamino (read-only)
+LP_WALLET = "78qvdAWeinsWpfBx61tm1hsjvdiGLn8UVnamwLxoVwcG"  # public wallet with PAIN/SOL Meteora DLMM positions (read-only)
+
+
+def loans(pg):
+    pg.goto(URL + f"/wallet/{LOAN_WALLET}"); pg.get_by_text("Loans at exit value").first.wait_for(timeout=240_000); wait(2.5)
+    yield
+    wait(1.2)
+    scroll_to(pg, "Loans at exit value", 60, 1.4); wait(1.0)
+    card = pg.locator("div.border-sol", has_text="Loan-to-value at exit value").first
+    b = card.bounding_box()
+    for label in ("Collateral if sold now", "Loan-to-value on paper", "Loan-to-value at exit value"):
+        r = card.get_by_text(label).first.bounding_box()
+        glide(pg, b["x"] + b["width"] - 90, r["y"] + r["height"] / 2, 0.9); wait(1.3)
+    wait(1.2)
+    click(pg, card.get_by_role("link", name=re.compile(r"^Plan the .* unwind$")), 0.3)
+    pg.wait_for_url("**/token/**", timeout=60_000)
+    pg.get_by_text("Exit plan").first.wait_for(timeout=120_000); wait(1.5)
+    scroll_to(pg, "Exit plan", 60, 1.4); wait(1.0)
+    glide(pg, 380, 470, 1.0); wait(3.0)
+
+
+def lp(pg):
+    pg.goto(URL + f"/wallet/{LP_WALLET}"); pg.get_by_text("Liquidity positions at exit value").first.wait_for(timeout=240_000); wait(2.5)
+    yield
+    wait(1.2)
+    scroll_to(pg, "Liquidity positions at exit value", 60, 1.4); wait(1.0)
+    row = pg.locator("tr", has_text="out of range").first
+    b = row.bounding_box()
+    glide(pg, b["x"] + 520, b["y"] + 22, 1.0); wait(1.4)
+    glide(pg, b["x"] + b["width"] - 60, b["y"] + 22, 1.0); wait(2.0)
+    click(pg, row.get_by_role("link", name=re.compile(r"^Plan the .* exit$")), 0.3)
+    pg.wait_for_url("**/token/**", timeout=60_000)
+    pg.get_by_text("Can I sell?").first.wait_for(timeout=120_000); wait(1.5)
+    scroll_to(pg, "Can I sell?", 60, 1.4); wait(1.0)
+    glide(pg, 1050, 420, 1.2); wait(2.6)
+
+SCENES = {f.__name__: f for f in [connect, wallet, queue, rescue, loans, lp, token, plan, stockexit, blink, drains, replay, stocks, oracle, markets]}
 WALLETS = json.loads((ROOT / "wallets.json").read_text())
 JOURNEY = WALLETS["journey"][0]
-SELL = 1112061       # the wallet's $WIF balance in USD, as the exit-queue link passes it
+SELL = 1008657       # the wallet's $WIF balance in USD, as the exit-queue link passes it
 MARKET = 1           # drain market on WIF's main pool (EP2ib6…), opened on devnet for the demo
 
 
