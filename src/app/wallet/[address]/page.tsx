@@ -379,8 +379,8 @@ async function DefiSection({ address }: { address: string }) {
   const d = await loadDefi(address);
   return (
     <>
-      <Loans loans={d.loans} sources={[SRC.kamino, SRC.token, SRC.jupiter, SRC.reserves]} />
-      <LpPositions positions={d.lps} sources={[SRC.meteora, SRC.token, SRC.jupiter, SRC.reserves]} />
+      <Loans loans={d.loans} sources={[SRC.kamino, SRC.jupLend, SRC.token, SRC.jupiter, SRC.reserves]} />
+      <LpPositions positions={d.lps} sources={[SRC.meteora, SRC.orca, SRC.token, SRC.jupiter, SRC.reserves]} />
       {d.unavailable.length > 0 && (
         <p className="mt-10 text-sm text-muted">Couldn&apos;t read {d.unavailable.join(" and ")} positions right now.</p>
       )}

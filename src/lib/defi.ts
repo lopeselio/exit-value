@@ -1,7 +1,9 @@
 import "server-only";
+import { loadJupiterLend } from "@/lib/jupiter-lend";
 import { loadKamino, type Loan } from "@/lib/kamino";
 import type { LpPosition } from "@/lib/legs";
 import { loadMeteora } from "@/lib/meteora";
+import { loadOrca } from "@/lib/orca";
 
 export interface Defi {
   loans: Loan[];
@@ -14,10 +16,15 @@ export interface Defi {
 export async function loadDefi(wallet: string): Promise<Defi> {
   const unavailable: string[] = [];
   const guard = <T,>(name: string, p: Promise<T[]>) => p.catch(() => (unavailable.push(name), [] as T[]));
-  const [kamino, meteora] = await Promise.all([guard("Kamino", loadKamino(wallet)), guard("Meteora", loadMeteora(wallet))]);
+  const [kamino, jupLend, meteora, orca] = await Promise.all([
+    guard("Kamino", loadKamino(wallet)),
+    guard("Jupiter Lend", loadJupiterLend(wallet)),
+    guard("Meteora", loadMeteora(wallet)),
+    guard("Orca", loadOrca(wallet)),
+  ]);
   return {
-    loans: [...kamino].sort((a, b) => b.depositUsd - a.depositUsd),
-    lps: [...meteora].sort((a, b) => b.markUsd - a.markUsd),
+    loans: [...kamino, ...jupLend].sort((a, b) => b.depositUsd - a.depositUsd),
+    lps: [...meteora, ...orca].sort((a, b) => b.markUsd - a.markUsd),
     unavailable,
   };
 }

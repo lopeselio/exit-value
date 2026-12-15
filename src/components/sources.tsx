@@ -45,5 +45,7 @@ export const SRC = {
   stocks: ["CoinGecko /coins/markets?category=xstocks-ecosystem", "Tokenized stocks, prices and market caps"] as [string, string],
   platforms: ["CoinGecko /coins/{id}", "The token's Solana address"] as [string, string],
   kamino: ["Kamino /portfolio/{address}", "The wallet's Kamino loans: collateral, debt, liquidation LTV"] as [string, string],
+  jupLend: ["Jupiter Lend /lend/v1/borrow/positions", "The wallet's Jupiter Lend loans and each vault's liquidation threshold"] as [string, string],
+  orca: ["Orca /v2/solana/positions", "Whirlpool positions held as NFTs, and the tokens inside them"] as [string, string],
   meteora: ["Meteora DLMM and DAMM v2 data APIs", "The wallet's liquidity positions and the tokens inside them"] as [string, string],
 };
