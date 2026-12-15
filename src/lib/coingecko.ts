@@ -18,6 +18,11 @@ async function cg<T>(path: string, params: Record<string, string | number> = {})
     headers: { "x-cg-pro-api-key": key, accept: "application/json" },
   });
   if (!res.ok) {
+    // Out of monthly credits (error_code 10006) also comes back as an error status; say so instead of "try again".
+    const body = await res.text().catch(() => "");
+    if (/credit limit|10006/i.test(body)) {
+      throw new CoinGeckoError(res.status, "CoinGecko data is unavailable right now: this app's monthly CoinGecko API credits are used up.");
+    }
     const msg =
       res.status === 429 ? "Rate limited by CoinGecko, try again in a minute" :
       res.status === 404 ? "Wallet not found" :
