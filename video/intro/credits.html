@@ -19,6 +19,10 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0d0a16
 #line b{color:#8dd35f}
 #chips{position:absolute;left:210px;right:210px;top:410px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 #chips span{font-size:23px;font-weight:600;padding:9px 16px;border-radius:12px;background:rgba(20,14,30,.82);border:1px solid #3b2c4b;color:#efeaf5}
+#gecko{position:absolute;left:1372px;top:752px;width:168px;height:170px;transform-origin:50% 100%}
+#gecko img{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 18px rgba(255,200,90,.35))}
+#spark{position:absolute;left:1250px;top:770px;width:96px;height:96px;opacity:0}
+#spark i{position:absolute;left:45px;top:0;width:6px;height:26px;border-radius:3px;background:#8dd35f;transform-origin:3px 48px}
 #foot{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:24px;color:#a99fba;font-weight:500}
 </style></head><body>
 <div id="sky"></div><div id="glow"></div><div id="sun"></div>
@@ -46,6 +50,8 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0d0a16
     </g>
   </g>
 </svg>
+<div id="gecko"><img src="logos/coingecko-symbol.svg" alt="CoinGecko"></div>
+<div id="spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="foot">Data by CoinGecko API. On-chain DEX data for Solana, live.</div>
 <script>
 const CHIPS = ["Wallet balances","Wallet PnL","Wallet transfers","Top holders","Top traders","Liquidity events","Pool trades",
@@ -54,6 +60,7 @@ const CHIPS = ["Wallet balances","Wallet PnL","Wallet transfers","Top holders","
 const chips = document.getElementById("chips");
 for (const c of CHIPS) { const s = document.createElement("span"); s.textContent = c; chips.appendChild(s); }
 const $ = (id) => document.getElementById(id);
+[...document.querySelectorAll("#spark i")].forEach((el, i) => (el.style.transform = `rotate(${i * 45}deg)`));
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
 const prog = (t, a, b) => ease((t - a) / (b - a));
@@ -78,6 +85,16 @@ window.render = (t) => {
   $("pupil").setAttribute("cx", 205 - look); $("pupil").setAttribute("cy", 60 - 2 * look);
   const blink = (t > 4.6 && t < 4.75) || (t > 6.6 && t < 6.72);
   $("eye").style.opacity = blink ? 0 : 1; $("lid").style.opacity = blink ? 1 : 0;
+  // The CoinGecko gecko hops in from the right to meet Skip, then they greet with a little spark.
+  const hop = prog(t, 0.9, 2.5), hopping = t > 0.9 && t < 2.5;
+  const air = hopping ? Math.abs(Math.sin((t - 0.9) * Math.PI * 2.5)) * 46 * (1 - hop * 0.5) : 0;
+  const land = t > 2.5 && t < 2.8 ? Math.sin((t - 2.5) / 0.3 * Math.PI) : 0;
+  const greet = t > 3.0 && t < 3.6 ? Math.sin((t - 3.0) / 0.6 * Math.PI * 2) : 0;
+  $("gecko").style.transform = `translateX(${(1 - hop) * 820}px) translateY(${-air - Math.abs(greet) * 14}px) ` +
+    `scale(${1 + land * 0.06}, ${1 - land * 0.08}) rotate(${greet * 6 + (t > 3.6 ? Math.sin(t * 2.1) * 1.5 : 0)}deg)`;
+  const sp = t > 3.0 && t < 3.9 ? (t - 3.0) / 0.9 : 0;
+  $("spark").style.opacity = sp ? Math.sin(sp * Math.PI) : 0;
+  $("spark").style.transform = `scale(${0.4 + sp * 0.9})`;
   show($("credit"), prog(t, 1.2, 2.0));
   show($("line"), prog(t, 2.2, 2.9));
   [...chips.children].forEach((c, i) => show(c, prog(t, 2.9 + i * 0.09, 3.4 + i * 0.09), 14));
