@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Opening credits: Skip watches the sun come up over the hill while the CoinGecko API credit builds above.
+     Deterministic: credits.py calls render(t) for every frame. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0d0a16;font-family:Geist,system-ui,sans-serif;color:#f3f1f7}
+#sky{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 82%,#3a2350 0%,#1b1328 45%,#0d0a16 100%)}
+#glow{position:absolute;left:50%;top:820px;width:1500px;height:1500px;margin:-750px 0 0 -750px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,190,90,.55) 0%,rgba(255,150,60,.22) 32%,rgba(255,120,60,0) 62%)}
+#sun{position:absolute;left:50%;top:820px;width:700px;height:700px;margin:-350px 0 0 -350px;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,#ffe28a 0%,#ffc95c 45%,#f6a43c 100%);box-shadow:0 0 80px 20px rgba(255,180,80,.45)}
+#hill{position:absolute;left:-300px;top:900px;width:2520px;height:900px;border-radius:50%;background:#1a1222;box-shadow:0 -2px 0 #2a1d36}
+#skip{position:absolute;left:560px;top:742px;width:500px;height:292px}
+#credit{position:absolute;left:0;right:0;top:86px;text-align:center}
+#credit .by{font-size:30px;font-weight:600;color:#c9c2d6;letter-spacing:-.01em}
+#credit img{height:116px;margin-top:14px}
+#line{position:absolute;left:0;right:0;top:322px;text-align:center;font-size:46px;font-weight:700;letter-spacing:-.025em}
+#line b{color:#8dd35f}
+#chips{position:absolute;left:210px;right:210px;top:410px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#chips span{font-size:23px;font-weight:600;padding:9px 16px;border-radius:12px;background:rgba(20,14,30,.82);border:1px solid #3b2c4b;color:#efeaf5}
+#foot{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:24px;color:#a99fba;font-weight:500}
+</style></head><body>
+<div id="sky"></div><div id="glow"></div><div id="sun"></div>
+<div id="credit"><div class="by">Built on the</div><img src="logos/coingecko-api-lockup.svg" alt="CoinGecko API"></div>
+<div id="line"><b>17 CoinGecko API endpoints</b> behind every number you'll see</div>
+<div id="chips"></div>
+<div id="hill"></div>
+<svg id="skip" viewBox="0 0 240 140">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset="0.6" stop-color="#4F8DF7"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs>
+  <g stroke="#0F2A1F" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <g id="tail"><path d="M86 88 C 62 86, 42 94, 28 106 C 20 113, 12 116, 4 114 C 14 108, 22 100, 34 90 C 48 79, 66 74, 90 74 Z" fill="#B48CFF"/></g>
+    <g fill="#6D3FD6"><path id="fl1" d="M104 96 q-6 12 -14 22 l10 2 q8 -10 12 -20 z"/><path id="fl2" d="M156 96 q6 12 2 22 l10 0 q4 -12 -2 -24 z"/></g>
+    <path d="M86 74 C 100 62, 150 58, 176 70 C 186 76, 184 96, 172 100 C 148 108, 104 106, 88 98 C 78 92, 78 80, 86 74 Z" fill="url(#b)"/>
+    <path d="M100 72 C 120 66, 148 65, 168 70" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/>
+    <path d="M100 99 C 124 105, 152 104, 170 98" stroke="#E6FFF3" stroke-opacity=".8" stroke-width="3" fill="none"/>
+    <g fill="#A97BFF"><path id="nl1" d="M112 100 q-2 12 -8 20 l10 4 q6 -10 8 -22 z"/><path id="nl2" d="M164 98 q4 12 12 18 l6 -6 q-8 -6 -10 -14 z"/></g>
+    <g id="head">
+      <path d="M170 64 C 184 48, 220 48, 230 64 C 236 74, 226 86, 210 88 C 192 90, 174 86, 168 78 C 164 72, 166 68, 170 64 Z" fill="#14F195"/>
+      <path d="M190 84 C 202 86, 218 84, 226 76" stroke="#0FA36A" stroke-width="2.4" fill="none"/>
+      <circle cx="184" cy="76" r="4.5" fill="#9945FF" opacity=".3" stroke="none"/>
+      <g id="eye"><circle cx="202" cy="62" r="9" fill="#fff"/><circle id="pupil" cx="205" cy="60" r="4.6" fill="#0F2A1F" stroke="none"/><circle cx="206.5" cy="58" r="1.4" fill="#fff" stroke="none"/></g>
+      <path id="lid" d="M192 62 q10 0 20 0" stroke-width="3" fill="none" opacity="0"/>
+      <path d="M192 52 q10 -6 20 0" stroke-width="3" fill="none"/>
+      <path d="M212 76 q8 6 15 -2" stroke-width="3" fill="none"/>
+    </g>
+  </g>
+</svg>
+<div id="foot">Data by CoinGecko API. On-chain DEX data for Solana, live.</div>
+<script>
+const CHIPS = ["Wallet balances","Wallet PnL","Wallet transfers","Top holders","Top traders","Liquidity events","Pool trades",
+  "Pool OHLCV candles","Pool data","Pools by DEX","Trending pools","Token data","Token info","Token pools","Token prices",
+  "xStocks markets","Coin data"];
+const chips = document.getElementById("chips");
+for (const c of CHIPS) { const s = document.createElement("span"); s.textContent = c; chips.appendChild(s); }
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const prog = (t, a, b) => ease((t - a) / (b - a));
+function show(el, k, dy = 24) { el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * dy}px)`; }
+
+window.DUR = 8.0;
+window.render = (t) => {
+  const sun = prog(t, 0, 2.2);
+  $("sun").style.transform = `translateY(${(1 - sun) * 320}px)`;
+  $("glow").style.transform = `translateY(${(1 - sun) * 320}px) scale(${0.7 + 0.3 * sun})`;
+  $("glow").style.opacity = 0.3 + 0.7 * sun;
+  // Skip walks in from the left, legs stepping, then settles on the hilltop.
+  const walk = prog(t, 0.4, 2.6), moving = t > 0.4 && t < 2.6;
+  const step = moving ? Math.sin(t * 16) : 0;
+  $("skip").style.transform = `translateX(${(walk - 1) * 760}px) translateY(${moving ? -Math.abs(step) * 6 : 0}px)`;
+  for (const [id, s] of [["fl1", 1], ["nl2", 1], ["fl2", -1], ["nl1", -1]])
+    $(id).setAttribute("transform", `rotate(${step * 14 * s} ${id.endsWith("1") ? 108 : 160} 98)`);
+  $("tail").setAttribute("transform", `rotate(${moving ? step * 4 : Math.sin(t * 2.4) * 3} 90 80)`);
+  // Looks up at the sun once settled, blinks, eyes on the credit.
+  const look = prog(t, 2.8, 3.4);
+  $("head").setAttribute("transform", `rotate(${-10 * look} 172 74)`);
+  $("pupil").setAttribute("cx", 205 - look); $("pupil").setAttribute("cy", 60 - 2 * look);
+  const blink = (t > 4.6 && t < 4.75) || (t > 6.6 && t < 6.72);
+  $("eye").style.opacity = blink ? 0 : 1; $("lid").style.opacity = blink ? 1 : 0;
+  show($("credit"), prog(t, 1.2, 2.0));
+  show($("line"), prog(t, 2.2, 2.9));
+  [...chips.children].forEach((c, i) => show(c, prog(t, 2.9 + i * 0.09, 3.4 + i * 0.09), 14));
+  show($("foot"), prog(t, 4.6, 5.2), 10);
+  document.body.style.opacity = 1 - prog(t, window.DUR - 0.45, window.DUR);
+};
+render(0);
+</script>
+</body></html>
