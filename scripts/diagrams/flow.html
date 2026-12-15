@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Animated system-flow diagram. render.py loads it with ?flow=<id>, calls setT(seconds) per frame and screenshots. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800;900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d10;--panel:#13161b;--edge:#232832;--ink:#eef1f5;--muted:#858d9b;--muted2:#aeb5c1;--exit:#2ee59d;--sign:#0c9e60;--cg:#8dc63f;--proto:#b48cff;--sol:#14f195;--user:#eef1f5}
+html,body{margin:0;width:1200px;height:680px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Overpass,system-ui,sans-serif}
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 50% 55%,rgba(46,229,157,.07),transparent 70%)}
+header{position:absolute;left:30px;right:30px;top:22px;display:flex;justify-content:space-between;align-items:flex-start}
+h1{margin:0;font-size:30px;font-weight:900;letter-spacing:-.01em;line-height:1.1}
+.sub{margin-top:6px;font-size:17px;color:var(--muted2);font-weight:600}
+.badge{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;letter-spacing:.06em;color:#fff;background:#14a463;border:3px solid #06170e;border-radius:10px;padding:7px 14px 5px;position:relative;overflow:hidden}
+.badge::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#9945ff,#5c8df6 55%,#14f195)}
+svg{position:absolute;inset:0}
+.node{position:absolute;box-sizing:border-box;border-radius:14px;background:var(--panel);border:2px solid var(--edge);padding:11px 14px 10px;opacity:.32;transition:none}
+.node .t{font-size:18px;font-weight:800;line-height:1.15;white-space:nowrap}
+.node .t.mono{font-family:"Geist Mono",monospace;font-weight:500;font-size:16px}
+.node .s{margin-top:4px;font-family:"Geist Mono",monospace;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.node.lit{opacity:1}
+.node.k-out.lit{background:var(--sign);border-color:#2ee59d}
+.node.k-out.lit .s{color:#d6ffec}
+.group{position:absolute;border:2px dashed #2b3a33;border-radius:18px}
+.group span{position:absolute;right:14px;bottom:-11px;background:var(--bg);padding:0 8px;font-family:"Geist Mono",monospace;font-size:13px;color:#5fd3a0}
+.lane{position:absolute;font-size:15px;font-weight:800;color:var(--muted2)}
+.lbl{font-family:"Geist Mono",monospace;font-size:12px;fill:#cfd5de}
+.lblbg{fill:#0b0d10;opacity:.92}
+footer{position:absolute;left:30px;right:30px;bottom:16px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);font-weight:600}
+.legend{display:flex;gap:18px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style></head><body>
+<div id="bg"></div>
+<header><div><h1 id="title"></h1><div class="sub" id="subtitle"></div></div><div class="badge">EXIT VALUE</div></header>
+<svg id="svg" width="1200" height="680"><defs>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs><g id="edges"></g><g id="labels"></g><g id="packets"></g></svg>
+<div id="nodes"></div>
+<footer><div class="legend">
+  <span><i style="background:var(--cg)"></i>CoinGecko API</span>
+  <span><i style="background:var(--proto)"></i>Jupiter and Solana protocols</span>
+  <span><i style="background:var(--sol)"></i>Solana onchain</span>
+  <span><i style="background:var(--exit)"></i>Exit Value</span>
+  <span><i style="background:var(--sign);border:1px solid #2ee59d"></i>What you get</span>
+</div><div>Data by CoinGecko API</div></footer>
+<script>
+const COLOR={cg:'#8dc63f',proto:'#b48cff',sol:'#14f195',app:'#2ee59d',out:'#2ee59d',user:'#eef1f5'};
+const STEP=1.0, DRAW=0.7, HOLD=2.4;
+let F, N={}, E=[];
+async function init(){
+  const id=new URLSearchParams(location.search).get('flow');
+  const all=await (await fetch('flows.json')).json();
+  F=all.find(f=>f.id===id);
+  document.getElementById('title').textContent=F.title;
+  document.getElementById('subtitle').textContent=F.subtitle;
+  const nodes=document.getElementById('nodes');
+  for(const g of F.groups||[]){const d=document.createElement('div');d.className='group';Object.assign(d.style,{left:g.x+'px',top:g.y+'px',width:g.w+'px',height:g.h+'px'});d.innerHTML=`<span>${g.label}</span>`;nodes.appendChild(d)}
+  for(const l of F.lanes||[]){const d=document.createElement('div');d.className='lane';d.style.left=l.x+'px';d.style.top=l.y+'px';d.textContent=l.label;nodes.appendChild(d)}
+  for(const n of F.nodes){
+    n.w=n.w||210; n.h=n.h||78;
+    const d=document.createElement('div'); d.className='node k-'+n.k;
+    Object.assign(d.style,{left:n.x+'px',top:n.y+'px',width:n.w+'px',height:n.h+'px',borderColor:n.k==='out'?'#1f5133':COLOR[n.k]+'88'});
+    d.innerHTML=`<div class="t${n.mono?' mono':''}">${n.t}</div>`+(n.s?`<div class="s">${n.s}</div>`:'');
+    nodes.appendChild(d); n.el=d; N[n.id]=n;
+  }
+  const eg=document.getElementById('edges'), lg=document.getElementById('labels'), pg=document.getElementById('packets');
+  F.steps.forEach((step,i)=>step.forEach(([a,b,label,route])=>{
+    const s=N[a], t=N[b], d=pathFor(s,t,route);
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',d); p.setAttribute('fill','none'); p.setAttribute('stroke',COLOR[s.k]==='#eef1f5'?'#cfd5de':COLOR[s.k]);
+    p.setAttribute('stroke-width','2.5'); p.setAttribute('stroke-linecap','round'); eg.appendChild(p);
+    const ghost=p.cloneNode(); ghost.setAttribute('stroke','#232832'); ghost.setAttribute('stroke-dasharray','4 6'); eg.insertBefore(ghost,eg.firstChild);
+    const len=p.getTotalLength(); p.style.strokeDasharray=len; p.style.strokeDashoffset=len;
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle'); dot.setAttribute('r','6'); dot.setAttribute('fill',p.getAttribute('stroke')); dot.setAttribute('filter','url(#glow)'); pg.appendChild(dot);
+    const core=document.createElementNS('http://www.w3.org/2000/svg','circle'); core.setAttribute('r','3.5'); core.setAttribute('fill','#fff'); pg.appendChild(core);
+    let lab=null;
+    if(label){const m=p.getPointAtLength(len*(F.labelAt||0.5)); const tx=document.createElementNS('http://www.w3.org/2000/svg','text'); tx.setAttribute('class','lbl'); tx.setAttribute('x',m.x); tx.setAttribute('y',m.y+4); tx.setAttribute('text-anchor','middle'); tx.textContent=label; lg.appendChild(tx); const bb=tx.getBBox(); const r=document.createElementNS('http://www.w3.org/2000/svg','rect'); r.setAttribute('class','lblbg'); r.setAttribute('x',bb.x-6); r.setAttribute('y',bb.y-3); r.setAttribute('width',bb.width+12); r.setAttribute('height',bb.height+6); r.setAttribute('rx',6); lg.insertBefore(r,tx); lab=[r,tx];}
+    E.push({s,t,p,len,dot,core,lab,step:i});
+  }));
+  window.TOTAL=F.steps.length*STEP+HOLD;
+  setT(0); document.body.dataset.ready='1';
+}
+function pathFor(s,t,route){
+  const sc={x:s.x+s.w/2,y:s.y+s.h/2}, tc={x:t.x+t.w/2,y:t.y+t.h/2};
+  if(route==='below'){const a={x:sc.x,y:s.y+s.h},b={x:tc.x,y:t.y+t.h};const dip=Math.max(a.y,b.y)+70;return `M${a.x},${a.y} C${a.x},${dip} ${b.x},${dip} ${b.x},${b.y}`}
+  const dx=tc.x-sc.x, dy=tc.y-sc.y;
+  if(Math.abs(dx)>=Math.abs(dy)*0.9){
+    const dir=Math.sign(dx)||1; const a={x:dir>0?s.x+s.w:s.x,y:sc.y}, b={x:dir>0?t.x:t.x+t.w,y:tc.y}; const k=Math.max(40,Math.abs(b.x-a.x)*0.5);
+    return `M${a.x},${a.y} C${a.x+dir*k},${a.y} ${b.x-dir*k},${b.y} ${b.x},${b.y}`;
+  }
+  const dir=Math.sign(dy)||1; const a={x:sc.x,y:dir>0?s.y+s.h:s.y}, b={x:tc.x,y:dir>0?t.y:t.y+t.h}; const k=Math.max(30,Math.abs(b.y-a.y)*0.5);
+  return `M${a.x},${a.y} C${a.x},${a.y+dir*k} ${b.x},${b.y-dir*k} ${b.x},${b.y}`;
+}
+function setT(t){
+  for(const n of F.nodes) n.lit=false;
+  for(const e of E){
+    const pr=Math.max(0,Math.min(1,(t-e.step*STEP)/(DRAW*STEP)));
+    e.p.style.strokeDashoffset=e.len*(1-pr);
+    if(pr>0) e.s.lit=true;
+    if(pr>=1) e.t.lit=true;
+    const moving=pr>0&&pr<1; const pt=e.p.getPointAtLength(e.len*pr);
+    for(const c of [e.dot,e.core]){c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.style.opacity=moving?1:0}
+    if(e.lab) e.lab.forEach(x=>x.style.opacity=pr>0.45?1:0);
+  }
+  const end=F.steps.length*STEP;
+  for(const n of F.nodes){
+    n.el.classList.toggle('lit',n.lit);
+    const lastIn=E.filter(e=>e.t===n).map(e=>e.step*STEP+DRAW*STEP);
+    const since=lastIn.length?t-Math.min(...lastIn):-1;
+    n.el.style.boxShadow=(n.lit&&since>=0&&since<0.45)?`0 0 0 3px ${COLOR[n.k]}55, 0 0 28px ${COLOR[n.k]}88`:(n.lit&&t>end?`0 0 18px ${COLOR[n.k]}22`:'none');
+  }
+}
+init();
+</script></body></html>

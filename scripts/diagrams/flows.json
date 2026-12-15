@@ -1,0 +1,1254 @@
+[
+  {
+    "id": "architecture",
+    "title": "How Exit Value fits together",
+    "subtitle": "One server, three ways in, and the data and chains behind every number",
+    "labelAt": 0.6,
+    "nodes": [
+      {
+        "id": "user",
+        "t": "You",
+        "s": "paste or connect a Solana wallet",
+        "x": 30,
+        "y": 130,
+        "k": "user"
+      },
+      {
+        "id": "agent",
+        "t": "AI agents",
+        "s": "any MCP client",
+        "x": 30,
+        "y": 300,
+        "k": "user"
+      },
+      {
+        "id": "blink",
+        "t": "Blinks",
+        "s": "X, wallets, anywhere they unfurl",
+        "x": 30,
+        "y": 470,
+        "k": "user"
+      },
+      {
+        "id": "app",
+        "t": "Exit Value server",
+        "s": "Next.js 16 on Vercel; keys stay server-side; cached ~1 min",
+        "x": 390,
+        "y": 280,
+        "w": 260,
+        "h": 100,
+        "k": "app"
+      },
+      {
+        "id": "cg",
+        "t": "CoinGecko API",
+        "s": "19 onchain and market endpoints",
+        "x": 850,
+        "y": 90,
+        "w": 320,
+        "h": 76,
+        "k": "cg"
+      },
+      {
+        "id": "jup",
+        "t": "Jupiter",
+        "s": "quotes, swaps, recurring orders, Lend",
+        "x": 850,
+        "y": 190,
+        "w": 320,
+        "h": 76,
+        "k": "proto"
+      },
+      {
+        "id": "defi",
+        "t": "Kamino, Meteora, Orca",
+        "s": "loans and LP positions",
+        "x": 850,
+        "y": 290,
+        "w": 320,
+        "h": 76,
+        "k": "proto"
+      },
+      {
+        "id": "rpc",
+        "t": "Solana RPC",
+        "s": "token accounts, Token-2022 extensions",
+        "x": 850,
+        "y": 390,
+        "w": 320,
+        "h": 76,
+        "k": "sol"
+      },
+      {
+        "id": "prog",
+        "t": "exit_value program",
+        "s": "devnet: exit price oracle and drain markets",
+        "x": 850,
+        "y": 490,
+        "w": 320,
+        "h": 76,
+        "k": "sol"
+      }
+    ],
+    "steps": [
+      [
+        [
+          "user",
+          "app",
+          "wallet address"
+        ]
+      ],
+      [
+        [
+          "agent",
+          "app",
+          "MCP tools"
+        ]
+      ],
+      [
+        [
+          "blink",
+          "app",
+          "Solana Actions"
+        ]
+      ],
+      [
+        [
+          "app",
+          "cg",
+          "balances, pools, holders"
+        ]
+      ],
+      [
+        [
+          "app",
+          "jup",
+          "live sell quotes"
+        ]
+      ],
+      [
+        [
+          "app",
+          "defi",
+          "positions"
+        ]
+      ],
+      [
+        [
+          "app",
+          "rpc",
+          "mint extensions"
+        ]
+      ],
+      [
+        [
+          "app",
+          "prog",
+          "exit prices, markets"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "exit-value",
+    "title": "Exit value: what a wallet fetches on the way out",
+    "subtitle": "Live quotes for the biggest positions, a pool model for the rest",
+    "nodes": [
+      {
+        "id": "wallet",
+        "t": "Solana wallet",
+        "s": "any address",
+        "x": 30,
+        "y": 290,
+        "k": "user"
+      },
+      {
+        "id": "bal",
+        "t": "Wallet balances",
+        "s": "/wallets/{addr}/balances with total liquidity",
+        "x": 270,
+        "y": 170,
+        "k": "cg"
+      },
+      {
+        "id": "pnl",
+        "t": "Wallet PnL",
+        "s": "/wallets/{addr}/pnl",
+        "x": 270,
+        "y": 440,
+        "k": "cg"
+      },
+      {
+        "id": "model",
+        "t": "Pool model",
+        "s": "x·y=k on total_reserve_in_usd",
+        "x": 510,
+        "y": 100,
+        "k": "app"
+      },
+      {
+        "id": "jup",
+        "t": "Jupiter quote",
+        "s": "whole balance → USDC, top 8 positions",
+        "x": 510,
+        "y": 280,
+        "k": "proto"
+      },
+      {
+        "id": "depth",
+        "t": "Implied depth",
+        "s": "the pool that returns that quote",
+        "x": 750,
+        "y": 280,
+        "k": "app"
+      },
+      {
+        "id": "out",
+        "t": "Exit value",
+        "s": "per position and wallet total",
+        "x": 970,
+        "y": 170,
+        "k": "out"
+      },
+      {
+        "id": "tiers",
+        "t": "Tiers and grade",
+        "s": "liquid, thin, trapped; A–F",
+        "x": 970,
+        "y": 400,
+        "k": "out"
+      },
+      {
+        "id": "pnlx",
+        "t": "PnL at exit",
+        "s": "profit you could actually take",
+        "x": 750,
+        "y": 490,
+        "k": "out"
+      }
+    ],
+    "steps": [
+      [
+        [
+          "wallet",
+          "bal"
+        ],
+        [
+          "wallet",
+          "pnl"
+        ]
+      ],
+      [
+        [
+          "bal",
+          "model"
+        ],
+        [
+          "bal",
+          "jup",
+          "biggest positions"
+        ]
+      ],
+      [
+        [
+          "jup",
+          "depth"
+        ]
+      ],
+      [
+        [
+          "model",
+          "out"
+        ],
+        [
+          "depth",
+          "out"
+        ]
+      ],
+      [
+        [
+          "out",
+          "tiers"
+        ]
+      ],
+      [
+        [
+          "pnl",
+          "pnlx"
+        ],
+        [
+          "out",
+          "pnlx"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "exit-queue",
+    "title": "Exit queue and rescue plan",
+    "subtitle": "Who sells before you, and how to get out in chunks the pools can absorb",
+    "nodes": [
+      {
+        "id": "pos",
+        "t": "Your position",
+        "s": "token, size, price",
+        "x": 30,
+        "y": 290,
+        "k": "user"
+      },
+      {
+        "id": "holders",
+        "t": "Top holders",
+        "s": "/tokens/{t}/top_holders",
+        "x": 270,
+        "y": 150,
+        "k": "cg"
+      },
+      {
+        "id": "depth",
+        "t": "Pool depth",
+        "s": "calibrated by Jupiter quotes",
+        "x": 270,
+        "y": 430,
+        "k": "proto"
+      },
+      {
+        "id": "queue",
+        "t": "Exit queue",
+        "s": "bigger holders sell first; you get what's left",
+        "x": 510,
+        "y": 290,
+        "k": "app"
+      },
+      {
+        "id": "vol",
+        "t": "Pool volume",
+        "s": "/pools/{p} buy and sell volume",
+        "x": 510,
+        "y": 500,
+        "k": "cg"
+      },
+      {
+        "id": "rescue",
+        "t": "Rescue plan",
+        "s": "dump now vs. chunks under 2% impact",
+        "x": 750,
+        "y": 290,
+        "k": "app"
+      },
+      {
+        "id": "order",
+        "t": "Recurring sell order",
+        "s": "Jupiter; signed in your wallet",
+        "x": 970,
+        "y": 160,
+        "k": "out"
+      },
+      {
+        "id": "swap",
+        "t": "One-chunk swap",
+        "s": "for Token-2022 tokens",
+        "x": 970,
+        "y": 420,
+        "k": "out"
+      }
+    ],
+    "steps": [
+      [
+        [
+          "pos",
+          "holders"
+        ],
+        [
+          "pos",
+          "depth"
+        ]
+      ],
+      [
+        [
+          "holders",
+          "queue"
+        ],
+        [
+          "depth",
+          "queue"
+        ]
+      ],
+      [
+        [
+          "queue",
+          "rescue"
+        ],
+        [
+          "vol",
+          "rescue",
+          "≤20% of daily buys"
+        ]
+      ],
+      [
+        [
+          "rescue",
+          "order"
+        ],
+        [
+          "rescue",
+          "swap"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "drains",
+    "title": "Drain watch, live drains and alerts",
+    "subtitle": "One drain rule, run on your pools, on the busiest pools, and on past rugs",
+    "nodes": [
+      {
+        "id": "pools",
+        "t": "DEX pools",
+        "s": "busiest PumpSwap and Meteora pools",
+        "x": 30,
+        "y": 110,
+        "k": "cg"
+      },
+      {
+        "id": "events",
+        "t": "Liquidity events",
+        "s": "/pools/{p}/liquidity_events",
+        "x": 30,
+        "y": 290,
+        "k": "cg"
+      },
+      {
+        "id": "trades",
+        "t": "Trades and OHLCV",
+        "s": "sellers, price, 15-min candles",
+        "x": 30,
+        "y": 470,
+        "k": "cg"
+      },
+      {
+        "id": "rule",
+        "t": "Drain rule",
+        "s": "liquidity pulled, sellers, price drop",
+        "x": 300,
+        "y": 290,
+        "k": "app"
+      },
+      {
+        "id": "hold",
+        "t": "Top holders selling",
+        "s": "holders who sold in 24h",
+        "x": 300,
+        "y": 530,
+        "k": "app"
+      },
+      {
+        "id": "live",
+        "t": "Live drains",
+        "s": "/api/drains, every 5 min",
+        "x": 570,
+        "y": 110,
+        "k": "app"
+      },
+      {
+        "id": "replay",
+        "t": "Replay a rug",
+        "s": "when it would have warned you",
+        "x": 570,
+        "y": 290,
+        "k": "out"
+      },
+      {
+        "id": "watch",
+        "t": "Drain watch",
+        "s": "pools behind your positions",
+        "x": 570,
+        "y": 470,
+        "k": "app"
+      },
+      {
+        "id": "notify",
+        "t": "Browser notification",
+        "s": "\"X is being drained\" or \"holder #4 sold\"",
+        "x": 870,
+        "y": 290,
+        "w": 290,
+        "k": "out"
+      }
+    ],
+    "steps": [
+      [
+        [
+          "pools",
+          "rule"
+        ],
+        [
+          "events",
+          "rule"
+        ],
+        [
+          "trades",
+          "rule"
+        ]
+      ],
+      [
+        [
+          "rule",
+          "live"
+        ],
+        [
+          "rule",
+          "replay"
+        ],
+        [
+          "rule",
+          "watch"
+        ]
+      ],
+      [
+        [
+          "trades",
+          "hold"
+        ]
+      ],
+      [
+        [
+          "live",
+          "notify"
+        ],
+        [
+          "watch",
+          "notify"
+        ],
+        [
+          "hold",
+          "notify"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "defi",
+    "title": "Loans and LP positions at exit value",
+    "subtitle": "Collateral and liquidity valued at what they'd really sell for",
+    "nodes": [
+      {
+        "id": "wallet",
+        "t": "Solana wallet",
+        "s": "any address",
+        "x": 30,
+        "y": 290,
+        "k": "user"
+      },
+      {
+        "id": "kam",
+        "t": "Kamino API",
+        "s": "loan obligations",
+        "x": 270,
+        "y": 90,
+        "k": "proto"
+      },
+      {
+        "id": "jl",
+        "t": "Jupiter Lend API",
+        "s": "borrow positions",
+        "x": 270,
+        "y": 220,
+        "k": "proto"
+      },
+      {
+        "id": "met",
+        "t": "Meteora APIs",
+        "s": "DLMM and DAMM v2 positions",
+        "x": 270,
+        "y": 350,
+        "k": "proto"
+      },
+      {
+        "id": "orca",
+        "t": "Orca API and RPC",
+        "s": "Whirlpool position NFTs",
+        "x": 270,
+        "y": 480,
+        "k": "sol"
+      },
+      {
+        "id": "legs",
+        "t": "Collateral and LP legs",
+        "s": "token, amount, side",
+        "x": 510,
+        "y": 290,
+        "k": "app"
+      },
+      {
+        "id": "quote",
+        "t": "Jupiter quote",
+        "s": "each leg sold at its full size",
+        "x": 750,
+        "y": 290,
+        "k": "proto"
+      },
+      {
+        "id": "loans",
+        "t": "Loans at exit",
+        "s": "LTV and liquidation headroom at exit price",
+        "x": 970,
+        "y": 170,
+        "k": "out"
+      },
+      {
+        "id": "lp",
+        "t": "LPs at exit",
+        "s": "withdraw and sell; out of range flagged",
+        "x": 970,
+        "y": 410,
+        "k": "out"
+      }
+    ],
+    "steps": [
+      [
+        [
+          "wallet",
+          "kam"
+        ],
+        [
+          "wallet",
+          "jl"
+        ],
+        [
+          "wallet",
+          "met"
+        ],
+        [
+          "wallet",
+          "orca"
+        ]
+      ],
+      [
+        [
+          "kam",
+          "legs"
+        ],
+        [
+          "jl",
+          "legs"
+        ],
+        [
+          "met",
+          "legs"
+        ],
+        [
+          "orca",
+          "legs"
+        ]
+      ],
+      [
+        [
+          "legs",
+          "quote"
+        ]
+      ],
+      [
+        [
+          "quote",
+          "loans"
+        ],
+        [
+          "quote",
+          "lp"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "token-check",
+    "title": "Token exit check and trap radar",
+    "subtitle": "Can I sell this, how much at once, and what can stop me?",
+    "nodes": [
+      {
+        "id": "mint",
+        "t": "Any token",
+        "s": "paste a mint",
+        "x": 30,
+        "y": 290,
+        "k": "user"
+      },
+      {
+        "id": "info",
+        "t": "Token info",
+        "s": "authorities, honeypot, holders",
+        "x": 270,
+        "y": 85,
+        "k": "cg"
+      },
+      {
+        "id": "pools",
+        "t": "Pools and traders",
+        "s": "liquidity, profit-taker overhang",
+        "x": 270,
+        "y": 215,
+        "k": "cg"
+      },
+      {
+        "id": "rpc",
+        "t": "Solana RPC",
+        "s": "Token-2022 traps, delegates",
+        "x": 270,
+        "y": 345,
+        "k": "sol"
+      },
+      {
+        "id": "ladder",
+        "t": "Jupiter ladder",
+        "s": "$100 → $1M sale quotes",
+        "x": 270,
+        "y": 475,
+        "k": "proto"
+      },
+      {
+        "id": "checks",
+        "t": "Exit safety checks",
+        "s": "traps, concentration, overhang",
+        "x": 510,
+        "y": 290,
+        "k": "app"
+      },
+      {
+        "id": "grade",
+        "t": "Exit grade A–F",
+        "s": "clean size, where a sale breaks",
+        "x": 750,
+        "y": 290,
+        "k": "out"
+      },
+      {
+        "id": "blink",
+        "t": "Exit grade Blink",
+        "s": "/api/actions/exit/{mint}",
+        "x": 970,
+        "y": 170,
+        "k": "sol"
+      },
+      {
+        "id": "radar",
+        "t": "Trap radar",
+        "s": "same check on trending pools",
+        "x": 970,
+        "y": 410,
+        "k": "app"
+      }
+    ],
+    "steps": [
+      [
+        [
+          "mint",
+          "info"
+        ],
+        [
+          "mint",
+          "pools"
+        ],
+        [
+          "mint",
+          "rpc"
+        ],
+        [
+          "mint",
+          "ladder"
+        ]
+      ],
+      [
+        [
+          "info",
+          "checks"
+        ],
+        [
+          "pools",
+          "checks"
+        ],
+        [
+          "rpc",
+          "checks"
+        ],
+        [
+          "ladder",
+          "checks"
+        ]
+      ],
+      [
+        [
+          "checks",
+          "grade"
+        ]
+      ],
+      [
+        [
+          "grade",
+          "blink"
+        ],
+        [
+          "grade",
+          "radar"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "stocks",
+    "title": "Exit into stocks, previewed before you sign",
+    "subtitle": "Swap each safe chunk straight into a tokenized stock",
+    "nodes": [
+      {
+        "id": "xs",
+        "t": "xStocks",
+        "s": "/coins/markets, tokens/multi",
+        "x": 30,
+        "y": 110,
+        "k": "cg"
+      },
+      {
+        "id": "chunk",
+        "t": "Safe chunk",
+        "s": "from your exit plan",
+        "x": 30,
+        "y": 370,
+        "k": "user"
+      },
+      {
+        "id": "legs",
+        "t": "Both legs priced",
+        "s": "loss getting out, loss selling the stock back",
+        "x": 270,
+        "y": 110,
+        "k": "app"
+      },
+      {
+        "id": "swap",
+        "t": "Jupiter swap",
+        "s": "token → SPYx, unsigned",
+        "x": 270,
+        "y": 370,
+        "k": "proto"
+      },
+      {
+        "id": "sim",
+        "t": "Mainnet preview",
+        "s": "simulateTransaction; nothing sent",
+        "x": 510,
+        "y": 370,
+        "k": "sol"
+      },
+      {
+        "id": "blink",
+        "t": "Blink",
+        "s": "the same sell, shareable",
+        "x": 510,
+        "y": 530,
+        "k": "sol"
+      },
+      {
+        "id": "wallet",
+        "t": "Your wallet signs",
+        "s": "Wallet Standard",
+        "x": 750,
+        "y": 240,
+        "k": "user"
+      },
+      {
+        "id": "stock",
+        "t": "Tokenized stock",
+        "s": "SPYx, NVDAx, …",
+        "x": 970,
+        "y": 240,
+        "k": "out"
+      }
+    ],
+    "steps": [
+      [
+        [
+          "chunk",
+          "swap"
+        ],
+        [
+          "chunk",
+          "legs"
+        ]
+      ],
+      [
+        [
+          "xs",
+          "legs"
+        ]
+      ],
+      [
+        [
+          "swap",
+          "sim"
+        ],
+        [
+          "swap",
+          "blink"
+        ]
+      ],
+      [
+        [
+          "legs",
+          "wallet",
+          "costs shown first"
+        ],
+        [
+          "sim",
+          "wallet",
+          "balance changes, fee"
+        ]
+      ],
+      [
+        [
+          "wallet",
+          "stock"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "onchain",
+    "title": "On Solana: exit price oracle and drain markets",
+    "subtitle": "The exit_value Anchor program on devnet",
+    "groups": [
+      {
+        "x": 495,
+        "y": 118,
+        "w": 480,
+        "h": 150,
+        "label": "exit_value program"
+      },
+      {
+        "x": 255,
+        "y": 408,
+        "w": 930,
+        "h": 150,
+        "label": "exit_value program"
+      }
+    ],
+    "lanes": [
+      {
+        "x": 30,
+        "y": 100,
+        "label": "Exit price oracle"
+      },
+      {
+        "x": 30,
+        "y": 390,
+        "label": "Drain markets"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "quotes",
+        "t": "Live Jupiter quotes",
+        "s": "$100 → $1M sales",
+        "x": 30,
+        "y": 150,
+        "k": "proto"
+      },
+      {
+        "id": "server",
+        "t": "Exit Value server",
+        "s": "loss curve, safe chunk",
+        "x": 270,
+        "y": 150,
+        "k": "app"
+      },
+      {
+        "id": "publish",
+        "t": "publish_exit_price",
+        "s": "oracle authority signs",
+        "x": 510,
+        "y": 150,
+        "k": "sol",
+        "mono": true
+      },
+      {
+        "id": "pda",
+        "t": "ExitPrice PDA",
+        "s": "seeds [\"exit\", mint]",
+        "x": 750,
+        "y": 150,
+        "k": "sol"
+      },
+      {
+        "id": "lender",
+        "t": "Lending programs",
+        "s": "exit_price_e12(size)",
+        "x": 975,
+        "y": 150,
+        "w": 205,
+        "k": "out"
+      },
+      {
+        "id": "cgliq",
+        "t": "CoinGecko liquidity",
+        "s": "the pool's reserve now",
+        "x": 30,
+        "y": 440,
+        "k": "cg"
+      },
+      {
+        "id": "create",
+        "t": "create_market",
+        "s": "opens at pool liquidity",
+        "x": 270,
+        "y": 440,
+        "k": "sol",
+        "mono": true
+      },
+      {
+        "id": "bet",
+        "t": "bet",
+        "s": "anyone stakes SOL: drain or hold",
+        "x": 510,
+        "y": 440,
+        "k": "user",
+        "mono": true
+      },
+      {
+        "id": "resolve",
+        "t": "resolve",
+        "s": "line crossed, or deadline",
+        "x": 750,
+        "y": 440,
+        "k": "sol",
+        "mono": true
+      },
+      {
+        "id": "claim",
+        "t": "claim",
+        "s": "winners split the pot",
+        "x": 990,
+        "y": 440,
+        "w": 180,
+        "k": "out",
+        "mono": true
+      }
+    ],
+    "steps": [
+      [
+        [
+          "quotes",
+          "server"
+        ]
+      ],
+      [
+        [
+          "server",
+          "publish"
+        ]
+      ],
+      [
+        [
+          "publish",
+          "pda"
+        ]
+      ],
+      [
+        [
+          "pda",
+          "lender"
+        ]
+      ],
+      [
+        [
+          "cgliq",
+          "create"
+        ]
+      ],
+      [
+        [
+          "create",
+          "bet"
+        ]
+      ],
+      [
+        [
+          "bet",
+          "resolve"
+        ],
+        [
+          "cgliq",
+          "resolve",
+          "liquidity now",
+          "below"
+        ]
+      ],
+      [
+        [
+          "resolve",
+          "claim"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "mcp",
+    "title": "MCP server for AI agents",
+    "subtitle": "Agents check the exit before they trade; the server never signs",
+    "nodes": [
+      {
+        "id": "agent",
+        "t": "AI agent",
+        "s": "Claude, Cursor, Agent Kit bots",
+        "x": 30,
+        "y": 300,
+        "k": "user"
+      },
+      {
+        "id": "mcp",
+        "t": "/api/mcp",
+        "s": "8 tools, read-only",
+        "x": 260,
+        "y": 300,
+        "w": 190,
+        "k": "app",
+        "mono": true
+      },
+      {
+        "id": "can",
+        "t": "can_i_sell",
+        "s": "grade, clean size, live loss",
+        "x": 480,
+        "y": 100,
+        "w": 290,
+        "k": "app",
+        "mono": true
+      },
+      {
+        "id": "ev",
+        "t": "exit_value, rescue_plan",
+        "s": "wallet at exit; dump vs. chunks",
+        "x": 480,
+        "y": 205,
+        "w": 290,
+        "k": "app",
+        "mono": true
+      },
+      {
+        "id": "dw",
+        "t": "drain_watch, defi_positions",
+        "s": "drains, loans and LPs",
+        "x": 480,
+        "y": 310,
+        "w": 290,
+        "k": "app",
+        "mono": true
+      },
+      {
+        "id": "st",
+        "t": "list_stocks",
+        "s": "xStocks and Solana liquidity",
+        "x": 480,
+        "y": 415,
+        "w": 290,
+        "k": "app",
+        "mono": true
+      },
+      {
+        "id": "pe",
+        "t": "plan_exit",
+        "s": "unsigned Jupiter swap",
+        "x": 480,
+        "y": 520,
+        "w": 290,
+        "k": "app",
+        "mono": true
+      },
+      {
+        "id": "libs",
+        "t": "Same engine as the app",
+        "s": "CoinGecko, Jupiter, protocols",
+        "x": 820,
+        "y": 205,
+        "w": 250,
+        "k": "cg"
+      },
+      {
+        "id": "pv",
+        "t": "preview_transaction",
+        "s": "mainnet simulation",
+        "x": 800,
+        "y": 520,
+        "w": 225,
+        "k": "sol",
+        "mono": true
+      },
+      {
+        "id": "sign",
+        "t": "Agent signs",
+        "s": "its own wallet",
+        "x": 1040,
+        "y": 400,
+        "w": 140,
+        "k": "out"
+      }
+    ],
+    "steps": [
+      [
+        [
+          "agent",
+          "mcp"
+        ]
+      ],
+      [
+        [
+          "mcp",
+          "can"
+        ],
+        [
+          "mcp",
+          "ev"
+        ],
+        [
+          "mcp",
+          "dw"
+        ],
+        [
+          "mcp",
+          "st"
+        ],
+        [
+          "mcp",
+          "pe"
+        ]
+      ],
+      [
+        [
+          "can",
+          "libs"
+        ],
+        [
+          "ev",
+          "libs"
+        ],
+        [
+          "dw",
+          "libs"
+        ],
+        [
+          "st",
+          "libs"
+        ]
+      ],
+      [
+        [
+          "pe",
+          "pv"
+        ]
+      ],
+      [
+        [
+          "pv",
+          "sign"
+        ]
+      ]
+    ]
+  }
+]
