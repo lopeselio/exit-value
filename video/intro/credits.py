@@ -1,5 +1,6 @@
-"""Opening credits: render credits.html frame by frame, lay its voice line under it, then put it in front of the
-founder note. Writes out/credits.mp4 and out/intro-full.mp4 (render.py uses intro-full first).
+"""Opening credits: render credits.html frame by frame and lay its voice line under it, then put the founder note
+(with captions, from captions.py) in front of it. Writes out/credits.mp4 and out/intro-full.mp4 (render.py uses
+intro-full first).
 
   node intro/credits-voice.mjs          # once: the voice line
   .venv/bin/python intro/credits.py
@@ -40,13 +41,15 @@ def main():
        f"[1:a]aresample=48000,adelay={int(VO_AT * 1000)}|{int(VO_AT * 1000)},apad,loudnorm=I=-16[a]",
        "-map", "0:v", "-map", "[a]", "-t", str(dur), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", str(credits))
 
-    founder = OUT / "intro-founder.mp4"
+    founder = OUT / "intro-founder-subs.mp4"
+    if not founder.exists():
+        founder = OUT / "intro-founder.mp4"
     full = OUT / "intro-full.mp4"
     v = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0b0d10,fps=30,format=yuv420p,setsar=1"
-    ff("-i", str(credits), "-i", str(founder), "-filter_complex",
-       f"[0:v]{v}[a0];[1:v]{v}[b0];[0:a]aresample=48000[a1];[1:a]aresample=48000,loudnorm=I=-16[b1];[a0][a1][b0][b1]concat=n=2:v=1:a=1[v][a]",
+    ff("-i", str(founder), "-i", str(credits), "-filter_complex",
+       f"[0:v]{v}[a0];[1:v]{v}[b0];[0:a]aresample=48000,loudnorm=I=-16[a1];[1:a]aresample=48000[b1];[a0][a1][b0][b1]concat=n=2:v=1:a=1[v][a]",
        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", str(full))
-    print(f"{credits.name}: {dur:.1f} s, then the founder note -> {full}")
+    print(f"founder note, then {credits.name} ({dur:.1f} s) -> {full}")
 
 
 if __name__ == "__main__":
