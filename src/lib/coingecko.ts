@@ -9,8 +9,8 @@ export class CoinGeckoError extends Error {
   }
 }
 
-/** When CoinGecko last said this app's monthly credits are used up (0 = not seen in this server instance). */
-let creditsOutAt = 0;
+/** Whether CoinGecko's last answer in this server instance said the monthly credits are used up. */
+let creditsOut = false;
 const CREDITS_OUT = "CoinGecko data is unavailable right now: this app's monthly CoinGecko API credits are used up.";
 
 /**
@@ -18,7 +18,7 @@ const CREDITS_OUT = "CoinGecko data is unavailable right now: this app's monthly
  * Pages that catch CoinGecko failures use this instead of a fixed "try again" line.
  */
 export function unavailable(what: string): string {
-  return Date.now() - creditsOutAt < 60 * 60 * 1000 ? `${what} ${CREDITS_OUT}` : `${what} Try again in a minute.`;
+  return creditsOut ? `${what} ${CREDITS_OUT}` : `${what} Try again in a minute.`;
 }
 
 async function cg<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
@@ -33,7 +33,7 @@ async function cg<T>(path: string, params: Record<string, string | number> = {})
     // Out of monthly credits (error_code 10006) also comes back as an error status; say so instead of "try again".
     const body = await res.text().catch(() => "");
     if (/credit limit|10006/i.test(body)) {
-      creditsOutAt = Date.now();
+      creditsOut = true;
       throw new CoinGeckoError(res.status, CREDITS_OUT);
     }
     const msg =
@@ -43,6 +43,7 @@ async function cg<T>(path: string, params: Record<string, string | number> = {})
       `CoinGecko API error (${res.status})`;
     throw new CoinGeckoError(res.status, msg);
   }
+  creditsOut = false;
   return res.json() as Promise<T>;
 }
 
