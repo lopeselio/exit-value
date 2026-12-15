@@ -5,6 +5,8 @@ import { AddressForm } from "@/components/address-form";
 import { ConnectWallet } from "@/components/connect-wallet";
 import { DrainWatch } from "@/components/drain-watch";
 import { HolderAlerts } from "@/components/holder-alerts";
+import { Loans } from "@/components/loans";
+import { LpPositions } from "@/components/lp-positions";
 import { Share } from "@/components/share";
 import { moodFor, Skip } from "@/components/skip";
 import { CoinGeckoError } from "@/lib/coingecko";
@@ -12,6 +14,7 @@ import { isImpostor, walletGrade, type Position, type Report, type Tier, type Wa
 import { loadDeadBags } from "@/lib/deadbags";
 import { amount, pct, short, usd } from "@/lib/format";
 import { loadInsights } from "@/lib/insights";
+import { loadDefi } from "@/lib/defi";
 import { loadSafety, type BackDoor } from "@/lib/safety";
 import { Sources, SRC } from "@/components/sources";
 import { isSolanaAddress, loadReport } from "@/lib/report";
@@ -172,6 +175,11 @@ async function WalletReport({ params }: { params: Promise<{ address: string }> }
           </div>
         </section>
       )}
+
+      {/* Lending and liquidity positions, valued on the way out */}
+      <Suspense fallback={<p className="mt-12 text-sm text-muted">Checking Kamino loans and Meteora positions…</p>}>
+        <DefiSection address={address} />
+      </Suspense>
 
       {/* Deeper checks stream in after the summary */}
       <Suspense fallback={<p className="mt-12 text-sm text-muted">Checking the exit queue and pool health…</p>}>
@@ -362,6 +370,19 @@ async function InsightSections({ address, report }: { address: string; report: R
             </div>
           </div>
         </section>
+      )}
+    </>
+  );
+}
+
+async function DefiSection({ address }: { address: string }) {
+  const d = await loadDefi(address);
+  return (
+    <>
+      <Loans loans={d.loans} sources={[SRC.kamino, SRC.token, SRC.jupiter, SRC.reserves]} />
+      <LpPositions positions={d.lps} sources={[SRC.meteora, SRC.token, SRC.jupiter, SRC.reserves]} />
+      {d.unavailable.length > 0 && (
+        <p className="mt-10 text-sm text-muted">Couldn&apos;t read {d.unavailable.join(" and ")} positions right now.</p>
       )}
     </>
   );
