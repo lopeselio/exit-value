@@ -18,7 +18,10 @@
     "to": 0.49
    }
   ],
-  "vo": "Let's follow one real Solana wallet all the way out."
+  "vo": "Let's follow one real Solana wallet all the way out.",
+  "code": [
+   "Next.js app, Anchor program, MCP server"
+  ]
  },
  {
   "id": "connected",
@@ -43,7 +46,11 @@
     ]
    }
   ],
-  "vo": "Connect, and the wallet is priced on the way out: $11.4M on paper, $6.25M if sold today."
+  "vo": "Connect, and the wallet is priced on the way out: $11.4M on paper, $6.25M if sold today.",
+  "code": [
+   "src/components/connect-wallet.tsx",
+   "src/lib/report.ts"
+  ]
  },
  {
   "id": "reality",
@@ -69,7 +76,11 @@
     "tr": "push"
    }
   ],
-  "vo": "Big positions get a real Jupiter sell quote. Its $1.01M of WIF only fetches $602K."
+  "vo": "Big positions get a real Jupiter sell quote. Its $1.01M of WIF only fetches $602K.",
+  "code": [
+   "src/lib/exit.ts",
+   "src/lib/jupiter.ts"
+  ]
  },
  {
   "id": "queue",
@@ -100,7 +111,11 @@
     ]
    }
   ],
-  "vo": "And it isn't alone at the door. Ten bigger WIF holders with $36.5M sit ahead of it. So we plan the way out."
+  "vo": "And it isn't alone at the door. Ten bigger WIF holders with $36.5M sit ahead of it. So we plan the way out.",
+  "code": [
+   "src/lib/exit.ts",
+   "src/lib/insights.ts"
+  ]
  },
  {
   "id": "rescue",
@@ -122,7 +137,10 @@
     "to": 0.8
    }
   ],
-  "vo": "The rescue plan puts every stuck position side by side: dump it now, or leave in chunks the pools can absorb."
+  "vo": "The rescue plan puts every stuck position side by side: dump it now, or leave in chunks the pools can absorb.",
+  "code": [
+   "src/lib/rescue.ts"
+  ]
  },
  {
   "id": "loans",
@@ -151,7 +169,11 @@
     "to": 0.78
    }
   ],
-  "vo": "Loans get the same test. This Kamino loan looks safe at 36% loan-to-value. Price the Bonk at what it really sells for: 58%, past the liquidation line."
+  "vo": "Loans get the same test. This Kamino loan looks safe at 36% loan-to-value. Price the Bonk at what it really sells for: 58%, past the liquidation line.",
+  "code": [
+   "src/lib/kamino.ts",
+   "src/lib/jupiter-lend.ts"
+  ]
  },
  {
   "id": "lp",
@@ -180,7 +202,11 @@
     "to": 0.76
    }
   ],
-  "vo": "Same for liquidity on Meteora and Orca. This PAIN position shows $415K. Pull it out, and the PAIN has no route at all."
+  "vo": "Same for liquidity on Meteora and Orca. This PAIN position shows $415K. Pull it out, and the PAIN has no route at all.",
+  "code": [
+   "src/lib/meteora.ts",
+   "src/lib/orca.ts"
+  ]
  },
  {
   "id": "token",
@@ -200,7 +226,10 @@
     "tr": "none"
    }
   ],
-  "vo": "The WIF report grades the exit and ladders live quotes. $100 sells clean. $1M loses 40%."
+  "vo": "The WIF report grades the exit and ladders live quotes. $100 sells clean. $1M loses 40%.",
+  "code": [
+   "src/lib/token.ts"
+  ]
  },
  {
   "id": "stockexit",
@@ -229,29 +258,11 @@
     "jupiter.png",
     "Jupiter"
    ]
+  ],
+  "code": [
+   "src/lib/stocks.ts",
+   "src/app/api/exit-order/simulate"
   ]
- },
- {
-  "id": "drains",
-  "title": "Live\ndrains",
-  "hot": [
-   "drains"
-  ],
-  "subs": [
-   "Busiest PumpSwap and Meteora pools, scanned now",
-   "Liquidity being pulled while there's time to leave",
-   "From CoinGecko liquidity events"
-  ],
-  "items": [
-   {
-    "clip": "drains",
-    "f": 0,
-    "tr": "push",
-    "from": 0,
-    "to": 0.85
-   }
-  ],
-  "vo": "Drain watch runs across the market too. These pools are having liquidity pulled right now, while there's still time to leave."
  },
  {
   "id": "replay",
@@ -274,7 +285,10 @@
     "rate": 2.0
    }
   ],
-  "vo": "And here's why it matters. Replay a real rug from CoinGecko data: the first pull fires the warning, hours before the pool is empty."
+  "vo": "And here's why it matters. Replay a real rug from CoinGecko data: the first pull fires the warning, hours before the pool is empty.",
+  "code": [
+   "src/lib/replay.ts"
+  ]
  },
  {
   "id": "oracle",
@@ -306,7 +320,10 @@
     "to": 0.78
    }
   ],
-  "vo": "Then WIF's exit price goes on chain to our Anchor program, so lenders can value collateral at what a liquidation would really fetch."
+  "vo": "Then WIF's exit price goes on chain to our Anchor program, so lenders can value collateral at what a liquidation would really fetch.",
+  "code": [
+   "onchain/programs/exit_value"
+  ]
  },
  {
   "id": "agent",
@@ -329,7 +346,10 @@
     "rate": 2.0
    }
   ],
-  "vo": "Agents get all of it over MCP. A real Claude session finds this Jupiter Lend loan at 126% loan-to-value at exit value, and says: repay first."
+  "vo": "Agents get all of it over MCP. A real Claude session finds this Jupiter Lend loan at 126% loan-to-value at exit value, and says: repay first.",
+  "code": [
+   "src/app/api/mcp/route.ts"
+  ]
  },
  {
   "id": "end",
@@ -338,7 +358,8 @@
   "hot": [],
   "subs": [],
   "items": [],
-  "vo": "Exit Value. Know your exit before you need it.",
-  "tail": 2.5
+  "vo": "Trap radar, back-door checks, live alerts and drain markets are in part two. Exit Value. Know your exit before you need it.",
+  "tail": 2.5,
+  "note": "Part 2 in the thread: alerts, traps and drain markets"
  }
 ]

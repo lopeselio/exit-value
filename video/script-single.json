@@ -1,0 +1,423 @@
+[
+ {
+  "id": "intro",
+  "title": "Exit\nValue",
+  "hot": [
+   "Value"
+  ],
+  "subs": [
+   "Real net worth for Solana wallets",
+   "What you'd get if you actually sold",
+   "Data by CoinGecko API"
+  ],
+  "items": [
+   {
+    "clip": "connect",
+    "f": 0,
+    "tr": "fade",
+    "to": 0.49
+   }
+  ],
+  "vo": "Let's follow one real Solana wallet all the way out.",
+  "code": [
+   "Next.js app, Anchor program, MCP server"
+  ]
+ },
+ {
+  "id": "connected",
+  "title": "Paper vs.\nexit value",
+  "hot": [
+   "exit"
+  ],
+  "subs": [
+   "Connect a wallet, or paste any address",
+   "Read-only: nothing to sign",
+   "Holdings priced with CoinGecko"
+  ],
+  "items": [
+   {
+    "clip": "connect",
+    "f": 0,
+    "tr": "none",
+    "from": 0.51,
+    "url": [
+     "exit-value-seven.vercel.app",
+     "/wallet/5z7g…7efg2"
+    ]
+   }
+  ],
+  "vo": "Connect, and the wallet is priced on the way out: $11.4M on paper, $6.25M if sold today.",
+  "code": [
+   "src/components/connect-wallet.tsx",
+   "src/lib/report.ts"
+  ]
+ },
+ {
+  "id": "reality",
+  "title": "Reality\ncheck",
+  "hot": [
+   "Reality"
+  ],
+  "subs": [
+   "Biggest positions get a live Jupiter sell quote",
+   "The model column uses CoinGecko pool reserves",
+   "No route means no way out at all"
+  ],
+  "logos": [
+   [
+    "jupiter.png",
+    "Jupiter"
+   ]
+  ],
+  "items": [
+   {
+    "clip": "wallet",
+    "f": 0,
+    "tr": "push"
+   }
+  ],
+  "vo": "Big positions get a real Jupiter sell quote. Its $1.01M of WIF only fetches $602K.",
+  "code": [
+   "src/lib/exit.ts",
+   "src/lib/jupiter.ts"
+  ]
+ },
+ {
+  "id": "queue",
+  "title": "Exit queue",
+  "hot": [
+   "queue"
+  ],
+  "subs": [
+   "Top holders from CoinGecko, ranked ahead of you",
+   "Alerts when one of them starts selling",
+   "Holders ahead drain the pool first"
+  ],
+  "items": [
+   {
+    "clip": "queue",
+    "f": 0,
+    "tr": "push",
+    "to": 0.69
+   },
+   {
+    "clip": "queue",
+    "f": 0.69,
+    "tr": "none",
+    "from": 0.69,
+    "url": [
+     "exit-value-seven.vercel.app",
+     "/token/EKpQ…zcjm?sell=1112061"
+    ]
+   }
+  ],
+  "vo": "And it isn't alone at the door. Ten bigger WIF holders with $36.5M sit ahead of it. So we plan the way out.",
+  "code": [
+   "src/lib/exit.ts",
+   "src/lib/insights.ts"
+  ]
+ },
+ {
+  "id": "rescue",
+  "title": "Rescue\nplan",
+  "hot": [
+   "Rescue"
+  ],
+  "subs": [
+   "Every stuck position in one place",
+   "Sell now vs. leave in clean chunks",
+   "What patience actually recovers"
+  ],
+  "items": [
+   {
+    "clip": "rescue",
+    "f": 0,
+    "tr": "push",
+    "from": 0.12,
+    "to": 0.8
+   }
+  ],
+  "vo": "The rescue plan puts every stuck position side by side: dump it now, or leave in chunks the pools can absorb.",
+  "code": [
+   "src/lib/rescue.ts"
+  ]
+ },
+ {
+  "id": "loans",
+  "title": "Loans at\nexit value",
+  "hot": [
+   "exit"
+  ],
+  "subs": [
+   "Kamino and Jupiter Lend loans",
+   "Collateral priced at what it really sells for",
+   "Liquidation risk at exit value"
+  ],
+  "items": [
+   {
+    "clip": "loans",
+    "f": 0,
+    "tr": "push",
+    "from": 0.06,
+    "to": 0.4
+   },
+   {
+    "clip": "loans",
+    "f": 0.62,
+    "tr": "fade",
+    "from": 0.53,
+    "to": 0.78
+   }
+  ],
+  "vo": "Loans get the same test. This Kamino loan looks safe at 36% loan-to-value. Price the Bonk at what it really sells for: 58%, past the liquidation line.",
+  "code": [
+   "src/lib/kamino.ts",
+   "src/lib/jupiter-lend.ts"
+  ]
+ },
+ {
+  "id": "lp",
+  "title": "LP at\nexit value",
+  "hot": [
+   "LP"
+  ],
+  "subs": [
+   "Meteora DLMM and DAMM v2, Orca Whirlpools",
+   "Withdraw both sides, then sell them",
+   "Out-of-range and locked liquidity flagged"
+  ],
+  "items": [
+   {
+    "clip": "lp",
+    "f": 0,
+    "tr": "push",
+    "from": 0.06,
+    "to": 0.4
+   },
+   {
+    "clip": "lp",
+    "f": 0.62,
+    "tr": "fade",
+    "from": 0.55,
+    "to": 0.76
+   }
+  ],
+  "vo": "Same for liquidity on Meteora and Orca. This PAIN position shows $415K. Pull it out, and the PAIN has no route at all.",
+  "code": [
+   "src/lib/meteora.ts",
+   "src/lib/orca.ts"
+  ]
+ },
+ {
+  "id": "token",
+  "title": "Can I\nsell?",
+  "hot": [
+   "sell?"
+  ],
+  "subs": [
+   "An exit grade for every token",
+   "Live Jupiter quotes from $100 to $1M",
+   "Every report is also a Solana Blink"
+  ],
+  "items": [
+   {
+    "clip": "token",
+    "f": 0,
+    "tr": "none"
+   }
+  ],
+  "vo": "The WIF report grades the exit and ladders live quotes. $100 sells clean. $1M loses 40%.",
+  "code": [
+   "src/lib/token.ts"
+  ]
+ },
+ {
+  "id": "stockexit",
+  "title": "Exit into\nstocks",
+  "hot": [
+   "stocks"
+  ],
+  "subs": [
+   "Swap each chunk straight into SPYx or NVDAx",
+   "Checks the way out and the way back",
+   "Preview it on mainnet before you sign"
+  ],
+  "items": [
+   {
+    "clip": "stockexit",
+    "f": 0,
+    "tr": "push",
+    "from": 0,
+    "to": 0.72,
+    "rate": 2.0
+   }
+  ],
+  "vo": "Or exit straight into a tokenized stock. One Jupiter swap from WIF into SPYx, checked both ways, and previewed on mainnet before you sign.",
+  "logos": [
+   [
+    "jupiter.png",
+    "Jupiter"
+   ]
+  ],
+  "code": [
+   "src/lib/stocks.ts",
+   "src/app/api/exit-order/simulate"
+  ]
+ },
+ {
+  "id": "replay",
+  "title": "Replay\na rug",
+  "hot": [
+   "rug"
+  ],
+  "subs": [
+   "A real pool, drained in steps",
+   "When Drain watch would have warned you",
+   "How long holders had to get out"
+  ],
+  "items": [
+   {
+    "clip": "replay",
+    "f": 0,
+    "tr": "push",
+    "from": 0.06,
+    "to": 1,
+    "rate": 2.0
+   }
+  ],
+  "vo": "And here's why it matters. Replay a real rug from CoinGecko data: the first pull fires the warning, hours before the pool is empty.",
+  "code": [
+   "src/lib/replay.ts"
+  ]
+ },
+ {
+  "id": "oracle",
+  "title": "Exit price\noracle",
+  "hot": [
+   "oracle"
+  ],
+  "subs": [
+   "Loss at every sale size, stored on Solana",
+   "Anchor program other programs can read",
+   "Lend at what a liquidation would fetch"
+  ],
+  "logos": [
+   [
+    "solana.svg",
+    "Solana devnet"
+   ],
+   [
+    "rust.svg",
+    "Anchor"
+   ]
+  ],
+  "items": [
+   {
+    "clip": "oracle",
+    "f": 0,
+    "tr": "push",
+    "from": 0,
+    "to": 0.78
+   }
+  ],
+  "vo": "Then WIF's exit price goes on chain to our Anchor program, so lenders can value collateral at what a liquidation would really fetch.",
+  "code": [
+   "onchain/programs/exit_value"
+  ]
+ },
+ {
+  "id": "agent",
+  "title": "For AI\nagents",
+  "hot": [
+   "agents"
+  ],
+  "subs": [
+   "MCP server with 8 tools",
+   "A real session against the live server",
+   "Agents plan and preview; they never sign"
+  ],
+  "items": [
+   {
+    "clip": "agent",
+    "f": 0,
+    "tr": "push",
+    "from": 0,
+    "to": 0.97,
+    "rate": 2.0
+   }
+  ],
+  "vo": "Agents get all of it over MCP. A real Claude session finds this Jupiter Lend loan at 126% loan-to-value at exit value, and says: repay first.",
+  "code": [
+   "src/app/api/mcp/route.ts"
+  ]
+ },
+ {
+  "id": "more",
+  "title": "And\nmore",
+  "hot": [
+   "more"
+  ],
+  "subs": [
+   "Trap radar and back-door checks",
+   "Holder and drain alerts",
+   "Drain markets on Solana devnet"
+  ],
+  "items": [
+   {
+    "clip": "radar",
+    "f": 0,
+    "tr": "push",
+    "from": 0.15,
+    "to": 0.33,
+    "rate": 1.6
+   },
+   {
+    "clip": "backdoors",
+    "f": 0.2,
+    "tr": "fade",
+    "from": 0.2,
+    "to": 0.38,
+    "rate": 1.6
+   },
+   {
+    "clip": "alerts",
+    "f": 0.4,
+    "tr": "fade",
+    "from": 0.18,
+    "to": 0.3,
+    "rate": 1.6
+   },
+   {
+    "clip": "landing_alerts",
+    "f": 0.6,
+    "tr": "fade",
+    "from": 0.38,
+    "to": 0.52,
+    "rate": 1.6
+   },
+   {
+    "clip": "markets",
+    "f": 0.8,
+    "tr": "fade",
+    "from": 0.78,
+    "to": 0.92,
+    "rate": 1.6
+   }
+  ],
+  "vo": "And there's more: trap radar, back-door checks, holder and drain alerts, and drain markets on Solana.",
+  "code": [
+   "src/lib/safety.ts",
+   "onchain/programs/exit_value"
+  ]
+ },
+ {
+  "id": "end",
+  "end": true,
+  "title": "",
+  "hot": [],
+  "subs": [],
+  "items": [],
+  "vo": "Exit Value. Know your exit before you need it.",
+  "tail": 2.5
+ }
+]

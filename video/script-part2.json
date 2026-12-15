@@ -1,0 +1,250 @@
+[
+ {
+  "id": "intro",
+  "title": "Exit Value\nPart 2",
+  "hot": [
+   "2"
+  ],
+  "subs": [
+   "Alerts, traps and drain markets",
+   "Live on Solana",
+   "Data by CoinGecko API"
+  ],
+  "items": [
+   {
+    "clip": "landing_alerts",
+    "f": 0,
+    "tr": "fade",
+    "from": 0,
+    "to": 0.3
+   }
+  ],
+  "vo": "Part two: what Exit Value watches for you when you're not looking.",
+  "code": [
+   "Everything in Part 2 is in the same repo"
+  ]
+ },
+ {
+  "id": "landing",
+  "title": "Drain\nalerts",
+  "hot": [
+   "alerts"
+  ],
+  "subs": [
+   "One tap on the home page",
+   "A notification with what's draining now",
+   "Then one for every new drain"
+  ],
+  "items": [
+   {
+    "clip": "landing_alerts",
+    "f": 0,
+    "tr": "none",
+    "from": 0.3,
+    "to": 1
+   }
+  ],
+  "vo": "On the home page, one tap turns on drain alerts. Right away it tells you what's draining: eleven pools, the worst down 62% in a day. Then it pings you when the next one starts.",
+  "code": [
+   "src/components/drain-alerts.tsx"
+  ]
+ },
+ {
+  "id": "drains",
+  "title": "Live\ndrains",
+  "hot": [
+   "drains"
+  ],
+  "subs": [
+   "The Drain watch rule, run across the market",
+   "Busiest PumpSwap and Meteora pools",
+   "From CoinGecko liquidity events"
+  ],
+  "items": [
+   {
+    "clip": "drains",
+    "f": 0,
+    "tr": "push",
+    "from": 0,
+    "to": 0.85
+   }
+  ],
+  "vo": "Drain watch runs across the market too. These pools are having liquidity pulled right now, while there's still time to leave.",
+  "code": [
+   "src/lib/drains.ts"
+  ]
+ },
+ {
+  "id": "radar",
+  "title": "Trap\nradar",
+  "hot": [
+   "Trap"
+  ],
+  "subs": [
+   "Trending Solana tokens",
+   "Ranked by what their pools can pay out",
+   "Market cap vs. liquidity"
+  ],
+  "items": [
+   {
+    "clip": "radar",
+    "f": 0,
+    "tr": "push",
+    "from": 0.05,
+    "to": 1
+   }
+  ],
+  "vo": "Trap radar ranks trending tokens by how little of their market cap their pools could actually pay out.",
+  "code": [
+   "src/components/trap-radar.tsx"
+  ]
+ },
+ {
+  "id": "backdoors",
+  "title": "Back doors,\nfake exits",
+  "hot": [
+   "Back"
+  ],
+  "subs": [
+   "Transfer fees, permanent delegates, approvals",
+   "Read straight from Solana",
+   "Look-alike addresses in your history"
+  ],
+  "items": [
+   {
+    "clip": "backdoors",
+    "f": 0,
+    "tr": "push",
+    "from": 0.05,
+    "to": 1
+   }
+  ],
+  "vo": "On a wallet, it reads the back doors straight from Solana. This one holds four tokens that tax every sale, one up to $8,450 on a full exit, and one whose issuer can move it at any time.",
+  "code": [
+   "src/lib/safety.ts"
+  ]
+ },
+ {
+  "id": "alerts",
+  "title": "Holder and\ndrain alerts",
+  "hot": [
+   "alerts"
+  ],
+  "subs": [
+   "Top holders selling ahead of you",
+   "Pools you'd sell into getting thinner",
+   "Notifications while the tab is open"
+  ],
+  "items": [
+   {
+    "clip": "alerts",
+    "f": 0,
+    "tr": "push",
+    "from": 0.04,
+    "to": 1
+   }
+  ],
+  "vo": "Holder alerts ping you when a top holder sells ahead of you. Drain watch pings you when a pool you'd sell into starts thinning out.",
+  "code": [
+   "src/lib/holder-alerts.ts",
+   "src/components/drain-watch.tsx"
+  ]
+ },
+ {
+  "id": "markets",
+  "title": "Drain\nmarkets",
+  "hot": [
+   "markets"
+  ],
+  "subs": [
+   "Anchor program on Solana devnet",
+   "Opened from CoinGecko pool liquidity",
+   "Bet drain or hold, claim on-chain"
+  ],
+  "logos": [
+   [
+    "solana.svg",
+    "Solana devnet"
+   ],
+   [
+    "rust.svg",
+    "Anchor"
+   ]
+  ],
+  "items": [
+   {
+    "clip": "markets",
+    "f": 0,
+    "tr": "push",
+    "from": 0.05,
+    "to": 1,
+    "rate": 2.0
+   }
+  ],
+  "vo": "Drain markets run on Solana devnet. Claim a market you won, open a new one on a trending pool from its CoinGecko liquidity, and bet on whether it drains within the hour.",
+  "code": [
+   "onchain/programs/exit_value",
+   "src/lib/onchain/markets.ts"
+  ]
+ },
+ {
+  "id": "stocks",
+  "title": "Tokenized\nstocks",
+  "hot": [
+   "stocks"
+  ],
+  "subs": [
+   "xStocks market cap vs. Solana liquidity",
+   "Live quotes for $10K and $100K sales",
+   "From CoinGecko market data"
+  ],
+  "items": [
+   {
+    "clip": "stocks",
+    "f": 0,
+    "tr": "push",
+    "from": 0,
+    "to": 0.85
+   }
+  ],
+  "vo": "Tokenized stocks follow real share prices, but on Solana you sell into their pools, and most are far thinner than the market cap suggests.",
+  "code": [
+   "src/lib/stocks.ts"
+  ]
+ },
+ {
+  "id": "blink",
+  "title": "Exit grade\nBlink",
+  "hot": [
+   "Blink"
+  ],
+  "subs": [
+   "Every token report is a Solana Blink",
+   "Grade, cost of a sale, safe chunk",
+   "Sell straight from the post"
+  ],
+  "items": [
+   {
+    "clip": "blink",
+    "f": 0,
+    "tr": "push",
+    "from": 0,
+    "to": 0.85
+   }
+  ],
+  "vo": "And every token report is a Solana Blink. Share it, and anyone can sell a safe chunk straight from the post.",
+  "code": [
+   "src/app/api/actions/exit"
+  ]
+ },
+ {
+  "id": "end",
+  "end": true,
+  "title": "",
+  "hot": [],
+  "subs": [],
+  "items": [],
+  "vo": "Exit Value. Know your exit before you need it.",
+  "tail": 2.5
+ }
+]
