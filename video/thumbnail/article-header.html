@@ -11,17 +11,19 @@ html,body{margin:0;width:2000px;height:800px;overflow:hidden;background:#0b0d10;
 h1{margin:34px 0 0;font-size:96px;white-space:nowrap;line-height:1.0;letter-spacing:-.045em;font-weight:900}
 h1 .real{color:#2ee59d;display:block;margin-top:12px}
 .loss{margin-top:34px;display:inline-flex;font-size:40px;font-weight:800;color:#0b0d10;background:#f2545b;border-radius:16px;padding:12px 24px}
-#foot{position:absolute;left:130px;bottom:74px;display:flex;align-items:center;gap:40px}
+#foot{position:absolute;left:130px;right:150px;bottom:64px;display:flex;align-items:center;justify-content:space-between}
 #foot .by{display:flex;align-items:center;gap:20px;font-size:28px;font-weight:700;color:#aeb5c1}
 #foot .by img{height:58px}
+#foot .by img.st{height:40px}
+#foot .by .x{margin:0 6px}
 #foot .url{font-size:28px;font-weight:700;color:#2ee59d;border:2px solid #1f5133;background:#0e2418;border-radius:40px;padding:12px 26px}
-#sign{position:absolute;right:150px;top:110px;display:flex;align-items:center;gap:26px;height:180px;padding:0 46px;border-radius:26px;background:#14a463;border:6px solid #06170e;
+#sign{position:absolute;right:150px;top:70px;display:flex;align-items:center;gap:26px;height:180px;padding:0 46px;border-radius:26px;background:#14a463;border:6px solid #06170e;
   box-shadow:0 0 0 4px #2b4337,0 0 120px rgba(46,229,157,.55);overflow:hidden}
 #sign::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(90deg,#9945ff,#5c8df6 55%,#14f195)}
 #sign b{font-size:124px;font-weight:900;letter-spacing:4px;color:#fff;line-height:1;transform:translateY(5px)}
 #sign svg{height:108px}
-#ground{position:absolute;right:170px;top:640px;width:560px;height:50px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(46,229,157,.28),rgba(46,229,157,0) 70%)}
-.skip{position:absolute;right:170px;top:345px;width:560px;height:327px}
+#ground{position:absolute;right:170px;top:575px;width:560px;height:50px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(46,229,157,.28),rgba(46,229,157,0) 70%)}
+.skip{position:absolute;right:170px;top:280px;width:560px;height:327px}
 </style></head><body>
 <div id="bg"></div>
 <div id="left">
@@ -52,7 +54,7 @@ h1 .real{color:#2ee59d;display:block;margin-top:12px}
   </g>
 </svg>
 <div id="foot">
-  <div class="by">Built on the <img src="../intro/logos/coingecko-api-lockup.svg" alt="CoinGecko API"></div>
+  <div class="by">Built on the <img src="../intro/logos/coingecko-api-lockup.svg" alt="CoinGecko API"><span class="x">for</span><img class="st" src="../intro/logos/superteam-lockup-white.svg" alt="Superteam"></div>
   <div class="url">exit-value-seven.vercel.app</div>
 </div>
 </body></html>
