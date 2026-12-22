@@ -47,3 +47,6 @@ next-env.d.ts
 
 # keep the template, never real keys
 !.env.example
+
+# Local Android signing keystore (secret)
+mobile/
